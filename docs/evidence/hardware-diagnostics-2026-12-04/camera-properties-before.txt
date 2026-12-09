@@ -1,0 +1,6 @@
+get_color_exposure orbbec_camera_msgs.srv.GetInt32_Response(data=157, success=True, message='')
+get_color_gain orbbec_camera_msgs.srv.GetInt32_Response(data=0, success=True, message='')
+get_white_balance orbbec_camera_msgs.srv.GetInt32_Response(data=4600, success=True, message='')
+get_auto_white_balance orbbec_camera_msgs.srv.GetInt32_Response(data=1, success=True, message='')
+get_device_info orbbec_camera_msgs.srv.GetDeviceInfo_Response(info=orbbec_camera_msgs.msg.DeviceInfo(header=std_msgs.msg.Header(stamp=builtin_interfaces.msg.Time(sec=0, nanosec=0), frame_id=''), name='SV1301S_U3', serial_number='AY2A760003E', firmware_version='RD3013', supported_min_sdk_version='', hardware_version=''), success=True, message='')
+camera/get_parameters rcl_interfaces.srv.GetParameters_Response(values=[])

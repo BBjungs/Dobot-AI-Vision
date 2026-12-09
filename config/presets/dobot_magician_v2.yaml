@@ -1,0 +1,102 @@
+name: Dobot Magician · D240730 / V2.3.1
+hardware_model: Dobot Magician
+sources:
+  datasheet: &sheet
+    source_type: MANUFACTURER_SPECIFICATION
+    source_version: D240730
+    corroborating_url: https://www.dobot-robots.com/products/education/magician.html
+    source_file: be96e575-cdb6-4a4f-b5a7-b62ed6dafe8f.pdf
+    source_section: Page 2, Product Specifications
+    verification_status: USER_TRANSCRIPTION_ORIGINAL_PENDING
+  workspace_diagram: &diagram
+    <<: *sheet
+    source_section: Page 2, Workspace Diagram
+  dimension_drawing: &drawing
+    source_type: MANUFACTURER_SPECIFICATION
+    source_version: V2.3.1
+    source_url: https://download.dobot.cc/DobotStudio-pro/20230816/Dobot%20Magician%20V2%20User%20Guide%20%28DobotLab-based%29%20V2.3.1.pdf#page=16
+    source_section: PDF pp. 15–16, Figures 2.9–2.10 (Figures 3.9–3.10 in earlier guides)
+    verification_status: DOCUMENT_REFERENCE
+  manual: &manual
+    hardware_model: Dobot Magician V2
+    source_type: MANUFACTURER_SPECIFICATION
+    source_url: https://download.dobot.cc/DobotStudio-pro/20230816/Dobot%20Magician%20V2%20User%20Guide%20%28DobotLab-based%29%20V2.3.1.pdf#page=14
+    source_version: V2.3.1 (2023-08-01)
+    source_section: §2.4.1 Table 2.2 (printed pp. 9–10)
+    verification_status: MANUFACTURER_SPECIFICATION
+  geometry: &geometry
+    <<: *manual
+    source_section: §2.3.1 Figure 2.2
+    source_url: https://download.dobot.cc/DobotStudio-pro/20230816/Dobot%20Magician%20V2%20User%20Guide%20%28DobotLab-based%29%20V2.3.1.pdf#page=10
+  official: &official
+    <<: *manual
+    source_url: https://www.dobot-robots.com/products/education/magician.html
+    source_version: Web specifications
+    source_section: Specifications / Endeffectors
+  jetarm: &jetarm
+    source_type: ENGINEERING_DRAFT
+    source_url: https://github.com/Hiwonder/JetArm-ROS/blob/c7edece7caf8009ecb34c27b196d9a5f394aac15/src/example/example/rgbd_function/include/track_and_grab.py
+    source_version: c7edece7caf8009ecb34c27b196d9a5f394aac15
+    source_section: ColorTracker.proc / TrackAndGrabNode.main
+    verification_status: SOURCE_CODE_REFERENCE
+  engineering: &draft
+    source_type: ENGINEERING_DRAFT
+    source_url: ../../docs/verified-parameter-reference.md
+    source_version: 1
+    source_section: Engineering draft
+    verification_status: ENGINEERING_DRAFT
+parameters:
+  manufacturer: {<<: *sheet, value: Dobot, unit: name}
+  model: {<<: *sheet, value: Magician, unit: name}
+  degrees_of_freedom: {<<: *sheet, value: 4, unit: axis}
+  robot_weight_kg: {<<: *sheet, value: 3.4, unit: kg}
+  base_width_mm: {<<: *sheet, value: 158, unit: mm}
+  base_length_mm: {<<: *sheet, value: 158, unit: mm}
+  max_reach_mm: {<<: *sheet, value: 320, unit: mm}
+  rated_payload_g: {<<: *sheet, value: 500, unit: g}
+  repeatability_mm: {<<: *sheet, value: 0.2, unit: mm}
+  rear_arm_length_mm: {<<: *diagram, value: 135, unit: mm}
+  forearm_length_mm: {<<: *diagram, value: 147, unit: mm}
+  illustrated_angular_range_deg: {<<: *diagram, value: 180, unit: deg}
+  manufacturer_joint_limits_deg: {<<: *sheet, value: [[-120, 120], [-5, 90], [-15, 90], [-140, 140]], unit: deg}
+  joint_limits_deg: {<<: *manual, value: [[-90, 90], [0, 85], [-10, 90], [-90, 90]], unit: deg}
+  joint_speed_limits: {<<: *sheet, value: [320, 320, 320, 480], unit: deg/s}
+  joint_speed_test_load_g: {<<: *sheet, value: 250, unit: g}
+  voltage_vdc: {<<: *sheet, value: 12, unit: VDC}
+  current_a: {<<: *sheet, value: 6.5, unit: A}
+  maximum_power_w: {<<: *sheet, value: 78, unit: W}
+  operating_temperature_c: {<<: *sheet, value: [-10, 60], unit: °C}
+  suction_cup_diameter_mm: {<<: *sheet, value: 20, unit: mm}
+  suction_nominal_pressure_kpa: {<<: *sheet, value: -35, unit: kPa}
+  shoulder_height_reference_mm: {<<: *drawing, value: 138.0, unit: mm, source_section: "Figures 2.5 and 2.9"}
+  end_mount_thread: {<<: *drawing, value: M4, unit: metric}
+  end_mount_width_mm: {<<: *drawing, value: 20, unit: mm}
+  end_mount_length_mm: {<<: *drawing, value: 41, unit: mm}
+  velocity_mm_s: {<<: *draft, value: 10, unit: mm/s}
+  acceleration_mm_s2: {<<: *draft, value: 20, unit: mm/s²}
+  tracking_step_mm: {<<: *draft, value: 2, unit: mm}
+  jacobian_probe_mm: {<<: *draft, value: 2, unit: mm}
+  center_deadband_ratio: {<<: *jetarm, value: [0.02, 0.02], unit: fraction of image width and height}
+  stability_s: {<<: *jetarm, value: 2, unit: s}
+  centered_frames: {<<: *draft, value: 5, unit: frames}
+  depth_roi_size_px: {<<: *jetarm, value: 10, unit: px per side}
+  depth_valid_fraction: {<<: *draft, value: 0.8, unit: fraction within contour}
+  max_rgb_depth_skew_ms: {<<: *draft, value: 50, unit: ms}
+camera_mass_references:
+  Astra Stereo S U3:
+    <<: *official
+    hardware_model: Orbbec Astra Stereo S U3
+    source_url: https://store.orbbec.com/products/astra-stereo-s-u3
+    source_version: Web specifications
+    source_section: Weight (30 ± 5 g); upper endpoint used in the draft load estimate
+    value: 35
+    minimum_camera_weight_g: 25
+    unit: g
+  Gemini 2:
+    <<: *official
+    hardware_model: Orbbec Gemini 2
+    source_url: https://www.orbbec.com/products/structured-light-camera/gemini-2/
+    source_version: Web specifications
+    source_section: Specifications / Weight
+    value: 98
+    unit: g

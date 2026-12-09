@@ -1,0 +1,177 @@
+{
+  "pairs": 300,
+  "rejected": 0,
+  "duration_s": 31.59988280699963,
+  "received": {
+    "/camera/color/image_raw": 315,
+    "/camera/depth/image_raw": 682,
+    "/camera/color/camera_info": 442
+  },
+  "observed_unmatched": {
+    "/camera/color/image_raw": 15,
+    "/camera/depth/image_raw": 382,
+    "/camera/color/camera_info": 142
+  },
+  "cadence_gaps_over_50ms": {
+    "/camera/color/image_raw": 314,
+    "/camera/depth/image_raw": 182,
+    "/camera/color/camera_info": 441
+  },
+  "publishers": [
+    [
+      "/camera/color/camera_info",
+      "/camera",
+      "camera"
+    ],
+    [
+      "/camera/color/image_raw",
+      "/camera",
+      "camera"
+    ],
+    [
+      "/camera/depth/image_raw",
+      "/camera",
+      "camera"
+    ]
+  ],
+  "camera_profiles": [
+    [
+      640,
+      480,
+      "camera_color_optical_frame",
+      "rgb8",
+      "16UC1",
+      [
+        453.61322021484375,
+        0.0,
+        326.1068420410156,
+        0.0,
+        453.61322021484375,
+        244.0741729736328,
+        0.0,
+        0.0,
+        1.0
+      ],
+      [
+        0.04573611542582512,
+        -0.06400442868471146,
+        6.130225665401667e-05,
+        -6.260898226173595e-05,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "rational_polynomial"
+    ]
+  ],
+  "brightness_samples": [
+    {
+      "mean": 2.23,
+      "p95": 4.0,
+      "underexposed_ratio": 1.0,
+      "overexposed_ratio": 0.0,
+      "warning": "RGB image is underexposed"
+    },
+    {
+      "mean": 2.29,
+      "p95": 4.0,
+      "underexposed_ratio": 1.0,
+      "overexposed_ratio": 0.0,
+      "warning": "RGB image is underexposed"
+    },
+    {
+      "mean": 2.28,
+      "p95": 4.0,
+      "underexposed_ratio": 1.0,
+      "overexposed_ratio": 0.0,
+      "warning": "RGB image is underexposed"
+    },
+    {
+      "mean": 2.17,
+      "p95": 4.0,
+      "underexposed_ratio": 1.0,
+      "overexposed_ratio": 0.0,
+      "warning": "RGB image is underexposed"
+    },
+    {
+      "mean": 2.47,
+      "p95": 4.0,
+      "underexposed_ratio": 0.9999348958333333,
+      "overexposed_ratio": 0.0,
+      "warning": "RGB image is underexposed"
+    },
+    {
+      "mean": 2.47,
+      "p95": 4.0,
+      "underexposed_ratio": 0.9999251302083333,
+      "overexposed_ratio": 0.0,
+      "warning": "RGB image is underexposed"
+    },
+    {
+      "mean": 2.31,
+      "p95": 4.0,
+      "underexposed_ratio": 1.0,
+      "overexposed_ratio": 0.0,
+      "warning": "RGB image is underexposed"
+    },
+    {
+      "mean": 2.36,
+      "p95": 4.0,
+      "underexposed_ratio": 0.9999674479166667,
+      "overexposed_ratio": 0.0,
+      "warning": "RGB image is underexposed"
+    },
+    {
+      "mean": 2.34,
+      "p95": 4.0,
+      "underexposed_ratio": 1.0,
+      "overexposed_ratio": 0.0,
+      "warning": "RGB image is underexposed"
+    },
+    {
+      "mean": 2.31,
+      "p95": 4.0,
+      "underexposed_ratio": 1.0,
+      "overexposed_ratio": 0.0,
+      "warning": "RGB image is underexposed"
+    },
+    {
+      "mean": 2.41,
+      "p95": 4.0,
+      "underexposed_ratio": 1.0,
+      "overexposed_ratio": 0.0,
+      "warning": "RGB image is underexposed"
+    },
+    {
+      "mean": 2.18,
+      "p95": 4.0,
+      "underexposed_ratio": 1.0,
+      "overexposed_ratio": 0.0,
+      "warning": "RGB image is underexposed"
+    },
+    {
+      "mean": 2.23,
+      "p95": 4.0,
+      "underexposed_ratio": 1.0,
+      "overexposed_ratio": 0.0,
+      "warning": "RGB image is underexposed"
+    }
+  ],
+  "delta_ms": {
+    "median": 23.713024,
+    "p95": 42.468032,
+    "max": 44.63616
+  },
+  "invalid_depth": {
+    "median": 0.449716796875,
+    "p95": 0.45350537109375,
+    "max": 0.45850260416666666
+  },
+  "info_delta_ms": {
+    "median": 0.0,
+    "p95": 0.0,
+    "max": 0.0
+  },
+  "paired_fps": 9.562145501908219
+}

@@ -1,0 +1,2180 @@
+[
+  {
+    "stamp_ns": 1796319250156775936,
+    "delta_ms": 27.84,
+    "info_delta_ms": 0.0,
+    "invalid_depth": 0.4496647135416667,
+    "brightness": {
+      "mean": 2.23,
+      "p95": 4.0,
+      "underexposed_ratio": 1.0,
+      "overexposed_ratio": 0.0,
+      "warning": "RGB image is underexposed"
+    }
+  },
+  {
+    "stamp_ns": 1796319250228741888,
+    "delta_ms": 35.042816,
+    "info_delta_ms": 0.0,
+    "invalid_depth": 0.45321289062500003,
+    "brightness": null
+  },
+  {
+    "stamp_ns": 1796319250368793088,
+    "delta_ms": 41.195008,
+    "info_delta_ms": 0.0,
+    "invalid_depth": 0.4515559895833333,
+    "brightness": null
+  },
+  {
+    "stamp_ns": 1796319250649293056,
+    "delta_ms": 23.600128,
+    "info_delta_ms": 0.0,
+    "invalid_depth": 0.4490462239583334,
+    "brightness": null
+  },
+  {
+    "stamp_ns": 1796319250788784896,
+    "delta_ms": 29.054976,
+    "info_delta_ms": 0.0,
+    "invalid_depth": 0.45075195312500005,
+    "brightness": null
+  },
+  {
+    "stamp_ns": 1796319250860773120,
+    "delta_ms": 36.14208,
+    "info_delta_ms": 0.0,
+    "invalid_depth": 0.4484147135416666,
+    "brightness": null
+  },
+  {
+    "stamp_ns": 1796319251000719872,
+    "delta_ms": 42.464768,
+    "info_delta_ms": 0.0,
+    "invalid_depth": 0.45114583333333336,
+    "brightness": null
+  },
+  {
+    "stamp_ns": 1796319251068772096,
+    "delta_ms": 10.776064,
+    "info_delta_ms": 0.0,
+    "invalid_depth": 0.45107421875,
+    "brightness": null
+  },
+  {
+    "stamp_ns": 1796319251280759040,
+    "delta_ms": 24.16,
+    "info_delta_ms": 0.0,
+    "invalid_depth": 0.45341796874999996,
+    "brightness": null
+  },
+  {
+    "stamp_ns": 1796319251420769024,
+    "delta_ms": 30.174976,
+    "info_delta_ms": 0.0,
+    "invalid_depth": 0.4511100260416666,
+    "brightness": null
+  },
+  {
+    "stamp_ns": 1796319251560784896,
+    "delta_ms": 2.326784,
+    "info_delta_ms": 0.0,
+    "invalid_depth": 0.44936197916666665,
+    "brightness": null
+  },
+  {
+    "stamp_ns": 1796319251629297920,
+    "delta_ms": 40.147968,
+    "info_delta_ms": 0.0,
+    "invalid_depth": 0.4536588541666666,
+    "brightness": null
+  },
+  {
+    "stamp_ns": 1796319251700806912,
+    "delta_ms": 42.843904,
+    "info_delta_ms": 0.0,
+    "invalid_depth": 0.4513606770833334,
+    "brightness": null
+  },
+  {
+    "stamp_ns": 1796319251768935936,
+    "delta_ms": 11.503872,
+    "info_delta_ms": 0.0,
+    "invalid_depth": 0.4539192708333334,
+    "brightness": null
+  },
+  {
+    "stamp_ns": 1796319251841473024,
+    "delta_ms": 19.143936,
+    "info_delta_ms": 0.0,
+    "invalid_depth": 0.4502278645833333,
+    "brightness": null
+  },
+  {
+    "stamp_ns": 1796319251908817920,
+    "delta_ms": 13.104128,
+    "info_delta_ms": 0.0,
+    "invalid_depth": 0.4513541666666666,
+    "brightness": null
+  },
+  {
+    "stamp_ns": 1796319251980768000,
+    "delta_ms": 24.67712,
+    "info_delta_ms": 0.0,
+    "invalid_depth": 0.45193033854166664,
+    "brightness": null
+  },
+  {
+    "stamp_ns": 1796319252120942080,
+    "delta_ms": 30.918144,
+    "info_delta_ms": 0.0,
+    "invalid_depth": 0.4526888020833333,
+    "brightness": null
+  },
+  {
+    "stamp_ns": 1796319252192983040,
+    "delta_ms": 38.03392,
+    "info_delta_ms": 0.0,
+    "invalid_depth": 0.45426432291666663,
+    "brightness": null
+  },
+  {
+    "stamp_ns": 1796319252261613056,
+    "delta_ms": 7.212032,
+    "info_delta_ms": 0.0,
+    "invalid_depth": 0.4525325520833333,
+    "brightness": null
+  },
+  {
+    "stamp_ns": 1796319252332860928,
+    "delta_ms": 9.711872,
+    "info_delta_ms": 0.0,
+    "invalid_depth": 0.450810546875,
+    "brightness": null
+  },
+  {
+    "stamp_ns": 1796319252400850944,
+    "delta_ms": 12.56192,
+    "info_delta_ms": 0.0,
+    "invalid_depth": 0.45850260416666666,
+    "brightness": null
+  },
+  {
+    "stamp_ns": 1796319252472817920,
+    "delta_ms": 14.820096,
+    "info_delta_ms": 0.0,
+    "invalid_depth": 0.44867187500000005,
+    "brightness": null
+  },
+  {
+    "stamp_ns": 1796319252540742912,
+    "delta_ms": 18.958848,
+    "info_delta_ms": 0.0,
+    "invalid_depth": 0.4486002604166667,
+    "brightness": null
+  },
+  {
+    "stamp_ns": 1796319252612824064,
+    "delta_ms": 25.824,
+    "info_delta_ms": 0.0,
+    "invalid_depth": 0.4492317708333333,
+    "brightness": {
+      "mean": 2.29,
+      "p95": 4.0,
+      "underexposed_ratio": 1.0,
+      "overexposed_ratio": 0.0,
+      "warning": "RGB image is underexposed"
+    }
+  },
+  {
+    "stamp_ns": 1796319252752780032,
+    "delta_ms": 31.49696,
+    "info_delta_ms": 0.0,
+    "invalid_depth": 0.45251627604166667,
+    "brightness": null
+  },
+  {
+    "stamp_ns": 1796319252892869888,
+    "delta_ms": 3.979776,
+    "info_delta_ms": 0.0,
+    "invalid_depth": 0.44827799479166663,
+    "brightness": null
+  },
+  {
+    "stamp_ns": 1796319252961065984,
+    "delta_ms": 41.45792,
+    "info_delta_ms": 0.0,
+    "invalid_depth": 0.44986979166666663,
+    "brightness": null
+  },
+  {
+    "stamp_ns": 1796319253032867072,
+    "delta_ms": 44.467968,
+    "info_delta_ms": 0.0,
+    "invalid_depth": 0.449736328125,
+    "brightness": null
+  },
+  {
+    "stamp_ns": 1796319253100815872,
+    "delta_ms": 13.011968,
+    "info_delta_ms": 0.0,
+    "invalid_depth": 0.44927734374999995,
+    "brightness": null
+  },
+  {
+    "stamp_ns": 1796319253172798976,
+    "delta_ms": 20.102912,
+    "info_delta_ms": 0.0,
+    "invalid_depth": 0.4521158854166667,
+    "brightness": null
+  },
+  {
+    "stamp_ns": 1796319253240838912,
+    "delta_ms": 19.393024,
+    "info_delta_ms": 0.0,
+    "invalid_depth": 0.45116861979166667,
+    "brightness": null
+  },
+  {
+    "stamp_ns": 1796319253312893952,
+    "delta_ms": 26.354944,
+    "info_delta_ms": 0.0,
+    "invalid_depth": 0.4481998697916667,
+    "brightness": null
+  },
+  {
+    "stamp_ns": 1796319253452865024,
+    "delta_ms": 32.475136,
+    "info_delta_ms": 0.0,
+    "invalid_depth": 0.45193359375,
+    "brightness": null
+  },
+  {
+    "stamp_ns": 1796319253524954112,
+    "delta_ms": 39.631104,
+    "info_delta_ms": 0.0,
+    "invalid_depth": 0.448955078125,
+    "brightness": null
+  },
+  {
+    "stamp_ns": 1796319253592894976,
+    "delta_ms": 26.174976,
+    "info_delta_ms": 0.0,
+    "invalid_depth": 0.4517740885416667,
+    "brightness": null
+  },
+  {
+    "stamp_ns": 1796319253664775936,
+    "delta_ms": 11.311872,
+    "info_delta_ms": 0.0,
+    "invalid_depth": 0.4504069010416667,
+    "brightness": null
+  },
+  {
+    "stamp_ns": 1796319253804861952,
+    "delta_ms": 17.403904,
+    "info_delta_ms": 0.0,
+    "invalid_depth": 0.45283203125000004,
+    "brightness": null
+  },
+  {
+    "stamp_ns": 1796319253872911872,
+    "delta_ms": 20.636928,
+    "info_delta_ms": 0.0,
+    "invalid_depth": 0.4515885416666666,
+    "brightness": null
+  },
+  {
+    "stamp_ns": 1796319254084866048,
+    "delta_ms": 33.50016,
+    "info_delta_ms": 0.0,
+    "invalid_depth": 0.44856445312500004,
+    "brightness": null
+  },
+  {
+    "stamp_ns": 1796319254225159936,
+    "delta_ms": 5.965824,
+    "info_delta_ms": 0.0,
+    "invalid_depth": 0.4523372395833334,
+    "brightness": null
+  },
+  {
+    "stamp_ns": 1796319254364868096,
+    "delta_ms": 15.454976,
+    "info_delta_ms": 0.0,
+    "invalid_depth": 0.45215494791666666,
+    "brightness": null
+  },
+  {
+    "stamp_ns": 1796319254572902912,
+    "delta_ms": 21.090816,
+    "info_delta_ms": 0.0,
+    "invalid_depth": 0.44785481770833335,
+    "brightness": null
+  },
+  {
+    "stamp_ns": 1796319254713019904,
+    "delta_ms": 31.072,
+    "info_delta_ms": 0.0,
+    "invalid_depth": 0.4496321614583333,
+    "brightness": null
+  },
+  {
+    "stamp_ns": 1796319254784967936,
+    "delta_ms": 34.210816,
+    "info_delta_ms": 0.0,
+    "invalid_depth": 0.4490592447916667,
+    "brightness": null
+  },
+  {
+    "stamp_ns": 1796319254857056000,
+    "delta_ms": 41.372928,
+    "info_delta_ms": 0.0,
+    "invalid_depth": 0.4516080729166667,
+    "brightness": null
+  },
+  {
+    "stamp_ns": 1796319254925088000,
+    "delta_ms": 40.645888,
+    "info_delta_ms": 0.0,
+    "invalid_depth": 0.44826822916666664,
+    "brightness": null
+  },
+  {
+    "stamp_ns": 1796319254996900096,
+    "delta_ms": 13.11616,
+    "info_delta_ms": 0.0,
+    "invalid_depth": 0.449072265625,
+    "brightness": null
+  },
+  {
+    "stamp_ns": 1796319255064897024,
+    "delta_ms": 15.898112,
+    "info_delta_ms": 0.0,
+    "invalid_depth": 0.45370442708333336,
+    "brightness": null
+  },
+  {
+    "stamp_ns": 1796319255204966912,
+    "delta_ms": 22.434816,
+    "info_delta_ms": 0.0,
+    "invalid_depth": 0.4476985677083334,
+    "brightness": {
+      "mean": 2.28,
+      "p95": 4.0,
+      "underexposed_ratio": 1.0,
+      "overexposed_ratio": 0.0,
+      "warning": "RGB image is underexposed"
+    }
+  },
+  {
+    "stamp_ns": 1796319255276851968,
+    "delta_ms": 29.123072,
+    "info_delta_ms": 0.0,
+    "invalid_depth": 0.4496744791666667,
+    "brightness": null
+  },
+  {
+    "stamp_ns": 1796319255416920064,
+    "delta_ms": 35.320064,
+    "info_delta_ms": 0.0,
+    "invalid_depth": 0.45336588541666667,
+    "brightness": null
+  },
+  {
+    "stamp_ns": 1796319255557246976,
+    "delta_ms": 42.114048,
+    "info_delta_ms": 0.0,
+    "invalid_depth": 0.45031901041666667,
+    "brightness": null
+  },
+  {
+    "stamp_ns": 1796319255624999936,
+    "delta_ms": 44.56192,
+    "info_delta_ms": 0.0,
+    "invalid_depth": 0.45086914062500005,
+    "brightness": null
+  },
+  {
+    "stamp_ns": 1796319255696954112,
+    "delta_ms": 17.159168,
+    "info_delta_ms": 0.0,
+    "invalid_depth": 0.45203776041666666,
+    "brightness": null
+  },
+  {
+    "stamp_ns": 1796319255764942080,
+    "delta_ms": 16.417024,
+    "info_delta_ms": 0.0,
+    "invalid_depth": 0.44742838541666663,
+    "brightness": null
+  },
+  {
+    "stamp_ns": 1796319255976965120,
+    "delta_ms": 29.818112,
+    "info_delta_ms": 0.0,
+    "invalid_depth": 0.4526985677083334,
+    "brightness": null
+  },
+  {
+    "stamp_ns": 1796319256188971008,
+    "delta_ms": 42.960128,
+    "info_delta_ms": 0.0,
+    "invalid_depth": 0.451416015625,
+    "brightness": null
+  },
+  {
+    "stamp_ns": 1796319256257005056,
+    "delta_ms": 23.270912,
+    "info_delta_ms": 0.0,
+    "invalid_depth": 0.45350260416666666,
+    "brightness": null
+  },
+  {
+    "stamp_ns": 1796319256328997120,
+    "delta_ms": 14.778112,
+    "info_delta_ms": 0.0,
+    "invalid_depth": 0.4546614583333334,
+    "brightness": null
+  },
+  {
+    "stamp_ns": 1796319256396988928,
+    "delta_ms": 17.523968,
+    "info_delta_ms": 0.0,
+    "invalid_depth": 0.4534765625,
+    "brightness": null
+  },
+  {
+    "stamp_ns": 1796319256469379072,
+    "delta_ms": 21.199104,
+    "info_delta_ms": 0.0,
+    "invalid_depth": 0.45153645833333333,
+    "brightness": null
+  },
+  {
+    "stamp_ns": 1796319256536899072,
+    "delta_ms": 23.990016,
+    "info_delta_ms": 0.0,
+    "invalid_depth": 0.44653971354166666,
+    "brightness": null
+  },
+  {
+    "stamp_ns": 1796319256676967936,
+    "delta_ms": 30.126848,
+    "info_delta_ms": 0.0,
+    "invalid_depth": 0.4509602864583333,
+    "brightness": null
+  },
+  {
+    "stamp_ns": 1796319256749157120,
+    "delta_ms": 2.607104,
+    "info_delta_ms": 0.0,
+    "invalid_depth": 0.45051757812500004,
+    "brightness": null
+  },
+  {
+    "stamp_ns": 1796319257028971008,
+    "delta_ms": 18.838016,
+    "info_delta_ms": 0.0,
+    "invalid_depth": 0.4495052083333333,
+    "brightness": null
+  },
+  {
+    "stamp_ns": 1796319257236998912,
+    "delta_ms": 24.452864,
+    "info_delta_ms": 0.0,
+    "invalid_depth": 0.451787109375,
+    "brightness": null
+  },
+  {
+    "stamp_ns": 1796319257309017088,
+    "delta_ms": 31.513088,
+    "info_delta_ms": 0.0,
+    "invalid_depth": 0.4505533854166667,
+    "brightness": null
+  },
+  {
+    "stamp_ns": 1796319257377010944,
+    "delta_ms": 34.176,
+    "info_delta_ms": 0.0,
+    "invalid_depth": 0.4522135416666667,
+    "brightness": null
+  },
+  {
+    "stamp_ns": 1796319257449060096,
+    "delta_ms": 37.504,
+    "info_delta_ms": 0.0,
+    "invalid_depth": 0.44834309895833335,
+    "brightness": null
+  },
+  {
+    "stamp_ns": 1796319257800943104,
+    "delta_ms": 22.23104,
+    "info_delta_ms": 0.0,
+    "invalid_depth": 0.45125325520833337,
+    "brightness": null
+  },
+  {
+    "stamp_ns": 1796319258008997120,
+    "delta_ms": 31.823104,
+    "info_delta_ms": 0.0,
+    "invalid_depth": 0.45046549479166664,
+    "brightness": null
+  },
+  {
+    "stamp_ns": 1796319258081030912,
+    "delta_ms": 38.642944,
+    "info_delta_ms": 0.0,
+    "invalid_depth": 0.4479850260416667,
+    "brightness": null
+  },
+  {
+    "stamp_ns": 1796319258149054976,
+    "delta_ms": 7.502848,
+    "info_delta_ms": 0.0,
+    "invalid_depth": 0.45075195312500005,
+    "brightness": null
+  },
+  {
+    "stamp_ns": 1796319258221091072,
+    "delta_ms": 10.712064,
+    "info_delta_ms": 0.0,
+    "invalid_depth": 0.4478580729166667,
+    "brightness": {
+      "mean": 2.17,
+      "p95": 4.0,
+      "underexposed_ratio": 1.0,
+      "overexposed_ratio": 0.0,
+      "warning": "RGB image is underexposed"
+    }
+  },
+  {
+    "stamp_ns": 1796319258289167872,
+    "delta_ms": 20.54016,
+    "info_delta_ms": 0.0,
+    "invalid_depth": 0.452119140625,
+    "brightness": null
+  },
+  {
+    "stamp_ns": 1796319258361050880,
+    "delta_ms": 20.601856,
+    "info_delta_ms": 0.0,
+    "invalid_depth": 0.453828125,
+    "brightness": null
+  },
+  {
+    "stamp_ns": 1796319258709468928,
+    "delta_ms": 36.240896,
+    "info_delta_ms": 0.0,
+    "invalid_depth": 0.45194335937499996,
+    "brightness": null
+  },
+  {
+    "stamp_ns": 1796319258853054976,
+    "delta_ms": 11.987968,
+    "info_delta_ms": 0.0,
+    "invalid_depth": 0.45310872395833335,
+    "brightness": null
+  },
+  {
+    "stamp_ns": 1796319258993029888,
+    "delta_ms": 18.10688,
+    "info_delta_ms": 0.0,
+    "invalid_depth": 0.4527506510416667,
+    "brightness": null
+  },
+  {
+    "stamp_ns": 1796319259061032960,
+    "delta_ms": 13.51296,
+    "info_delta_ms": 0.0,
+    "invalid_depth": 0.45095377604166664,
+    "brightness": null
+  },
+  {
+    "stamp_ns": 1796319259201026048,
+    "delta_ms": 27.43808,
+    "info_delta_ms": 0.0,
+    "invalid_depth": 0.44829101562499996,
+    "brightness": null
+  },
+  {
+    "stamp_ns": 1796319259273075968,
+    "delta_ms": 34.274048,
+    "info_delta_ms": 0.0,
+    "invalid_depth": 0.4494173177083334,
+    "brightness": null
+  },
+  {
+    "stamp_ns": 1796319259413220096,
+    "delta_ms": 6.217984,
+    "info_delta_ms": 0.0,
+    "invalid_depth": 0.447294921875,
+    "brightness": null
+  },
+  {
+    "stamp_ns": 1796319259481113088,
+    "delta_ms": 9.182208,
+    "info_delta_ms": 0.0,
+    "invalid_depth": 0.45060221354166663,
+    "brightness": null
+  },
+  {
+    "stamp_ns": 1796319259553102080,
+    "delta_ms": 12.446976,
+    "info_delta_ms": 0.0,
+    "invalid_depth": 0.4525618489583333,
+    "brightness": null
+  },
+  {
+    "stamp_ns": 1796319259621022976,
+    "delta_ms": 15.38304,
+    "info_delta_ms": 0.0,
+    "invalid_depth": 0.4535579427083334,
+    "brightness": null
+  },
+  {
+    "stamp_ns": 1796319259833054976,
+    "delta_ms": 28.530944,
+    "info_delta_ms": 0.0,
+    "invalid_depth": 0.45118815104166665,
+    "brightness": null
+  },
+  {
+    "stamp_ns": 1796319259973092096,
+    "delta_ms": 34.850048,
+    "info_delta_ms": 0.0,
+    "invalid_depth": 0.4493359375,
+    "brightness": null
+  },
+  {
+    "stamp_ns": 1796319260185137920,
+    "delta_ms": 13.76384,
+    "info_delta_ms": 0.0,
+    "invalid_depth": 0.45095377604166664,
+    "brightness": null
+  },
+  {
+    "stamp_ns": 1796319260393093120,
+    "delta_ms": 11.847936,
+    "info_delta_ms": 0.0,
+    "invalid_depth": 0.4505794270833333,
+    "brightness": null
+  },
+  {
+    "stamp_ns": 1796319260465116928,
+    "delta_ms": 25.884928,
+    "info_delta_ms": 0.0,
+    "invalid_depth": 0.4477083333333334,
+    "brightness": null
+  },
+  {
+    "stamp_ns": 1796319260533084928,
+    "delta_ms": 29.10592,
+    "info_delta_ms": 0.0,
+    "invalid_depth": 0.44986328124999997,
+    "brightness": null
+  },
+  {
+    "stamp_ns": 1796319260605380096,
+    "delta_ms": 36.166144,
+    "info_delta_ms": 0.0,
+    "invalid_depth": 0.4483268229166667,
+    "brightness": null
+  },
+  {
+    "stamp_ns": 1796319260673121024,
+    "delta_ms": 29.985024,
+    "info_delta_ms": 0.0,
+    "invalid_depth": 0.45369466145833337,
+    "brightness": null
+  },
+  {
+    "stamp_ns": 1796319260745025024,
+    "delta_ms": 7.674112,
+    "info_delta_ms": 0.0,
+    "invalid_depth": 0.44681315104166663,
+    "brightness": null
+  },
+  {
+    "stamp_ns": 1796319260813157888,
+    "delta_ms": 41.377792,
+    "info_delta_ms": 0.0,
+    "invalid_depth": 0.45243164062499996,
+    "brightness": null
+  },
+  {
+    "stamp_ns": 1796319260953107968,
+    "delta_ms": 17.058048,
+    "info_delta_ms": 0.0,
+    "invalid_depth": 0.4508854166666667,
+    "brightness": null
+  },
+  {
+    "stamp_ns": 1796319261093104896,
+    "delta_ms": 23.142912,
+    "info_delta_ms": 0.0,
+    "invalid_depth": 0.4511490885416667,
+    "brightness": null
+  },
+  {
+    "stamp_ns": 1796319261305125888,
+    "delta_ms": 36.513792,
+    "info_delta_ms": 0.0,
+    "invalid_depth": 0.45145182291666663,
+    "brightness": {
+      "mean": 2.47,
+      "p95": 4.0,
+      "underexposed_ratio": 0.9999348958333333,
+      "overexposed_ratio": 0.0,
+      "warning": "RGB image is underexposed"
+    }
+  },
+  {
+    "stamp_ns": 1796319261373626880,
+    "delta_ms": 5.3248,
+    "info_delta_ms": 0.0,
+    "invalid_depth": 0.44995768229166666,
+    "brightness": null
+  },
+  {
+    "stamp_ns": 1796319261445176064,
+    "delta_ms": 8.108032,
+    "info_delta_ms": 0.0,
+    "invalid_depth": 0.4487532552083333,
+    "brightness": null
+  },
+  {
+    "stamp_ns": 1796319261657083904,
+    "delta_ms": 9.49504,
+    "info_delta_ms": 0.0,
+    "invalid_depth": 0.4518815104166667,
+    "brightness": null
+  },
+  {
+    "stamp_ns": 1796319261725180928,
+    "delta_ms": 24.118016,
+    "info_delta_ms": 0.0,
+    "invalid_depth": 0.45174153645833337,
+    "brightness": null
+  },
+  {
+    "stamp_ns": 1796319261797170944,
+    "delta_ms": 2.99008,
+    "info_delta_ms": 0.0,
+    "invalid_depth": 0.449716796875,
+    "brightness": null
+  },
+  {
+    "stamp_ns": 1796319261865147904,
+    "delta_ms": 30.835968,
+    "info_delta_ms": 0.0,
+    "invalid_depth": 0.45184570312500005,
+    "brightness": null
+  },
+  {
+    "stamp_ns": 1796319261937266944,
+    "delta_ms": 3.500032,
+    "info_delta_ms": 0.0,
+    "invalid_depth": 0.4501529947916667,
+    "brightness": null
+  },
+  {
+    "stamp_ns": 1796319262005456896,
+    "delta_ms": 6.456832,
+    "info_delta_ms": 0.0,
+    "invalid_depth": 0.4492805989583334,
+    "brightness": null
+  },
+  {
+    "stamp_ns": 1796319262077110016,
+    "delta_ms": 9.38112,
+    "info_delta_ms": 0.0,
+    "invalid_depth": 0.44861979166666666,
+    "brightness": null
+  },
+  {
+    "stamp_ns": 1796319262217078016,
+    "delta_ms": 15.69408,
+    "info_delta_ms": 0.0,
+    "invalid_depth": 0.455595703125,
+    "brightness": null
+  },
+  {
+    "stamp_ns": 1796319262285318912,
+    "delta_ms": 15.625984,
+    "info_delta_ms": 0.0,
+    "invalid_depth": 0.4501432291666667,
+    "brightness": null
+  },
+  {
+    "stamp_ns": 1796319262357272064,
+    "delta_ms": 25.675008,
+    "info_delta_ms": 0.0,
+    "invalid_depth": 0.4502083333333333,
+    "brightness": null
+  },
+  {
+    "stamp_ns": 1796319262425158912,
+    "delta_ms": 24.654848,
+    "info_delta_ms": 0.0,
+    "invalid_depth": 0.4489225260416667,
+    "brightness": null
+  },
+  {
+    "stamp_ns": 1796319262565207040,
+    "delta_ms": 31.24608,
+    "info_delta_ms": 0.0,
+    "invalid_depth": 0.44949869791666663,
+    "brightness": null
+  },
+  {
+    "stamp_ns": 1796319262637155072,
+    "delta_ms": 37.673984,
+    "info_delta_ms": 0.0,
+    "invalid_depth": 0.45036132812499996,
+    "brightness": null
+  },
+  {
+    "stamp_ns": 1796319262777272064,
+    "delta_ms": 44.328192,
+    "info_delta_ms": 0.0,
+    "invalid_depth": 0.45133789062499996,
+    "brightness": null
+  },
+  {
+    "stamp_ns": 1796319262989184000,
+    "delta_ms": 21.889024,
+    "info_delta_ms": 0.0,
+    "invalid_depth": 0.450068359375,
+    "brightness": null
+  },
+  {
+    "stamp_ns": 1796319263129176064,
+    "delta_ms": 29.222144,
+    "info_delta_ms": 0.0,
+    "invalid_depth": 0.4508203125,
+    "brightness": null
+  },
+  {
+    "stamp_ns": 1796319263197182976,
+    "delta_ms": 32.485888,
+    "info_delta_ms": 0.0,
+    "invalid_depth": 0.451923828125,
+    "brightness": null
+  },
+  {
+    "stamp_ns": 1796319263269477888,
+    "delta_ms": 5.277952,
+    "info_delta_ms": 0.0,
+    "invalid_depth": 0.449716796875,
+    "brightness": null
+  },
+  {
+    "stamp_ns": 1796319263337234944,
+    "delta_ms": 38.64192,
+    "info_delta_ms": 0.0,
+    "invalid_depth": 0.4529752604166667,
+    "brightness": null
+  },
+  {
+    "stamp_ns": 1796319263409337088,
+    "delta_ms": 11.2512,
+    "info_delta_ms": 0.0,
+    "invalid_depth": 0.44944661458333335,
+    "brightness": null
+  },
+  {
+    "stamp_ns": 1796319263477232128,
+    "delta_ms": 44.63616,
+    "info_delta_ms": 0.0,
+    "invalid_depth": 0.4484635416666667,
+    "brightness": null
+  },
+  {
+    "stamp_ns": 1796319263549694976,
+    "delta_ms": 17.97504,
+    "info_delta_ms": 0.0,
+    "invalid_depth": 0.44758789062500004,
+    "brightness": null
+  },
+  {
+    "stamp_ns": 1796319263617267968,
+    "delta_ms": 14.064128,
+    "info_delta_ms": 0.0,
+    "invalid_depth": 0.451162109375,
+    "brightness": {
+      "mean": 2.47,
+      "p95": 4.0,
+      "underexposed_ratio": 0.9999251302083333,
+      "overexposed_ratio": 0.0,
+      "warning": "RGB image is underexposed"
+    }
+  },
+  {
+    "stamp_ns": 1796319263829201920,
+    "delta_ms": 33.568,
+    "info_delta_ms": 0.0,
+    "invalid_depth": 0.4551009114583333,
+    "brightness": null
+  },
+  {
+    "stamp_ns": 1796319263901790976,
+    "delta_ms": 37.453056,
+    "info_delta_ms": 0.0,
+    "invalid_depth": 0.4516373697916667,
+    "brightness": null
+  },
+  {
+    "stamp_ns": 1796319264181391104,
+    "delta_ms": 15.769856,
+    "info_delta_ms": 0.0,
+    "invalid_depth": 0.4491959635416667,
+    "brightness": null
+  },
+  {
+    "stamp_ns": 1796319264321201920,
+    "delta_ms": 24.813824,
+    "info_delta_ms": 0.0,
+    "invalid_depth": 0.4542708333333333,
+    "brightness": null
+  },
+  {
+    "stamp_ns": 1796319264389257984,
+    "delta_ms": 27.66592,
+    "info_delta_ms": 0.0,
+    "invalid_depth": 0.44841796874999995,
+    "brightness": null
+  },
+  {
+    "stamp_ns": 1796319264461488128,
+    "delta_ms": 31.174144,
+    "info_delta_ms": 0.0,
+    "invalid_depth": 0.45108398437499997,
+    "brightness": null
+  },
+  {
+    "stamp_ns": 1796319264601382912,
+    "delta_ms": 41.103872,
+    "info_delta_ms": 0.0,
+    "invalid_depth": 0.44563476562500004,
+    "brightness": null
+  },
+  {
+    "stamp_ns": 1796319264741230080,
+    "delta_ms": 12.754176,
+    "info_delta_ms": 0.0,
+    "invalid_depth": 0.45047526041666663,
+    "brightness": null
+  },
+  {
+    "stamp_ns": 1796319264809454080,
+    "delta_ms": 16.116992,
+    "info_delta_ms": 0.0,
+    "invalid_depth": 0.451669921875,
+    "brightness": null
+  },
+  {
+    "stamp_ns": 1796319264881326080,
+    "delta_ms": 19.2512,
+    "info_delta_ms": 0.0,
+    "invalid_depth": 0.4550065104166666,
+    "brightness": null
+  },
+  {
+    "stamp_ns": 1796319264949242112,
+    "delta_ms": 12.598016,
+    "info_delta_ms": 0.0,
+    "invalid_depth": 0.45442382812500004,
+    "brightness": null
+  },
+  {
+    "stamp_ns": 1796319265089229056,
+    "delta_ms": 28.193024,
+    "info_delta_ms": 0.0,
+    "invalid_depth": 0.44875651041666664,
+    "brightness": null
+  },
+  {
+    "stamp_ns": 1796319265161274880,
+    "delta_ms": 35.310848,
+    "info_delta_ms": 0.0,
+    "invalid_depth": 0.45070963541666664,
+    "brightness": null
+  },
+  {
+    "stamp_ns": 1796319265229330944,
+    "delta_ms": 34.631936,
+    "info_delta_ms": 0.0,
+    "invalid_depth": 0.44937174479166664,
+    "brightness": null
+  },
+  {
+    "stamp_ns": 1796319265301459968,
+    "delta_ms": 23.506944,
+    "info_delta_ms": 0.0,
+    "invalid_depth": 0.44944661458333335,
+    "brightness": null
+  },
+  {
+    "stamp_ns": 1796319265441291008,
+    "delta_ms": 17.32096,
+    "info_delta_ms": 0.0,
+    "invalid_depth": 0.44856445312500004,
+    "brightness": null
+  },
+  {
+    "stamp_ns": 1796319265513274112,
+    "delta_ms": 20.475136,
+    "info_delta_ms": 0.0,
+    "invalid_depth": 0.4514680989583333,
+    "brightness": null
+  },
+  {
+    "stamp_ns": 1796319265581263872,
+    "delta_ms": 23.260928,
+    "info_delta_ms": 0.0,
+    "invalid_depth": 0.4515625,
+    "brightness": null
+  },
+  {
+    "stamp_ns": 1796319265653338880,
+    "delta_ms": 26.585856,
+    "info_delta_ms": 0.0,
+    "invalid_depth": 0.45037109374999995,
+    "brightness": null
+  },
+  {
+    "stamp_ns": 1796319265721267968,
+    "delta_ms": 39.40608,
+    "info_delta_ms": 0.0,
+    "invalid_depth": 0.4490169270833333,
+    "brightness": null
+  },
+  {
+    "stamp_ns": 1796319265793315072,
+    "delta_ms": 2.182144,
+    "info_delta_ms": 0.0,
+    "invalid_depth": 0.44947916666666665,
+    "brightness": null
+  },
+  {
+    "stamp_ns": 1796319265861294080,
+    "delta_ms": 35.90912,
+    "info_delta_ms": 0.0,
+    "invalid_depth": 0.44879882812500005,
+    "brightness": null
+  },
+  {
+    "stamp_ns": 1796319265933373952,
+    "delta_ms": 8.473856,
+    "info_delta_ms": 0.0,
+    "invalid_depth": 0.4522526041666667,
+    "brightness": null
+  },
+  {
+    "stamp_ns": 1796319266001423104,
+    "delta_ms": 42.078976,
+    "info_delta_ms": 0.0,
+    "invalid_depth": 0.4517024739583333,
+    "brightness": null
+  },
+  {
+    "stamp_ns": 1796319266073295104,
+    "delta_ms": 14.557184,
+    "info_delta_ms": 0.0,
+    "invalid_depth": 0.4506315104166667,
+    "brightness": {
+      "mean": 2.31,
+      "p95": 4.0,
+      "underexposed_ratio": 1.0,
+      "overexposed_ratio": 0.0,
+      "warning": "RGB image is underexposed"
+    }
+  },
+  {
+    "stamp_ns": 1796319266213268992,
+    "delta_ms": 20.815872,
+    "info_delta_ms": 0.0,
+    "invalid_depth": 0.44955403645833336,
+    "brightness": null
+  },
+  {
+    "stamp_ns": 1796319266353274112,
+    "delta_ms": 30.608128,
+    "info_delta_ms": 0.0,
+    "invalid_depth": 0.44853515624999996,
+    "brightness": null
+  },
+  {
+    "stamp_ns": 1796319266421337088,
+    "delta_ms": 4.580864,
+    "info_delta_ms": 0.0,
+    "invalid_depth": 0.44852539062499996,
+    "brightness": null
+  },
+  {
+    "stamp_ns": 1796319266493268992,
+    "delta_ms": 2.753024,
+    "info_delta_ms": 0.0,
+    "invalid_depth": 0.4483268229166667,
+    "brightness": null
+  },
+  {
+    "stamp_ns": 1796319266561737984,
+    "delta_ms": 5.96608,
+    "info_delta_ms": 0.0,
+    "invalid_depth": 0.44926757812499996,
+    "brightness": null
+  },
+  {
+    "stamp_ns": 1796319266701275904,
+    "delta_ms": 11.570944,
+    "info_delta_ms": 0.0,
+    "invalid_depth": 0.449482421875,
+    "brightness": null
+  },
+  {
+    "stamp_ns": 1796319266773349120,
+    "delta_ms": 14.90816,
+    "info_delta_ms": 0.0,
+    "invalid_depth": 0.4503125,
+    "brightness": null
+  },
+  {
+    "stamp_ns": 1796319267053296128,
+    "delta_ms": 3.557888,
+    "info_delta_ms": 0.0,
+    "invalid_depth": 0.44848958333333333,
+    "brightness": null
+  },
+  {
+    "stamp_ns": 1796319267125289984,
+    "delta_ms": 34.292992,
+    "info_delta_ms": 0.0,
+    "invalid_depth": 0.44759114583333337,
+    "brightness": null
+  },
+  {
+    "stamp_ns": 1796319267193458944,
+    "delta_ms": 37.744896,
+    "info_delta_ms": 0.0,
+    "invalid_depth": 0.45304361979166663,
+    "brightness": null
+  },
+  {
+    "stamp_ns": 1796319267265380096,
+    "delta_ms": 44.420096,
+    "info_delta_ms": 0.0,
+    "invalid_depth": 0.45078450520833335,
+    "brightness": null
+  },
+  {
+    "stamp_ns": 1796319267333352960,
+    "delta_ms": 43.585024,
+    "info_delta_ms": 0.0,
+    "invalid_depth": 0.4490885416666667,
+    "brightness": null
+  },
+  {
+    "stamp_ns": 1796319267405367040,
+    "delta_ms": 16.24192,
+    "info_delta_ms": 0.0,
+    "invalid_depth": 0.45446614583333333,
+    "brightness": null
+  },
+  {
+    "stamp_ns": 1796319267473312000,
+    "delta_ms": 19.299072,
+    "info_delta_ms": 0.0,
+    "invalid_depth": 0.4496126302083333,
+    "brightness": null
+  },
+  {
+    "stamp_ns": 1796319267545351936,
+    "delta_ms": 22.56,
+    "info_delta_ms": 0.0,
+    "invalid_depth": 0.4473274739583334,
+    "brightness": null
+  },
+  {
+    "stamp_ns": 1796319267613371904,
+    "delta_ms": 25.505792,
+    "info_delta_ms": 0.0,
+    "invalid_depth": 0.451435546875,
+    "brightness": null
+  },
+  {
+    "stamp_ns": 1796319267685317888,
+    "delta_ms": 32.274944,
+    "info_delta_ms": 0.0,
+    "invalid_depth": 0.4507877604166667,
+    "brightness": null
+  },
+  {
+    "stamp_ns": 1796319267753261056,
+    "delta_ms": 31.506176,
+    "info_delta_ms": 0.0,
+    "invalid_depth": 0.4497688802083334,
+    "brightness": null
+  },
+  {
+    "stamp_ns": 1796319267825433088,
+    "delta_ms": 38.76096,
+    "info_delta_ms": 0.0,
+    "invalid_depth": 0.45023437499999996,
+    "brightness": null
+  },
+  {
+    "stamp_ns": 1796319268177353984,
+    "delta_ms": 23.82592,
+    "info_delta_ms": 0.0,
+    "invalid_depth": 0.4505436197916667,
+    "brightness": null
+  },
+  {
+    "stamp_ns": 1796319268245338880,
+    "delta_ms": 26.593792,
+    "info_delta_ms": 0.0,
+    "invalid_depth": 0.4472981770833333,
+    "brightness": null
+  },
+  {
+    "stamp_ns": 1796319268317401088,
+    "delta_ms": 35.305984,
+    "info_delta_ms": 0.0,
+    "invalid_depth": 0.44839518229166664,
+    "brightness": null
+  },
+  {
+    "stamp_ns": 1796319268457667072,
+    "delta_ms": 5.817088,
+    "info_delta_ms": 0.0,
+    "invalid_depth": 0.450537109375,
+    "brightness": null
+  },
+  {
+    "stamp_ns": 1796319268525399040,
+    "delta_ms": 25.947904,
+    "info_delta_ms": 0.0,
+    "invalid_depth": 0.4479459635416667,
+    "brightness": null
+  },
+  {
+    "stamp_ns": 1796319268597357056,
+    "delta_ms": 22.699008,
+    "info_delta_ms": 0.0,
+    "invalid_depth": 0.44982747395833333,
+    "brightness": {
+      "mean": 2.36,
+      "p95": 4.0,
+      "underexposed_ratio": 0.9999674479166667,
+      "overexposed_ratio": 0.0,
+      "warning": "RGB image is underexposed"
+    }
+  },
+  {
+    "stamp_ns": 1796319268665361920,
+    "delta_ms": 14.64192,
+    "info_delta_ms": 0.0,
+    "invalid_depth": 0.4489290364583334,
+    "brightness": null
+  },
+  {
+    "stamp_ns": 1796319268945438976,
+    "delta_ms": 27.165952,
+    "info_delta_ms": 0.0,
+    "invalid_depth": 0.45103515625,
+    "brightness": null
+  },
+  {
+    "stamp_ns": 1796319269017914880,
+    "delta_ms": 34.503936,
+    "info_delta_ms": 0.0,
+    "invalid_depth": 0.4478678385416667,
+    "brightness": null
+  },
+  {
+    "stamp_ns": 1796319269085361920,
+    "delta_ms": 33.164032,
+    "info_delta_ms": 0.0,
+    "invalid_depth": 0.446923828125,
+    "brightness": null
+  },
+  {
+    "stamp_ns": 1796319269157447936,
+    "delta_ms": 40.326912,
+    "info_delta_ms": 0.0,
+    "invalid_depth": 0.45151692708333335,
+    "brightness": null
+  },
+  {
+    "stamp_ns": 1796319269225405952,
+    "delta_ms": 8.909056,
+    "info_delta_ms": 0.0,
+    "invalid_depth": 0.4528255208333334,
+    "brightness": null
+  },
+  {
+    "stamp_ns": 1796319269297980928,
+    "delta_ms": 12.73088,
+    "info_delta_ms": 0.0,
+    "invalid_depth": 0.4468391927083334,
+    "brightness": null
+  },
+  {
+    "stamp_ns": 1796319269509402112,
+    "delta_ms": 25.52704,
+    "info_delta_ms": 0.0,
+    "invalid_depth": 0.44989257812500005,
+    "brightness": null
+  },
+  {
+    "stamp_ns": 1796319269577389056,
+    "delta_ms": 28.286976,
+    "info_delta_ms": 0.0,
+    "invalid_depth": 0.44794921875000004,
+    "brightness": null
+  },
+  {
+    "stamp_ns": 1796319269649415936,
+    "delta_ms": 31.565824,
+    "info_delta_ms": 0.0,
+    "invalid_depth": 0.4495377604166667,
+    "brightness": null
+  },
+  {
+    "stamp_ns": 1796319269717475072,
+    "delta_ms": 0.094976,
+    "info_delta_ms": 0.0,
+    "invalid_depth": 0.4497526041666666,
+    "brightness": null
+  },
+  {
+    "stamp_ns": 1796319269789804032,
+    "delta_ms": 38.038016,
+    "info_delta_ms": 0.0,
+    "invalid_depth": 0.44732421874999995,
+    "brightness": null
+  },
+  {
+    "stamp_ns": 1796319269929477888,
+    "delta_ms": 13.53984,
+    "info_delta_ms": 0.0,
+    "invalid_depth": 0.44662434895833336,
+    "brightness": null
+  },
+  {
+    "stamp_ns": 1796319270069379072,
+    "delta_ms": 19.488,
+    "info_delta_ms": 0.0,
+    "invalid_depth": 0.44750651041666667,
+    "brightness": null
+  },
+  {
+    "stamp_ns": 1796319270277469952,
+    "delta_ms": 28.905984,
+    "info_delta_ms": 0.0,
+    "invalid_depth": 0.44499999999999995,
+    "brightness": null
+  },
+  {
+    "stamp_ns": 1796319270349453056,
+    "delta_ms": 35.707136,
+    "info_delta_ms": 0.0,
+    "invalid_depth": 0.44784179687500003,
+    "brightness": null
+  },
+  {
+    "stamp_ns": 1796319270417427968,
+    "delta_ms": 0.495872,
+    "info_delta_ms": 0.0,
+    "invalid_depth": 0.4445052083333333,
+    "brightness": null
+  },
+  {
+    "stamp_ns": 1796319270489505024,
+    "delta_ms": 7.847936,
+    "info_delta_ms": 0.0,
+    "invalid_depth": 0.4481282552083333,
+    "brightness": null
+  },
+  {
+    "stamp_ns": 1796319270558224896,
+    "delta_ms": 42.059008,
+    "info_delta_ms": 0.0,
+    "invalid_depth": 0.44787109375,
+    "brightness": null
+  },
+  {
+    "stamp_ns": 1796319270769378048,
+    "delta_ms": 19.817984,
+    "info_delta_ms": 0.0,
+    "invalid_depth": 0.44612630208333337,
+    "brightness": null
+  },
+  {
+    "stamp_ns": 1796319270841440000,
+    "delta_ms": 27.213056,
+    "info_delta_ms": 0.0,
+    "invalid_depth": 0.4460579427083333,
+    "brightness": null
+  },
+  {
+    "stamp_ns": 1796319270909463040,
+    "delta_ms": 29.988096,
+    "info_delta_ms": 0.0,
+    "invalid_depth": 0.45081705729166666,
+    "brightness": null
+  },
+  {
+    "stamp_ns": 1796319270981583104,
+    "delta_ms": 2.623232,
+    "info_delta_ms": 0.0,
+    "invalid_depth": 0.4472330729166667,
+    "brightness": null
+  },
+  {
+    "stamp_ns": 1796319271050216960,
+    "delta_ms": 2.534912,
+    "info_delta_ms": 0.0,
+    "invalid_depth": 0.4517154947916666,
+    "brightness": null
+  },
+  {
+    "stamp_ns": 1796319271121446912,
+    "delta_ms": 8.870912,
+    "info_delta_ms": 0.0,
+    "invalid_depth": 0.45132486979166664,
+    "brightness": {
+      "mean": 2.34,
+      "p95": 4.0,
+      "underexposed_ratio": 1.0,
+      "overexposed_ratio": 0.0,
+      "warning": "RGB image is underexposed"
+    }
+  },
+  {
+    "stamp_ns": 1796319271329441024,
+    "delta_ms": 16.769024,
+    "info_delta_ms": 0.0,
+    "invalid_depth": 0.45075195312500005,
+    "brightness": null
+  },
+  {
+    "stamp_ns": 1796319271469457920,
+    "delta_ms": 24.207872,
+    "info_delta_ms": 0.0,
+    "invalid_depth": 0.448828125,
+    "brightness": null
+  },
+  {
+    "stamp_ns": 1796319271541495040,
+    "delta_ms": 3.203072,
+    "info_delta_ms": 0.0,
+    "invalid_depth": 0.4500260416666667,
+    "brightness": null
+  },
+  {
+    "stamp_ns": 1796319271609583104,
+    "delta_ms": 30.662144,
+    "info_delta_ms": 0.0,
+    "invalid_depth": 0.4492936197916667,
+    "brightness": null
+  },
+  {
+    "stamp_ns": 1796319271749616896,
+    "delta_ms": 36.773888,
+    "info_delta_ms": 0.0,
+    "invalid_depth": 0.44702473958333333,
+    "brightness": null
+  },
+  {
+    "stamp_ns": 1796319271889413888,
+    "delta_ms": 42.95296,
+    "info_delta_ms": 0.0,
+    "invalid_depth": 0.448505859375,
+    "brightness": null
+  },
+  {
+    "stamp_ns": 1796319271961489920,
+    "delta_ms": 15.540992,
+    "info_delta_ms": 0.0,
+    "invalid_depth": 0.4475813802083334,
+    "brightness": null
+  },
+  {
+    "stamp_ns": 1796319272029481984,
+    "delta_ms": 18.338048,
+    "info_delta_ms": 0.0,
+    "invalid_depth": 0.4494498697916667,
+    "brightness": null
+  },
+  {
+    "stamp_ns": 1796319272241499904,
+    "delta_ms": 2.614016,
+    "info_delta_ms": 0.0,
+    "invalid_depth": 0.4463346354166666,
+    "brightness": null
+  },
+  {
+    "stamp_ns": 1796319272313494016,
+    "delta_ms": 4.219136,
+    "info_delta_ms": 0.0,
+    "invalid_depth": 0.4500553385416667,
+    "brightness": null
+  },
+  {
+    "stamp_ns": 1796319272381633024,
+    "delta_ms": 3.643904,
+    "info_delta_ms": 0.0,
+    "invalid_depth": 0.4501627604166667,
+    "brightness": null
+  },
+  {
+    "stamp_ns": 1796319272453675008,
+    "delta_ms": 10.701056,
+    "info_delta_ms": 0.0,
+    "invalid_depth": 0.44900390625,
+    "brightness": null
+  },
+  {
+    "stamp_ns": 1796319272521850112,
+    "delta_ms": 44.527104,
+    "info_delta_ms": 0.0,
+    "invalid_depth": 0.4497526041666666,
+    "brightness": null
+  },
+  {
+    "stamp_ns": 1796319272593499904,
+    "delta_ms": 16.805888,
+    "info_delta_ms": 0.0,
+    "invalid_depth": 0.4488248697916667,
+    "brightness": null
+  },
+  {
+    "stamp_ns": 1796319272801520896,
+    "delta_ms": 26.016,
+    "info_delta_ms": 0.0,
+    "invalid_depth": 0.45238932291666667,
+    "brightness": null
+  },
+  {
+    "stamp_ns": 1796319272941613056,
+    "delta_ms": 32.04608,
+    "info_delta_ms": 0.0,
+    "invalid_depth": 0.44733398437500005,
+    "brightness": null
+  },
+  {
+    "stamp_ns": 1796319273013581056,
+    "delta_ms": 39.087104,
+    "info_delta_ms": 0.0,
+    "invalid_depth": 0.44620117187499997,
+    "brightness": null
+  },
+  {
+    "stamp_ns": 1796319273153509888,
+    "delta_ms": 11.138816,
+    "info_delta_ms": 0.0,
+    "invalid_depth": 0.4500911458333333,
+    "brightness": null
+  },
+  {
+    "stamp_ns": 1796319273221479936,
+    "delta_ms": 44.590848,
+    "info_delta_ms": 0.0,
+    "invalid_depth": 0.4478938802083333,
+    "brightness": null
+  },
+  {
+    "stamp_ns": 1796319273293544960,
+    "delta_ms": 17.221888,
+    "info_delta_ms": 0.0,
+    "invalid_depth": 0.44679361979166665,
+    "brightness": null
+  },
+  {
+    "stamp_ns": 1796319273361776896,
+    "delta_ms": 20.165888,
+    "info_delta_ms": 0.0,
+    "invalid_depth": 0.448759765625,
+    "brightness": null
+  },
+  {
+    "stamp_ns": 1796319273645616128,
+    "delta_ms": 36.731136,
+    "info_delta_ms": 0.0,
+    "invalid_depth": 0.4484244791666666,
+    "brightness": null
+  },
+  {
+    "stamp_ns": 1796319273713619968,
+    "delta_ms": 39.411968,
+    "info_delta_ms": 0.0,
+    "invalid_depth": 0.4484635416666667,
+    "brightness": null
+  },
+  {
+    "stamp_ns": 1796319273785551872,
+    "delta_ms": 42.631936,
+    "info_delta_ms": 0.0,
+    "invalid_depth": 0.4514811197916667,
+    "brightness": null
+  },
+  {
+    "stamp_ns": 1796319274133552128,
+    "delta_ms": 27.67104,
+    "info_delta_ms": 0.0,
+    "invalid_depth": 0.44873046875,
+    "brightness": {
+      "mean": 2.31,
+      "p95": 4.0,
+      "underexposed_ratio": 1.0,
+      "overexposed_ratio": 0.0,
+      "warning": "RGB image is underexposed"
+    }
+  },
+  {
+    "stamp_ns": 1796319274205591040,
+    "delta_ms": 30.960128,
+    "info_delta_ms": 0.0,
+    "invalid_depth": 0.44799479166666667,
+    "brightness": null
+  },
+  {
+    "stamp_ns": 1796319274345632000,
+    "delta_ms": 6.352128,
+    "info_delta_ms": 0.0,
+    "invalid_depth": 0.44873372395833333,
+    "brightness": null
+  },
+  {
+    "stamp_ns": 1796319274414182912,
+    "delta_ms": 40.535808,
+    "info_delta_ms": 0.0,
+    "invalid_depth": 0.4463216145833333,
+    "brightness": null
+  },
+  {
+    "stamp_ns": 1796319274485562112,
+    "delta_ms": 12.770048,
+    "info_delta_ms": 0.0,
+    "invalid_depth": 0.450537109375,
+    "brightness": null
+  },
+  {
+    "stamp_ns": 1796319274693649920,
+    "delta_ms": 21.779968,
+    "info_delta_ms": 0.0,
+    "invalid_depth": 0.44644205729166664,
+    "brightness": null
+  },
+  {
+    "stamp_ns": 1796319274765616128,
+    "delta_ms": 24.982016,
+    "info_delta_ms": 0.0,
+    "invalid_depth": 0.44680338541666664,
+    "brightness": null
+  },
+  {
+    "stamp_ns": 1796319274977565952,
+    "delta_ms": 38.322944,
+    "info_delta_ms": 0.0,
+    "invalid_depth": 0.4491959635416667,
+    "brightness": null
+  },
+  {
+    "stamp_ns": 1796319275045780992,
+    "delta_ms": 41.28512,
+    "info_delta_ms": 0.0,
+    "invalid_depth": 0.45190755208333333,
+    "brightness": null
+  },
+  {
+    "stamp_ns": 1796319275257583104,
+    "delta_ms": 20.180224,
+    "info_delta_ms": 0.0,
+    "invalid_depth": 0.44566731770833334,
+    "brightness": null
+  },
+  {
+    "stamp_ns": 1796319275465673984,
+    "delta_ms": 29.426944,
+    "info_delta_ms": 0.0,
+    "invalid_depth": 0.448623046875,
+    "brightness": null
+  },
+  {
+    "stamp_ns": 1796319275537733888,
+    "delta_ms": 1.963008,
+    "info_delta_ms": 0.0,
+    "invalid_depth": 0.44959635416666666,
+    "brightness": null
+  },
+  {
+    "stamp_ns": 1796319275677677056,
+    "delta_ms": 42.530048,
+    "info_delta_ms": 0.0,
+    "invalid_depth": 0.44406575520833336,
+    "brightness": null
+  },
+  {
+    "stamp_ns": 1796319275745775104,
+    "delta_ms": 41.853184,
+    "info_delta_ms": 0.0,
+    "invalid_depth": 0.4500130208333334,
+    "brightness": null
+  },
+  {
+    "stamp_ns": 1796319275817618944,
+    "delta_ms": 14.508032,
+    "info_delta_ms": 0.0,
+    "invalid_depth": 0.44789713541666665,
+    "brightness": null
+  },
+  {
+    "stamp_ns": 1796319275885739008,
+    "delta_ms": 17.458944,
+    "info_delta_ms": 0.0,
+    "invalid_depth": 0.44833007812500003,
+    "brightness": null
+  },
+  {
+    "stamp_ns": 1796319275957627904,
+    "delta_ms": 20.614912,
+    "info_delta_ms": 0.0,
+    "invalid_depth": 0.45106119791666666,
+    "brightness": null
+  },
+  {
+    "stamp_ns": 1796319276025609984,
+    "delta_ms": 23.321856,
+    "info_delta_ms": 0.0,
+    "invalid_depth": 0.4514778645833334,
+    "brightness": null
+  },
+  {
+    "stamp_ns": 1796319276097694976,
+    "delta_ms": 26.723072,
+    "info_delta_ms": 0.0,
+    "invalid_depth": 0.45204752604166665,
+    "brightness": null
+  },
+  {
+    "stamp_ns": 1796319276165787904,
+    "delta_ms": 30.092032,
+    "info_delta_ms": 0.0,
+    "invalid_depth": 0.44751302083333333,
+    "brightness": null
+  },
+  {
+    "stamp_ns": 1796319276237682944,
+    "delta_ms": 36.761856,
+    "info_delta_ms": 0.0,
+    "invalid_depth": 0.44941406250000004,
+    "brightness": null
+  },
+  {
+    "stamp_ns": 1796319276589623040,
+    "delta_ms": 21.885952,
+    "info_delta_ms": 0.0,
+    "invalid_depth": 0.448876953125,
+    "brightness": null
+  },
+  {
+    "stamp_ns": 1796319276657715968,
+    "delta_ms": 24.764928,
+    "info_delta_ms": 0.0,
+    "invalid_depth": 0.44822591145833335,
+    "brightness": null
+  },
+  {
+    "stamp_ns": 1796319276869767936,
+    "delta_ms": 30.611968,
+    "info_delta_ms": 0.0,
+    "invalid_depth": 0.4457779947916667,
+    "brightness": null
+  },
+  {
+    "stamp_ns": 1796319276937735936,
+    "delta_ms": 2.903808,
+    "info_delta_ms": 0.0,
+    "invalid_depth": 0.45228190104166666,
+    "brightness": null
+  },
+  {
+    "stamp_ns": 1796319277010608128,
+    "delta_ms": 42.573056,
+    "info_delta_ms": 0.0,
+    "invalid_depth": 0.44921549479166667,
+    "brightness": {
+      "mean": 2.41,
+      "p95": 4.0,
+      "underexposed_ratio": 1.0,
+      "overexposed_ratio": 0.0,
+      "warning": "RGB image is underexposed"
+    }
+  },
+  {
+    "stamp_ns": 1796319277077659904,
+    "delta_ms": 8.91392,
+    "info_delta_ms": 0.0,
+    "invalid_depth": 0.45336588541666667,
+    "brightness": null
+  },
+  {
+    "stamp_ns": 1796319277149691904,
+    "delta_ms": 16.199936,
+    "info_delta_ms": 0.0,
+    "invalid_depth": 0.4452994791666667,
+    "brightness": null
+  },
+  {
+    "stamp_ns": 1796319277217690112,
+    "delta_ms": 18.98112,
+    "info_delta_ms": 0.0,
+    "invalid_depth": 0.44767252604166663,
+    "brightness": null
+  },
+  {
+    "stamp_ns": 1796319277289665024,
+    "delta_ms": 22.264064,
+    "info_delta_ms": 0.0,
+    "invalid_depth": 0.44876953124999996,
+    "brightness": null
+  },
+  {
+    "stamp_ns": 1796319277497677056,
+    "delta_ms": 31.603968,
+    "info_delta_ms": 0.0,
+    "invalid_depth": 0.45015625000000004,
+    "brightness": null
+  },
+  {
+    "stamp_ns": 1796319277641696000,
+    "delta_ms": 41.702912,
+    "info_delta_ms": 0.0,
+    "invalid_depth": 0.45136718750000004,
+    "brightness": null
+  },
+  {
+    "stamp_ns": 1796319277781907968,
+    "delta_ms": 17.515008,
+    "info_delta_ms": 0.0,
+    "invalid_depth": 0.446318359375,
+    "brightness": null
+  },
+  {
+    "stamp_ns": 1796319277921670912,
+    "delta_ms": 11.124992,
+    "info_delta_ms": 0.0,
+    "invalid_depth": 0.45132486979166664,
+    "brightness": null
+  },
+  {
+    "stamp_ns": 1796319277989657088,
+    "delta_ms": 26.302208,
+    "info_delta_ms": 0.0,
+    "invalid_depth": 0.45043294270833334,
+    "brightness": null
+  },
+  {
+    "stamp_ns": 1796319278061662976,
+    "delta_ms": 29.540096,
+    "info_delta_ms": 0.0,
+    "invalid_depth": 0.4519563802083333,
+    "brightness": null
+  },
+  {
+    "stamp_ns": 1796319278129687040,
+    "delta_ms": 32.665088,
+    "info_delta_ms": 0.0,
+    "invalid_depth": 0.45194010416666663,
+    "brightness": null
+  },
+  {
+    "stamp_ns": 1796319278201796096,
+    "delta_ms": 36.158976,
+    "info_delta_ms": 0.0,
+    "invalid_depth": 0.449609375,
+    "brightness": null
+  },
+  {
+    "stamp_ns": 1796319278341827072,
+    "delta_ms": 11.454976,
+    "info_delta_ms": 0.0,
+    "invalid_depth": 0.4505891927083333,
+    "brightness": null
+  },
+  {
+    "stamp_ns": 1796319278409812992,
+    "delta_ms": 10.716928,
+    "info_delta_ms": 0.0,
+    "invalid_depth": 0.45061523437499995,
+    "brightness": null
+  },
+  {
+    "stamp_ns": 1796319278481743104,
+    "delta_ms": 17.512192,
+    "info_delta_ms": 0.0,
+    "invalid_depth": 0.4506119791666666,
+    "brightness": null
+  },
+  {
+    "stamp_ns": 1796319278549735936,
+    "delta_ms": 20.71296,
+    "info_delta_ms": 0.0,
+    "invalid_depth": 0.44938476562499996,
+    "brightness": null
+  },
+  {
+    "stamp_ns": 1796319278621722880,
+    "delta_ms": 23.902976,
+    "info_delta_ms": 0.0,
+    "invalid_depth": 0.4481803385416666,
+    "brightness": null
+  },
+  {
+    "stamp_ns": 1796319278761722880,
+    "delta_ms": 30.030848,
+    "info_delta_ms": 0.0,
+    "invalid_depth": 0.4486002604166667,
+    "brightness": null
+  },
+  {
+    "stamp_ns": 1796319278902044928,
+    "delta_ms": 40.412928,
+    "info_delta_ms": 0.0,
+    "invalid_depth": 0.4469694010416667,
+    "brightness": null
+  },
+  {
+    "stamp_ns": 1796319278973736960,
+    "delta_ms": 43.425024,
+    "info_delta_ms": 0.0,
+    "invalid_depth": 0.44959635416666666,
+    "brightness": null
+  },
+  {
+    "stamp_ns": 1796319279041744896,
+    "delta_ms": 11.83488,
+    "info_delta_ms": 0.0,
+    "invalid_depth": 0.44523437499999996,
+    "brightness": null
+  },
+  {
+    "stamp_ns": 1796319279113736960,
+    "delta_ms": 18.990848,
+    "info_delta_ms": 0.0,
+    "invalid_depth": 0.4485416666666666,
+    "brightness": null
+  },
+  {
+    "stamp_ns": 1796319279181783040,
+    "delta_ms": 12.57984,
+    "info_delta_ms": 0.0,
+    "invalid_depth": 0.44808919270833336,
+    "brightness": null
+  },
+  {
+    "stamp_ns": 1796319279253751040,
+    "delta_ms": 25.184,
+    "info_delta_ms": 0.0,
+    "invalid_depth": 0.44941406250000004,
+    "brightness": null
+  },
+  {
+    "stamp_ns": 1796319279393765120,
+    "delta_ms": 31.309056,
+    "info_delta_ms": 0.0,
+    "invalid_depth": 0.44905598958333337,
+    "brightness": {
+      "mean": 2.18,
+      "p95": 4.0,
+      "underexposed_ratio": 1.0,
+      "overexposed_ratio": 0.0,
+      "warning": "RGB image is underexposed"
+    }
+  },
+  {
+    "stamp_ns": 1796319279461794048,
+    "delta_ms": 34.458112,
+    "info_delta_ms": 0.0,
+    "invalid_depth": 0.44668945312499997,
+    "brightness": null
+  },
+  {
+    "stamp_ns": 1796319279533947904,
+    "delta_ms": 37.83296,
+    "info_delta_ms": 0.0,
+    "invalid_depth": 0.4515625,
+    "brightness": null
+  },
+  {
+    "stamp_ns": 1796319279673783040,
+    "delta_ms": 13.09312,
+    "info_delta_ms": 0.0,
+    "invalid_depth": 0.4482421875,
+    "brightness": null
+  },
+  {
+    "stamp_ns": 1796319279741775872,
+    "delta_ms": 12.315904,
+    "info_delta_ms": 0.0,
+    "invalid_depth": 0.4490201822916666,
+    "brightness": null
+  },
+  {
+    "stamp_ns": 1796319279813745920,
+    "delta_ms": 18.39104,
+    "info_delta_ms": 0.0,
+    "invalid_depth": 0.44779296874999996,
+    "brightness": null
+  },
+  {
+    "stamp_ns": 1796319279954354944,
+    "delta_ms": 26.224896,
+    "info_delta_ms": 0.0,
+    "invalid_depth": 0.44344075520833337,
+    "brightness": null
+  },
+  {
+    "stamp_ns": 1796319280021775104,
+    "delta_ms": 9.69088,
+    "info_delta_ms": 0.0,
+    "invalid_depth": 0.44510742187499996,
+    "brightness": null
+  },
+  {
+    "stamp_ns": 1796319280093812992,
+    "delta_ms": 33.019136,
+    "info_delta_ms": 0.0,
+    "invalid_depth": 0.4498111979166667,
+    "brightness": null
+  },
+  {
+    "stamp_ns": 1796319280161740032,
+    "delta_ms": 0.499968,
+    "info_delta_ms": 0.0,
+    "invalid_depth": 0.44751302083333333,
+    "brightness": null
+  },
+  {
+    "stamp_ns": 1796319280234281984,
+    "delta_ms": 42.292992,
+    "info_delta_ms": 0.0,
+    "invalid_depth": 0.450654296875,
+    "brightness": null
+  },
+  {
+    "stamp_ns": 1796319280305835008,
+    "delta_ms": 14.39104,
+    "info_delta_ms": 0.0,
+    "invalid_depth": 0.4472102864583334,
+    "brightness": null
+  },
+  {
+    "stamp_ns": 1796319280373799936,
+    "delta_ms": 13.125888,
+    "info_delta_ms": 0.0,
+    "invalid_depth": 0.44730143229166663,
+    "brightness": null
+  },
+  {
+    "stamp_ns": 1796319280445787904,
+    "delta_ms": 13.597184,
+    "info_delta_ms": 0.0,
+    "invalid_depth": 0.4497688802083334,
+    "brightness": null
+  },
+  {
+    "stamp_ns": 1796319280513835008,
+    "delta_ms": 10.795008,
+    "info_delta_ms": 0.0,
+    "invalid_depth": 0.44758789062500004,
+    "brightness": null
+  },
+  {
+    "stamp_ns": 1796319280585691904,
+    "delta_ms": 26.839808,
+    "info_delta_ms": 0.0,
+    "invalid_depth": 0.4447493489583333,
+    "brightness": null
+  },
+  {
+    "stamp_ns": 1796319280653765120,
+    "delta_ms": 29.727232,
+    "info_delta_ms": 0.0,
+    "invalid_depth": 0.45178385416666667,
+    "brightness": null
+  },
+  {
+    "stamp_ns": 1796319280725772032,
+    "delta_ms": 32.952064,
+    "info_delta_ms": 0.0,
+    "invalid_depth": 0.4495247395833334,
+    "brightness": null
+  },
+  {
+    "stamp_ns": 1796319280793794048,
+    "delta_ms": 1.83808,
+    "info_delta_ms": 0.0,
+    "invalid_depth": 0.44901041666666663,
+    "brightness": null
+  },
+  {
+    "stamp_ns": 1796319280865945088,
+    "delta_ms": 8.80896,
+    "info_delta_ms": 0.0,
+    "invalid_depth": 0.4485188802083333,
+    "brightness": null
+  },
+  {
+    "stamp_ns": 1796319280933880064,
+    "delta_ms": 8.018176,
+    "info_delta_ms": 0.0,
+    "invalid_depth": 0.4518326822916666,
+    "brightness": null
+  },
+  {
+    "stamp_ns": 1796319281005827072,
+    "delta_ms": 19.500032,
+    "info_delta_ms": 0.0,
+    "invalid_depth": 0.44891601562500005,
+    "brightness": null
+  },
+  {
+    "stamp_ns": 1796319281073765888,
+    "delta_ms": 13.938944,
+    "info_delta_ms": 0.0,
+    "invalid_depth": 0.44715494791666666,
+    "brightness": null
+  },
+  {
+    "stamp_ns": 1796319281213799936,
+    "delta_ms": 23.973888,
+    "info_delta_ms": 0.0,
+    "invalid_depth": 0.45125000000000004,
+    "brightness": null
+  },
+  {
+    "stamp_ns": 1796319281353778944,
+    "delta_ms": 38.643968,
+    "info_delta_ms": 0.0,
+    "invalid_depth": 0.4469140625,
+    "brightness": null
+  },
+  {
+    "stamp_ns": 1796319281425908992,
+    "delta_ms": 3.006976,
+    "info_delta_ms": 0.0,
+    "invalid_depth": 0.4464713541666666,
+    "brightness": {
+      "mean": 2.23,
+      "p95": 4.0,
+      "underexposed_ratio": 1.0,
+      "overexposed_ratio": 0.0,
+      "warning": "RGB image is underexposed"
+    }
+  }
+]

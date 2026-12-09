@@ -1,0 +1,40 @@
+__pycache__/
+.pytest_cache/
+backups/
+build/
+install/
+log/
+dependencies/
+config/station.local.yaml
+config/colors.local.json
+config/dashboard.env
+config/dashboard-accounts.json
+config/dashboard-tls/
+config/station.commissioning.local.yaml
+
+# ROS 2
+/build/
+/install/
+/log/
+
+# Python
+__pycache__/
+*.pyc
+.pytest_cache/
+.venv/
+venv/
+
+# Credentials
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+
+# IDE
+.vscode/
+.idea/
+
+# Backup
+*.bak
+*.log

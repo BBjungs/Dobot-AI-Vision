@@ -1,0 +1,3127 @@
+[
+  {
+    "phase": "IDLE",
+    "reason": "",
+    "cycles": 0,
+    "color": true,
+    "rgbd": true,
+    "camera_error": "",
+    "station": "Station measurements have not been verified",
+    "station_missing": [
+      "verified",
+      "stop_verified",
+      "tracking_verified",
+      "approach_verified",
+      "port",
+      "camera_frame",
+      "feedback_path",
+      "feedback_max_age_s",
+      "workspace_mm",
+      "joint_limits_deg",
+      "kinematics_mm",
+      "joint_map",
+      "elbow_branch",
+      "model_tolerance_deg",
+      "tool_from_camera",
+      "observe_pose_mm_deg",
+      "pick_xy_mm",
+      "pick_surface_z_mm",
+      "place_pose_mm_deg",
+      "cup_z_offset_mm",
+      "clearance_mm",
+      "safe_z_mm",
+      "tracking_axes",
+      "pid_gains",
+      "tracking_step_mm",
+      "max_segment_mm",
+      "velocity_mm_s",
+      "acceleration_mm_s2",
+      "move_timeout_s",
+      "tool_mass_g",
+      "part_mass_g",
+      "payload_limit_g",
+      "vision.lab"
+    ],
+    "lab": [
+      [
+        35,
+        148,
+        140
+      ],
+      [
+        245,
+        255,
+        250
+      ]
+    ],
+    "lab_source": "Red preview",
+    "target_px": null,
+    "depth_mm": null,
+    "bounds_px": null,
+    "pixel_error": null,
+    "target_lock": "Searching",
+    "target_stable": false,
+    "depth_sample": null,
+    "camera_xyz": null,
+    "position_mm": null,
+    "camera_metrics": {
+      "resolution": [
+        640,
+        480
+      ],
+      "optical_frame": "camera_color_optical_frame",
+      "depth_encoding": "16UC1",
+      "depth_mm_per_unit": 1,
+      "invalid_depth_ratio": 0.43716471354166664,
+      "rgb_depth_delta_ms": 9.970176,
+      "info_delta_ms": 36.012032,
+      "color_fps": 28.2,
+      "depth_fps": 23.12,
+      "rgbd_fps": 22.87,
+      "frame_stamp_ns": "1796318098888013056",
+      "intrinsics": [
+        [
+          453.61322021484375,
+          0.0,
+          326.1068420410156
+        ],
+        [
+          0.0,
+          453.61322021484375,
+          244.0741729736328
+        ],
+        [
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "distortion": [
+        0.04573611542582512,
+        -0.06400442868471146,
+        6.130225665401667e-05,
+        -6.260898226173595e-05,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "distortion_model": "rational_polynomial"
+    },
+    "robot": {
+      "connected": false
+    },
+    "robot_error": "Dobot command 10 timed out",
+    "arm_connected": false,
+    "vision_error": "",
+    "mode": null,
+    "safety": "Station measurements have not been verified",
+    "grab_state": "IDLE",
+    "tracking_blocker": "Motion is disabled for read-only commissioning",
+    "grab_blocker": "Motion is disabled for read-only commissioning",
+    "approach_blocker": "Motion is disabled for read-only commissioning",
+    "stop_unconfirmed": false,
+    "controls_local": false,
+    "source_sha256": "6aaa20a76d5dd2593efe9ee0a7d27a1868d063acb08afc65879c7a420f45575e"
+  },
+  {
+    "phase": "IDLE",
+    "reason": "",
+    "cycles": 0,
+    "color": true,
+    "rgbd": true,
+    "camera_error": "",
+    "station": "Station measurements have not been verified",
+    "station_missing": [
+      "verified",
+      "stop_verified",
+      "tracking_verified",
+      "approach_verified",
+      "port",
+      "camera_frame",
+      "feedback_path",
+      "feedback_max_age_s",
+      "workspace_mm",
+      "joint_limits_deg",
+      "kinematics_mm",
+      "joint_map",
+      "elbow_branch",
+      "model_tolerance_deg",
+      "tool_from_camera",
+      "observe_pose_mm_deg",
+      "pick_xy_mm",
+      "pick_surface_z_mm",
+      "place_pose_mm_deg",
+      "cup_z_offset_mm",
+      "clearance_mm",
+      "safe_z_mm",
+      "tracking_axes",
+      "pid_gains",
+      "tracking_step_mm",
+      "max_segment_mm",
+      "velocity_mm_s",
+      "acceleration_mm_s2",
+      "move_timeout_s",
+      "tool_mass_g",
+      "part_mass_g",
+      "payload_limit_g",
+      "vision.lab"
+    ],
+    "lab": [
+      [
+        35,
+        148,
+        140
+      ],
+      [
+        245,
+        255,
+        250
+      ]
+    ],
+    "lab_source": "Red preview",
+    "target_px": null,
+    "depth_mm": null,
+    "bounds_px": null,
+    "pixel_error": null,
+    "target_lock": "Searching",
+    "target_stable": false,
+    "depth_sample": null,
+    "camera_xyz": null,
+    "position_mm": null,
+    "camera_metrics": {
+      "resolution": [
+        640,
+        480
+      ],
+      "optical_frame": "camera_color_optical_frame",
+      "depth_encoding": "16UC1",
+      "depth_mm_per_unit": 1,
+      "invalid_depth_ratio": 0.4364615885416666,
+      "rgb_depth_delta_ms": 17.012992,
+      "info_delta_ms": 0.0,
+      "color_fps": 27.32,
+      "depth_fps": 23.15,
+      "rgbd_fps": 22.83,
+      "frame_stamp_ns": "1796318099224446976",
+      "intrinsics": [
+        [
+          453.61322021484375,
+          0.0,
+          326.1068420410156
+        ],
+        [
+          0.0,
+          453.61322021484375,
+          244.0741729736328
+        ],
+        [
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "distortion": [
+        0.04573611542582512,
+        -0.06400442868471146,
+        6.130225665401667e-05,
+        -6.260898226173595e-05,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "distortion_model": "rational_polynomial"
+    },
+    "robot": {
+      "connected": false
+    },
+    "robot_error": "Dobot command 10 timed out",
+    "arm_connected": false,
+    "vision_error": "",
+    "mode": null,
+    "safety": "Station measurements have not been verified",
+    "grab_state": "IDLE",
+    "tracking_blocker": "Motion is disabled for read-only commissioning",
+    "grab_blocker": "Motion is disabled for read-only commissioning",
+    "approach_blocker": "Motion is disabled for read-only commissioning",
+    "stop_unconfirmed": false,
+    "controls_local": false,
+    "source_sha256": "6aaa20a76d5dd2593efe9ee0a7d27a1868d063acb08afc65879c7a420f45575e"
+  },
+  {
+    "phase": "IDLE",
+    "reason": "",
+    "cycles": 0,
+    "color": true,
+    "rgbd": true,
+    "camera_error": "",
+    "station": "Station measurements have not been verified",
+    "station_missing": [
+      "verified",
+      "stop_verified",
+      "tracking_verified",
+      "approach_verified",
+      "port",
+      "camera_frame",
+      "feedback_path",
+      "feedback_max_age_s",
+      "workspace_mm",
+      "joint_limits_deg",
+      "kinematics_mm",
+      "joint_map",
+      "elbow_branch",
+      "model_tolerance_deg",
+      "tool_from_camera",
+      "observe_pose_mm_deg",
+      "pick_xy_mm",
+      "pick_surface_z_mm",
+      "place_pose_mm_deg",
+      "cup_z_offset_mm",
+      "clearance_mm",
+      "safe_z_mm",
+      "tracking_axes",
+      "pid_gains",
+      "tracking_step_mm",
+      "max_segment_mm",
+      "velocity_mm_s",
+      "acceleration_mm_s2",
+      "move_timeout_s",
+      "tool_mass_g",
+      "part_mass_g",
+      "payload_limit_g",
+      "vision.lab"
+    ],
+    "lab": [
+      [
+        35,
+        148,
+        140
+      ],
+      [
+        245,
+        255,
+        250
+      ]
+    ],
+    "lab_source": "Red preview",
+    "target_px": null,
+    "depth_mm": null,
+    "bounds_px": null,
+    "pixel_error": null,
+    "target_lock": "Searching",
+    "target_stable": false,
+    "depth_sample": null,
+    "camera_xyz": null,
+    "position_mm": null,
+    "camera_metrics": {
+      "resolution": [
+        640,
+        480
+      ],
+      "optical_frame": "camera_color_optical_frame",
+      "depth_encoding": "16UC1",
+      "depth_mm_per_unit": 1,
+      "invalid_depth_ratio": 0.435693359375,
+      "rgb_depth_delta_ms": 26.596096,
+      "info_delta_ms": 0.0,
+      "color_fps": 26.97,
+      "depth_fps": 21.98,
+      "rgbd_fps": 21.77,
+      "frame_stamp_ns": "1796318099516683008",
+      "intrinsics": [
+        [
+          453.61322021484375,
+          0.0,
+          326.1068420410156
+        ],
+        [
+          0.0,
+          453.61322021484375,
+          244.0741729736328
+        ],
+        [
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "distortion": [
+        0.04573611542582512,
+        -0.06400442868471146,
+        6.130225665401667e-05,
+        -6.260898226173595e-05,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "distortion_model": "rational_polynomial"
+    },
+    "robot": {
+      "connected": false
+    },
+    "robot_error": "Dobot command 10 timed out",
+    "arm_connected": false,
+    "vision_error": "",
+    "mode": null,
+    "safety": "Station measurements have not been verified",
+    "grab_state": "IDLE",
+    "tracking_blocker": "Motion is disabled for read-only commissioning",
+    "grab_blocker": "Motion is disabled for read-only commissioning",
+    "approach_blocker": "Motion is disabled for read-only commissioning",
+    "stop_unconfirmed": false,
+    "controls_local": false,
+    "source_sha256": "6aaa20a76d5dd2593efe9ee0a7d27a1868d063acb08afc65879c7a420f45575e"
+  },
+  {
+    "phase": "IDLE",
+    "reason": "",
+    "cycles": 0,
+    "color": true,
+    "rgbd": true,
+    "camera_error": "",
+    "station": "Station measurements have not been verified",
+    "station_missing": [
+      "verified",
+      "stop_verified",
+      "tracking_verified",
+      "approach_verified",
+      "port",
+      "camera_frame",
+      "feedback_path",
+      "feedback_max_age_s",
+      "workspace_mm",
+      "joint_limits_deg",
+      "kinematics_mm",
+      "joint_map",
+      "elbow_branch",
+      "model_tolerance_deg",
+      "tool_from_camera",
+      "observe_pose_mm_deg",
+      "pick_xy_mm",
+      "pick_surface_z_mm",
+      "place_pose_mm_deg",
+      "cup_z_offset_mm",
+      "clearance_mm",
+      "safe_z_mm",
+      "tracking_axes",
+      "pid_gains",
+      "tracking_step_mm",
+      "max_segment_mm",
+      "velocity_mm_s",
+      "acceleration_mm_s2",
+      "move_timeout_s",
+      "tool_mass_g",
+      "part_mass_g",
+      "payload_limit_g",
+      "vision.lab"
+    ],
+    "lab": [
+      [
+        35,
+        148,
+        140
+      ],
+      [
+        245,
+        255,
+        250
+      ]
+    ],
+    "lab_source": "Red preview",
+    "target_px": null,
+    "depth_mm": null,
+    "bounds_px": null,
+    "pixel_error": null,
+    "target_lock": "Searching",
+    "target_stable": false,
+    "depth_sample": null,
+    "camera_xyz": null,
+    "position_mm": null,
+    "camera_metrics": {
+      "resolution": [
+        640,
+        480
+      ],
+      "optical_frame": "camera_color_optical_frame",
+      "depth_encoding": "16UC1",
+      "depth_mm_per_unit": 1,
+      "invalid_depth_ratio": 0.4353548177083333,
+      "rgb_depth_delta_ms": 25.392896,
+      "info_delta_ms": 0.0,
+      "color_fps": 26.98,
+      "depth_fps": 20.49,
+      "rgbd_fps": 20.3,
+      "frame_stamp_ns": "1796318099816026112",
+      "intrinsics": [
+        [
+          453.61322021484375,
+          0.0,
+          326.1068420410156
+        ],
+        [
+          0.0,
+          453.61322021484375,
+          244.0741729736328
+        ],
+        [
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "distortion": [
+        0.04573611542582512,
+        -0.06400442868471146,
+        6.130225665401667e-05,
+        -6.260898226173595e-05,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "distortion_model": "rational_polynomial"
+    },
+    "robot": {
+      "connected": false
+    },
+    "robot_error": "Dobot command 10 timed out",
+    "arm_connected": false,
+    "vision_error": "",
+    "mode": null,
+    "safety": "Station measurements have not been verified",
+    "grab_state": "IDLE",
+    "tracking_blocker": "Motion is disabled for read-only commissioning",
+    "grab_blocker": "Motion is disabled for read-only commissioning",
+    "approach_blocker": "Motion is disabled for read-only commissioning",
+    "stop_unconfirmed": false,
+    "controls_local": false,
+    "source_sha256": "6aaa20a76d5dd2593efe9ee0a7d27a1868d063acb08afc65879c7a420f45575e"
+  },
+  {
+    "phase": "IDLE",
+    "reason": "",
+    "cycles": 0,
+    "color": true,
+    "rgbd": true,
+    "camera_error": "",
+    "station": "Station measurements have not been verified",
+    "station_missing": [
+      "verified",
+      "stop_verified",
+      "tracking_verified",
+      "approach_verified",
+      "port",
+      "camera_frame",
+      "feedback_path",
+      "feedback_max_age_s",
+      "workspace_mm",
+      "joint_limits_deg",
+      "kinematics_mm",
+      "joint_map",
+      "elbow_branch",
+      "model_tolerance_deg",
+      "tool_from_camera",
+      "observe_pose_mm_deg",
+      "pick_xy_mm",
+      "pick_surface_z_mm",
+      "place_pose_mm_deg",
+      "cup_z_offset_mm",
+      "clearance_mm",
+      "safe_z_mm",
+      "tracking_axes",
+      "pid_gains",
+      "tracking_step_mm",
+      "max_segment_mm",
+      "velocity_mm_s",
+      "acceleration_mm_s2",
+      "move_timeout_s",
+      "tool_mass_g",
+      "part_mass_g",
+      "payload_limit_g",
+      "vision.lab"
+    ],
+    "lab": [
+      [
+        35,
+        148,
+        140
+      ],
+      [
+        245,
+        255,
+        250
+      ]
+    ],
+    "lab_source": "Red preview",
+    "target_px": null,
+    "depth_mm": null,
+    "bounds_px": null,
+    "pixel_error": null,
+    "target_lock": "Searching",
+    "target_stable": false,
+    "depth_sample": null,
+    "camera_xyz": null,
+    "position_mm": null,
+    "camera_metrics": {
+      "resolution": [
+        640,
+        480
+      ],
+      "optical_frame": "camera_color_optical_frame",
+      "depth_encoding": "16UC1",
+      "depth_mm_per_unit": 1,
+      "invalid_depth_ratio": 0.43710286458333336,
+      "rgb_depth_delta_ms": 26.444032,
+      "info_delta_ms": 0.0,
+      "color_fps": 26.98,
+      "depth_fps": 20.49,
+      "rgbd_fps": 20.08,
+      "frame_stamp_ns": "1796318100048120064",
+      "intrinsics": [
+        [
+          453.61322021484375,
+          0.0,
+          326.1068420410156
+        ],
+        [
+          0.0,
+          453.61322021484375,
+          244.0741729736328
+        ],
+        [
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "distortion": [
+        0.04573611542582512,
+        -0.06400442868471146,
+        6.130225665401667e-05,
+        -6.260898226173595e-05,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "distortion_model": "rational_polynomial"
+    },
+    "robot": {
+      "connected": false
+    },
+    "robot_error": "Dobot command 10 timed out",
+    "arm_connected": false,
+    "vision_error": "",
+    "mode": null,
+    "safety": "Station measurements have not been verified",
+    "grab_state": "IDLE",
+    "tracking_blocker": "Motion is disabled for read-only commissioning",
+    "grab_blocker": "Motion is disabled for read-only commissioning",
+    "approach_blocker": "Motion is disabled for read-only commissioning",
+    "stop_unconfirmed": false,
+    "controls_local": false,
+    "source_sha256": "6aaa20a76d5dd2593efe9ee0a7d27a1868d063acb08afc65879c7a420f45575e"
+  },
+  {
+    "phase": "IDLE",
+    "reason": "",
+    "cycles": 0,
+    "color": true,
+    "rgbd": true,
+    "camera_error": "",
+    "station": "Station measurements have not been verified",
+    "station_missing": [
+      "verified",
+      "stop_verified",
+      "tracking_verified",
+      "approach_verified",
+      "port",
+      "camera_frame",
+      "feedback_path",
+      "feedback_max_age_s",
+      "workspace_mm",
+      "joint_limits_deg",
+      "kinematics_mm",
+      "joint_map",
+      "elbow_branch",
+      "model_tolerance_deg",
+      "tool_from_camera",
+      "observe_pose_mm_deg",
+      "pick_xy_mm",
+      "pick_surface_z_mm",
+      "place_pose_mm_deg",
+      "cup_z_offset_mm",
+      "clearance_mm",
+      "safe_z_mm",
+      "tracking_axes",
+      "pid_gains",
+      "tracking_step_mm",
+      "max_segment_mm",
+      "velocity_mm_s",
+      "acceleration_mm_s2",
+      "move_timeout_s",
+      "tool_mass_g",
+      "part_mass_g",
+      "payload_limit_g",
+      "vision.lab"
+    ],
+    "lab": [
+      [
+        35,
+        148,
+        140
+      ],
+      [
+        245,
+        255,
+        250
+      ]
+    ],
+    "lab_source": "Red preview",
+    "target_px": null,
+    "depth_mm": null,
+    "bounds_px": null,
+    "pixel_error": null,
+    "target_lock": "Searching",
+    "target_stable": false,
+    "depth_sample": null,
+    "camera_xyz": null,
+    "position_mm": null,
+    "camera_metrics": {
+      "resolution": [
+        640,
+        480
+      ],
+      "optical_frame": "camera_color_optical_frame",
+      "depth_encoding": "16UC1",
+      "depth_mm_per_unit": 1,
+      "invalid_depth_ratio": 0.4363736979166667,
+      "rgb_depth_delta_ms": 29.892096,
+      "info_delta_ms": 0.0,
+      "color_fps": 26.22,
+      "depth_fps": 19.19,
+      "rgbd_fps": 18.82,
+      "frame_stamp_ns": "1796318100412286976",
+      "intrinsics": [
+        [
+          453.61322021484375,
+          0.0,
+          326.1068420410156
+        ],
+        [
+          0.0,
+          453.61322021484375,
+          244.0741729736328
+        ],
+        [
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "distortion": [
+        0.04573611542582512,
+        -0.06400442868471146,
+        6.130225665401667e-05,
+        -6.260898226173595e-05,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "distortion_model": "rational_polynomial"
+    },
+    "robot": {
+      "connected": false
+    },
+    "robot_error": "Dobot command 10 timed out",
+    "arm_connected": false,
+    "vision_error": "",
+    "mode": null,
+    "safety": "Station measurements have not been verified",
+    "grab_state": "IDLE",
+    "tracking_blocker": "Motion is disabled for read-only commissioning",
+    "grab_blocker": "Motion is disabled for read-only commissioning",
+    "approach_blocker": "Motion is disabled for read-only commissioning",
+    "stop_unconfirmed": false,
+    "controls_local": false,
+    "source_sha256": "6aaa20a76d5dd2593efe9ee0a7d27a1868d063acb08afc65879c7a420f45575e"
+  },
+  {
+    "phase": "IDLE",
+    "reason": "",
+    "cycles": 0,
+    "color": true,
+    "rgbd": true,
+    "camera_error": "",
+    "station": "Station measurements have not been verified",
+    "station_missing": [
+      "verified",
+      "stop_verified",
+      "tracking_verified",
+      "approach_verified",
+      "port",
+      "camera_frame",
+      "feedback_path",
+      "feedback_max_age_s",
+      "workspace_mm",
+      "joint_limits_deg",
+      "kinematics_mm",
+      "joint_map",
+      "elbow_branch",
+      "model_tolerance_deg",
+      "tool_from_camera",
+      "observe_pose_mm_deg",
+      "pick_xy_mm",
+      "pick_surface_z_mm",
+      "place_pose_mm_deg",
+      "cup_z_offset_mm",
+      "clearance_mm",
+      "safe_z_mm",
+      "tracking_axes",
+      "pid_gains",
+      "tracking_step_mm",
+      "max_segment_mm",
+      "velocity_mm_s",
+      "acceleration_mm_s2",
+      "move_timeout_s",
+      "tool_mass_g",
+      "part_mass_g",
+      "payload_limit_g",
+      "vision.lab"
+    ],
+    "lab": [
+      [
+        35,
+        148,
+        140
+      ],
+      [
+        245,
+        255,
+        250
+      ]
+    ],
+    "lab_source": "Red preview",
+    "target_px": null,
+    "depth_mm": null,
+    "bounds_px": null,
+    "pixel_error": null,
+    "target_lock": "Searching",
+    "target_stable": false,
+    "depth_sample": null,
+    "camera_xyz": null,
+    "position_mm": null,
+    "camera_metrics": {
+      "resolution": [
+        640,
+        480
+      ],
+      "optical_frame": "camera_color_optical_frame",
+      "depth_encoding": "16UC1",
+      "depth_mm_per_unit": 1,
+      "invalid_depth_ratio": 0.4372233072916667,
+      "rgb_depth_delta_ms": 26.055168,
+      "info_delta_ms": 0.0,
+      "color_fps": 26.55,
+      "depth_fps": 19.39,
+      "rgbd_fps": 19.2,
+      "frame_stamp_ns": "1796318100680357888",
+      "intrinsics": [
+        [
+          453.61322021484375,
+          0.0,
+          326.1068420410156
+        ],
+        [
+          0.0,
+          453.61322021484375,
+          244.0741729736328
+        ],
+        [
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "distortion": [
+        0.04573611542582512,
+        -0.06400442868471146,
+        6.130225665401667e-05,
+        -6.260898226173595e-05,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "distortion_model": "rational_polynomial"
+    },
+    "robot": {
+      "connected": false
+    },
+    "robot_error": "Dobot command 10 timed out",
+    "arm_connected": false,
+    "vision_error": "",
+    "mode": null,
+    "safety": "Station measurements have not been verified",
+    "grab_state": "IDLE",
+    "tracking_blocker": "Motion is disabled for read-only commissioning",
+    "grab_blocker": "Motion is disabled for read-only commissioning",
+    "approach_blocker": "Motion is disabled for read-only commissioning",
+    "stop_unconfirmed": false,
+    "controls_local": false,
+    "source_sha256": "6aaa20a76d5dd2593efe9ee0a7d27a1868d063acb08afc65879c7a420f45575e"
+  },
+  {
+    "phase": "IDLE",
+    "reason": "",
+    "cycles": 0,
+    "color": true,
+    "rgbd": true,
+    "camera_error": "",
+    "station": "Station measurements have not been verified",
+    "station_missing": [
+      "verified",
+      "stop_verified",
+      "tracking_verified",
+      "approach_verified",
+      "port",
+      "camera_frame",
+      "feedback_path",
+      "feedback_max_age_s",
+      "workspace_mm",
+      "joint_limits_deg",
+      "kinematics_mm",
+      "joint_map",
+      "elbow_branch",
+      "model_tolerance_deg",
+      "tool_from_camera",
+      "observe_pose_mm_deg",
+      "pick_xy_mm",
+      "pick_surface_z_mm",
+      "place_pose_mm_deg",
+      "cup_z_offset_mm",
+      "clearance_mm",
+      "safe_z_mm",
+      "tracking_axes",
+      "pid_gains",
+      "tracking_step_mm",
+      "max_segment_mm",
+      "velocity_mm_s",
+      "acceleration_mm_s2",
+      "move_timeout_s",
+      "tool_mass_g",
+      "part_mass_g",
+      "payload_limit_g",
+      "vision.lab"
+    ],
+    "lab": [
+      [
+        35,
+        148,
+        140
+      ],
+      [
+        245,
+        255,
+        250
+      ]
+    ],
+    "lab_source": "Red preview",
+    "target_px": null,
+    "depth_mm": null,
+    "bounds_px": null,
+    "pixel_error": null,
+    "target_lock": "Searching",
+    "target_stable": false,
+    "depth_sample": null,
+    "camera_xyz": null,
+    "position_mm": null,
+    "camera_metrics": {
+      "resolution": [
+        640,
+        480
+      ],
+      "optical_frame": "camera_color_optical_frame",
+      "depth_encoding": "16UC1",
+      "depth_mm_per_unit": 1,
+      "invalid_depth_ratio": 0.4363411458333334,
+      "rgb_depth_delta_ms": 8.655104,
+      "info_delta_ms": 0.0,
+      "color_fps": 26.55,
+      "depth_fps": 18.4,
+      "rgbd_fps": 18.07,
+      "frame_stamp_ns": "1796318101012131072",
+      "intrinsics": [
+        [
+          453.61322021484375,
+          0.0,
+          326.1068420410156
+        ],
+        [
+          0.0,
+          453.61322021484375,
+          244.0741729736328
+        ],
+        [
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "distortion": [
+        0.04573611542582512,
+        -0.06400442868471146,
+        6.130225665401667e-05,
+        -6.260898226173595e-05,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "distortion_model": "rational_polynomial"
+    },
+    "robot": {
+      "connected": false
+    },
+    "robot_error": "Dobot command 10 timed out",
+    "arm_connected": false,
+    "vision_error": "",
+    "mode": null,
+    "safety": "Station measurements have not been verified",
+    "grab_state": "IDLE",
+    "tracking_blocker": "Motion is disabled for read-only commissioning",
+    "grab_blocker": "Motion is disabled for read-only commissioning",
+    "approach_blocker": "Motion is disabled for read-only commissioning",
+    "stop_unconfirmed": false,
+    "controls_local": false,
+    "source_sha256": "6aaa20a76d5dd2593efe9ee0a7d27a1868d063acb08afc65879c7a420f45575e"
+  },
+  {
+    "phase": "IDLE",
+    "reason": "",
+    "cycles": 0,
+    "color": true,
+    "rgbd": true,
+    "camera_error": "",
+    "station": "Station measurements have not been verified",
+    "station_missing": [
+      "verified",
+      "stop_verified",
+      "tracking_verified",
+      "approach_verified",
+      "port",
+      "camera_frame",
+      "feedback_path",
+      "feedback_max_age_s",
+      "workspace_mm",
+      "joint_limits_deg",
+      "kinematics_mm",
+      "joint_map",
+      "elbow_branch",
+      "model_tolerance_deg",
+      "tool_from_camera",
+      "observe_pose_mm_deg",
+      "pick_xy_mm",
+      "pick_surface_z_mm",
+      "place_pose_mm_deg",
+      "cup_z_offset_mm",
+      "clearance_mm",
+      "safe_z_mm",
+      "tracking_axes",
+      "pid_gains",
+      "tracking_step_mm",
+      "max_segment_mm",
+      "velocity_mm_s",
+      "acceleration_mm_s2",
+      "move_timeout_s",
+      "tool_mass_g",
+      "part_mass_g",
+      "payload_limit_g",
+      "vision.lab"
+    ],
+    "lab": [
+      [
+        35,
+        148,
+        140
+      ],
+      [
+        245,
+        255,
+        250
+      ]
+    ],
+    "lab_source": "Red preview",
+    "target_px": null,
+    "depth_mm": null,
+    "bounds_px": null,
+    "pixel_error": null,
+    "target_lock": "Searching",
+    "target_stable": false,
+    "depth_sample": null,
+    "camera_xyz": null,
+    "position_mm": null,
+    "camera_metrics": {
+      "resolution": [
+        640,
+        480
+      ],
+      "optical_frame": "camera_color_optical_frame",
+      "depth_encoding": "16UC1",
+      "depth_mm_per_unit": 1,
+      "invalid_depth_ratio": 0.4348665364583333,
+      "rgb_depth_delta_ms": 23.913984,
+      "info_delta_ms": 0.0,
+      "color_fps": 27.78,
+      "depth_fps": 18.23,
+      "rgbd_fps": 17.88,
+      "frame_stamp_ns": "1796318101312254976",
+      "intrinsics": [
+        [
+          453.61322021484375,
+          0.0,
+          326.1068420410156
+        ],
+        [
+          0.0,
+          453.61322021484375,
+          244.0741729736328
+        ],
+        [
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "distortion": [
+        0.04573611542582512,
+        -0.06400442868471146,
+        6.130225665401667e-05,
+        -6.260898226173595e-05,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "distortion_model": "rational_polynomial"
+    },
+    "robot": {
+      "connected": false
+    },
+    "robot_error": "Dobot command 10 timed out",
+    "arm_connected": false,
+    "vision_error": "",
+    "mode": null,
+    "safety": "Station measurements have not been verified",
+    "grab_state": "IDLE",
+    "tracking_blocker": "Motion is disabled for read-only commissioning",
+    "grab_blocker": "Motion is disabled for read-only commissioning",
+    "approach_blocker": "Motion is disabled for read-only commissioning",
+    "stop_unconfirmed": false,
+    "controls_local": false,
+    "source_sha256": "6aaa20a76d5dd2593efe9ee0a7d27a1868d063acb08afc65879c7a420f45575e"
+  },
+  {
+    "phase": "IDLE",
+    "reason": "",
+    "cycles": 0,
+    "color": true,
+    "rgbd": true,
+    "camera_error": "",
+    "station": "Station measurements have not been verified",
+    "station_missing": [
+      "verified",
+      "stop_verified",
+      "tracking_verified",
+      "approach_verified",
+      "port",
+      "camera_frame",
+      "feedback_path",
+      "feedback_max_age_s",
+      "workspace_mm",
+      "joint_limits_deg",
+      "kinematics_mm",
+      "joint_map",
+      "elbow_branch",
+      "model_tolerance_deg",
+      "tool_from_camera",
+      "observe_pose_mm_deg",
+      "pick_xy_mm",
+      "pick_surface_z_mm",
+      "place_pose_mm_deg",
+      "cup_z_offset_mm",
+      "clearance_mm",
+      "safe_z_mm",
+      "tracking_axes",
+      "pid_gains",
+      "tracking_step_mm",
+      "max_segment_mm",
+      "velocity_mm_s",
+      "acceleration_mm_s2",
+      "move_timeout_s",
+      "tool_mass_g",
+      "part_mass_g",
+      "payload_limit_g",
+      "vision.lab"
+    ],
+    "lab": [
+      [
+        35,
+        148,
+        140
+      ],
+      [
+        245,
+        255,
+        250
+      ]
+    ],
+    "lab_source": "Red preview",
+    "target_px": null,
+    "depth_mm": null,
+    "bounds_px": null,
+    "pixel_error": null,
+    "target_lock": "Searching",
+    "target_stable": false,
+    "depth_sample": null,
+    "camera_xyz": null,
+    "position_mm": null,
+    "camera_metrics": {
+      "resolution": [
+        640,
+        480
+      ],
+      "optical_frame": "camera_color_optical_frame",
+      "depth_encoding": "16UC1",
+      "depth_mm_per_unit": 1,
+      "invalid_depth_ratio": 0.4366276041666667,
+      "rgb_depth_delta_ms": 24.485888,
+      "info_delta_ms": 0.0,
+      "color_fps": 28.2,
+      "depth_fps": 19.19,
+      "rgbd_fps": 18.82,
+      "frame_stamp_ns": "1796318101644268032",
+      "intrinsics": [
+        [
+          453.61322021484375,
+          0.0,
+          326.1068420410156
+        ],
+        [
+          0.0,
+          453.61322021484375,
+          244.0741729736328
+        ],
+        [
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "distortion": [
+        0.04573611542582512,
+        -0.06400442868471146,
+        6.130225665401667e-05,
+        -6.260898226173595e-05,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "distortion_model": "rational_polynomial"
+    },
+    "robot": {
+      "connected": false
+    },
+    "robot_error": "Dobot command 10 timed out",
+    "arm_connected": false,
+    "vision_error": "",
+    "mode": null,
+    "safety": "Station measurements have not been verified",
+    "grab_state": "IDLE",
+    "tracking_blocker": "Motion is disabled for read-only commissioning",
+    "grab_blocker": "Motion is disabled for read-only commissioning",
+    "approach_blocker": "Motion is disabled for read-only commissioning",
+    "stop_unconfirmed": false,
+    "controls_local": false,
+    "source_sha256": "6aaa20a76d5dd2593efe9ee0a7d27a1868d063acb08afc65879c7a420f45575e"
+  },
+  {
+    "phase": "IDLE",
+    "reason": "",
+    "cycles": 0,
+    "color": true,
+    "rgbd": true,
+    "camera_error": "",
+    "station": "Station measurements have not been verified",
+    "station_missing": [
+      "verified",
+      "stop_verified",
+      "tracking_verified",
+      "approach_verified",
+      "port",
+      "camera_frame",
+      "feedback_path",
+      "feedback_max_age_s",
+      "workspace_mm",
+      "joint_limits_deg",
+      "kinematics_mm",
+      "joint_map",
+      "elbow_branch",
+      "model_tolerance_deg",
+      "tool_from_camera",
+      "observe_pose_mm_deg",
+      "pick_xy_mm",
+      "pick_surface_z_mm",
+      "place_pose_mm_deg",
+      "cup_z_offset_mm",
+      "clearance_mm",
+      "safe_z_mm",
+      "tracking_axes",
+      "pid_gains",
+      "tracking_step_mm",
+      "max_segment_mm",
+      "velocity_mm_s",
+      "acceleration_mm_s2",
+      "move_timeout_s",
+      "tool_mass_g",
+      "part_mass_g",
+      "payload_limit_g",
+      "vision.lab"
+    ],
+    "lab": [
+      [
+        35,
+        148,
+        140
+      ],
+      [
+        245,
+        255,
+        250
+      ]
+    ],
+    "lab_source": "Red preview",
+    "target_px": null,
+    "depth_mm": null,
+    "bounds_px": null,
+    "pixel_error": null,
+    "target_lock": "Searching",
+    "target_stable": false,
+    "depth_sample": null,
+    "camera_xyz": null,
+    "position_mm": null,
+    "camera_metrics": {
+      "resolution": [
+        640,
+        480
+      ],
+      "optical_frame": "camera_color_optical_frame",
+      "depth_encoding": "16UC1",
+      "depth_mm_per_unit": 1,
+      "invalid_depth_ratio": 0.436640625,
+      "rgb_depth_delta_ms": 31.83616,
+      "info_delta_ms": 0.0,
+      "color_fps": 27.83,
+      "depth_fps": 20.28,
+      "rgbd_fps": 20.08,
+      "frame_stamp_ns": "1796318101940378880",
+      "intrinsics": [
+        [
+          453.61322021484375,
+          0.0,
+          326.1068420410156
+        ],
+        [
+          0.0,
+          453.61322021484375,
+          244.0741729736328
+        ],
+        [
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "distortion": [
+        0.04573611542582512,
+        -0.06400442868471146,
+        6.130225665401667e-05,
+        -6.260898226173595e-05,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "distortion_model": "rational_polynomial"
+    },
+    "robot": {
+      "connected": false
+    },
+    "robot_error": "Dobot command 10 timed out",
+    "arm_connected": false,
+    "vision_error": "",
+    "mode": null,
+    "safety": "Station measurements have not been verified",
+    "grab_state": "IDLE",
+    "tracking_blocker": "Motion is disabled for read-only commissioning",
+    "grab_blocker": "Motion is disabled for read-only commissioning",
+    "approach_blocker": "Motion is disabled for read-only commissioning",
+    "stop_unconfirmed": false,
+    "controls_local": false,
+    "source_sha256": "6aaa20a76d5dd2593efe9ee0a7d27a1868d063acb08afc65879c7a420f45575e"
+  },
+  {
+    "phase": "IDLE",
+    "reason": "",
+    "cycles": 0,
+    "color": true,
+    "rgbd": true,
+    "camera_error": "",
+    "station": "Station measurements have not been verified",
+    "station_missing": [
+      "verified",
+      "stop_verified",
+      "tracking_verified",
+      "approach_verified",
+      "port",
+      "camera_frame",
+      "feedback_path",
+      "feedback_max_age_s",
+      "workspace_mm",
+      "joint_limits_deg",
+      "kinematics_mm",
+      "joint_map",
+      "elbow_branch",
+      "model_tolerance_deg",
+      "tool_from_camera",
+      "observe_pose_mm_deg",
+      "pick_xy_mm",
+      "pick_surface_z_mm",
+      "place_pose_mm_deg",
+      "cup_z_offset_mm",
+      "clearance_mm",
+      "safe_z_mm",
+      "tracking_axes",
+      "pid_gains",
+      "tracking_step_mm",
+      "max_segment_mm",
+      "velocity_mm_s",
+      "acceleration_mm_s2",
+      "move_timeout_s",
+      "tool_mass_g",
+      "part_mass_g",
+      "payload_limit_g",
+      "vision.lab"
+    ],
+    "lab": [
+      [
+        35,
+        148,
+        140
+      ],
+      [
+        245,
+        255,
+        250
+      ]
+    ],
+    "lab_source": "Red preview",
+    "target_px": null,
+    "depth_mm": null,
+    "bounds_px": null,
+    "pixel_error": null,
+    "target_lock": "Searching",
+    "target_stable": false,
+    "depth_sample": null,
+    "camera_xyz": null,
+    "position_mm": null,
+    "camera_metrics": {
+      "resolution": [
+        640,
+        480
+      ],
+      "optical_frame": "camera_color_optical_frame",
+      "depth_encoding": "16UC1",
+      "depth_mm_per_unit": 1,
+      "invalid_depth_ratio": 0.43589192708333335,
+      "rgb_depth_delta_ms": 28.262144,
+      "info_delta_ms": 0.0,
+      "color_fps": 28.67,
+      "depth_fps": 20.5,
+      "rgbd_fps": 19.89,
+      "frame_stamp_ns": "1796318102240763904",
+      "intrinsics": [
+        [
+          453.61322021484375,
+          0.0,
+          326.1068420410156
+        ],
+        [
+          0.0,
+          453.61322021484375,
+          244.0741729736328
+        ],
+        [
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "distortion": [
+        0.04573611542582512,
+        -0.06400442868471146,
+        6.130225665401667e-05,
+        -6.260898226173595e-05,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "distortion_model": "rational_polynomial"
+    },
+    "robot": {
+      "connected": false
+    },
+    "robot_error": "Dobot command 10 timed out",
+    "arm_connected": false,
+    "vision_error": "",
+    "mode": null,
+    "safety": "Station measurements have not been verified",
+    "grab_state": "IDLE",
+    "tracking_blocker": "Motion is disabled for read-only commissioning",
+    "grab_blocker": "Motion is disabled for read-only commissioning",
+    "approach_blocker": "Motion is disabled for read-only commissioning",
+    "stop_unconfirmed": false,
+    "controls_local": false,
+    "source_sha256": "6aaa20a76d5dd2593efe9ee0a7d27a1868d063acb08afc65879c7a420f45575e"
+  },
+  {
+    "phase": "IDLE",
+    "reason": "",
+    "cycles": 0,
+    "color": true,
+    "rgbd": true,
+    "camera_error": "",
+    "station": "Station measurements have not been verified",
+    "station_missing": [
+      "verified",
+      "stop_verified",
+      "tracking_verified",
+      "approach_verified",
+      "port",
+      "camera_frame",
+      "feedback_path",
+      "feedback_max_age_s",
+      "workspace_mm",
+      "joint_limits_deg",
+      "kinematics_mm",
+      "joint_map",
+      "elbow_branch",
+      "model_tolerance_deg",
+      "tool_from_camera",
+      "observe_pose_mm_deg",
+      "pick_xy_mm",
+      "pick_surface_z_mm",
+      "place_pose_mm_deg",
+      "cup_z_offset_mm",
+      "clearance_mm",
+      "safe_z_mm",
+      "tracking_axes",
+      "pid_gains",
+      "tracking_step_mm",
+      "max_segment_mm",
+      "velocity_mm_s",
+      "acceleration_mm_s2",
+      "move_timeout_s",
+      "tool_mass_g",
+      "part_mass_g",
+      "payload_limit_g",
+      "vision.lab"
+    ],
+    "lab": [
+      [
+        35,
+        148,
+        140
+      ],
+      [
+        245,
+        255,
+        250
+      ]
+    ],
+    "lab_source": "Red preview",
+    "target_px": null,
+    "depth_mm": null,
+    "bounds_px": null,
+    "pixel_error": null,
+    "target_lock": "Searching",
+    "target_stable": false,
+    "depth_sample": null,
+    "camera_xyz": null,
+    "position_mm": null,
+    "camera_metrics": {
+      "resolution": [
+        640,
+        480
+      ],
+      "optical_frame": "camera_color_optical_frame",
+      "depth_encoding": "16UC1",
+      "depth_mm_per_unit": 1,
+      "invalid_depth_ratio": 0.43633789062499995,
+      "rgb_depth_delta_ms": 4.05504,
+      "info_delta_ms": 0.0,
+      "color_fps": 28.19,
+      "depth_fps": 23.11,
+      "rgbd_fps": 22.02,
+      "frame_stamp_ns": "1796318102540698112",
+      "intrinsics": [
+        [
+          453.61322021484375,
+          0.0,
+          326.1068420410156
+        ],
+        [
+          0.0,
+          453.61322021484375,
+          244.0741729736328
+        ],
+        [
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "distortion": [
+        0.04573611542582512,
+        -0.06400442868471146,
+        6.130225665401667e-05,
+        -6.260898226173595e-05,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "distortion_model": "rational_polynomial"
+    },
+    "robot": {
+      "connected": false
+    },
+    "robot_error": "Dobot command 10 timed out",
+    "arm_connected": false,
+    "vision_error": "",
+    "mode": null,
+    "safety": "Station measurements have not been verified",
+    "grab_state": "IDLE",
+    "tracking_blocker": "Motion is disabled for read-only commissioning",
+    "grab_blocker": "Motion is disabled for read-only commissioning",
+    "approach_blocker": "Motion is disabled for read-only commissioning",
+    "stop_unconfirmed": false,
+    "controls_local": false,
+    "source_sha256": "6aaa20a76d5dd2593efe9ee0a7d27a1868d063acb08afc65879c7a420f45575e"
+  },
+  {
+    "phase": "IDLE",
+    "reason": "",
+    "cycles": 0,
+    "color": true,
+    "rgbd": true,
+    "camera_error": "",
+    "station": "Station measurements have not been verified",
+    "station_missing": [
+      "verified",
+      "stop_verified",
+      "tracking_verified",
+      "approach_verified",
+      "port",
+      "camera_frame",
+      "feedback_path",
+      "feedback_max_age_s",
+      "workspace_mm",
+      "joint_limits_deg",
+      "kinematics_mm",
+      "joint_map",
+      "elbow_branch",
+      "model_tolerance_deg",
+      "tool_from_camera",
+      "observe_pose_mm_deg",
+      "pick_xy_mm",
+      "pick_surface_z_mm",
+      "place_pose_mm_deg",
+      "cup_z_offset_mm",
+      "clearance_mm",
+      "safe_z_mm",
+      "tracking_axes",
+      "pid_gains",
+      "tracking_step_mm",
+      "max_segment_mm",
+      "velocity_mm_s",
+      "acceleration_mm_s2",
+      "move_timeout_s",
+      "tool_mass_g",
+      "part_mass_g",
+      "payload_limit_g",
+      "vision.lab"
+    ],
+    "lab": [
+      [
+        35,
+        148,
+        140
+      ],
+      [
+        245,
+        255,
+        250
+      ]
+    ],
+    "lab_source": "Red preview",
+    "target_px": null,
+    "depth_mm": null,
+    "bounds_px": null,
+    "pixel_error": null,
+    "target_lock": "Searching",
+    "target_stable": false,
+    "depth_sample": null,
+    "camera_xyz": null,
+    "position_mm": null,
+    "camera_metrics": {
+      "resolution": [
+        640,
+        480
+      ],
+      "optical_frame": "camera_color_optical_frame",
+      "depth_encoding": "16UC1",
+      "depth_mm_per_unit": 1,
+      "invalid_depth_ratio": 0.43529947916666667,
+      "rgb_depth_delta_ms": 5.506048,
+      "info_delta_ms": 0.0,
+      "color_fps": 27.37,
+      "depth_fps": 24.72,
+      "rgbd_fps": 23.15,
+      "frame_stamp_ns": "1796318102840226048",
+      "intrinsics": [
+        [
+          453.61322021484375,
+          0.0,
+          326.1068420410156
+        ],
+        [
+          0.0,
+          453.61322021484375,
+          244.0741729736328
+        ],
+        [
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "distortion": [
+        0.04573611542582512,
+        -0.06400442868471146,
+        6.130225665401667e-05,
+        -6.260898226173595e-05,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "distortion_model": "rational_polynomial"
+    },
+    "robot": {
+      "connected": false
+    },
+    "robot_error": "Dobot command 10 timed out",
+    "arm_connected": false,
+    "vision_error": "",
+    "mode": null,
+    "safety": "Station measurements have not been verified",
+    "grab_state": "IDLE",
+    "tracking_blocker": "Motion is disabled for read-only commissioning",
+    "grab_blocker": "Motion is disabled for read-only commissioning",
+    "approach_blocker": "Motion is disabled for read-only commissioning",
+    "stop_unconfirmed": false,
+    "controls_local": false,
+    "source_sha256": "6aaa20a76d5dd2593efe9ee0a7d27a1868d063acb08afc65879c7a420f45575e"
+  },
+  {
+    "phase": "IDLE",
+    "reason": "",
+    "cycles": 0,
+    "color": true,
+    "rgbd": true,
+    "camera_error": "",
+    "station": "Station measurements have not been verified",
+    "station_missing": [
+      "verified",
+      "stop_verified",
+      "tracking_verified",
+      "approach_verified",
+      "port",
+      "camera_frame",
+      "feedback_path",
+      "feedback_max_age_s",
+      "workspace_mm",
+      "joint_limits_deg",
+      "kinematics_mm",
+      "joint_map",
+      "elbow_branch",
+      "model_tolerance_deg",
+      "tool_from_camera",
+      "observe_pose_mm_deg",
+      "pick_xy_mm",
+      "pick_surface_z_mm",
+      "place_pose_mm_deg",
+      "cup_z_offset_mm",
+      "clearance_mm",
+      "safe_z_mm",
+      "tracking_axes",
+      "pid_gains",
+      "tracking_step_mm",
+      "max_segment_mm",
+      "velocity_mm_s",
+      "acceleration_mm_s2",
+      "move_timeout_s",
+      "tool_mass_g",
+      "part_mass_g",
+      "payload_limit_g",
+      "vision.lab"
+    ],
+    "lab": [
+      [
+        35,
+        148,
+        140
+      ],
+      [
+        245,
+        255,
+        250
+      ]
+    ],
+    "lab_source": "Red preview",
+    "target_px": null,
+    "depth_mm": null,
+    "bounds_px": null,
+    "pixel_error": null,
+    "target_lock": "Searching",
+    "target_stable": false,
+    "depth_sample": null,
+    "camera_xyz": null,
+    "position_mm": null,
+    "camera_metrics": {
+      "resolution": [
+        640,
+        480
+      ],
+      "optical_frame": "camera_color_optical_frame",
+      "depth_encoding": "16UC1",
+      "depth_mm_per_unit": 1,
+      "invalid_depth_ratio": 0.4351888020833333,
+      "rgb_depth_delta_ms": 31.104768,
+      "info_delta_ms": 0.0,
+      "color_fps": 27.37,
+      "depth_fps": 24.38,
+      "rgbd_fps": 23.77,
+      "frame_stamp_ns": "1796318103136240128",
+      "intrinsics": [
+        [
+          453.61322021484375,
+          0.0,
+          326.1068420410156
+        ],
+        [
+          0.0,
+          453.61322021484375,
+          244.0741729736328
+        ],
+        [
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "distortion": [
+        0.04573611542582512,
+        -0.06400442868471146,
+        6.130225665401667e-05,
+        -6.260898226173595e-05,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "distortion_model": "rational_polynomial"
+    },
+    "robot": {
+      "connected": false
+    },
+    "robot_error": "Dobot command 10 timed out",
+    "arm_connected": false,
+    "vision_error": "",
+    "mode": null,
+    "safety": "Station measurements have not been verified",
+    "grab_state": "IDLE",
+    "tracking_blocker": "Motion is disabled for read-only commissioning",
+    "grab_blocker": "Motion is disabled for read-only commissioning",
+    "approach_blocker": "Motion is disabled for read-only commissioning",
+    "stop_unconfirmed": false,
+    "controls_local": false,
+    "source_sha256": "6aaa20a76d5dd2593efe9ee0a7d27a1868d063acb08afc65879c7a420f45575e"
+  },
+  {
+    "phase": "IDLE",
+    "reason": "",
+    "cycles": 0,
+    "color": true,
+    "rgbd": true,
+    "camera_error": "",
+    "station": "Station measurements have not been verified",
+    "station_missing": [
+      "verified",
+      "stop_verified",
+      "tracking_verified",
+      "approach_verified",
+      "port",
+      "camera_frame",
+      "feedback_path",
+      "feedback_max_age_s",
+      "workspace_mm",
+      "joint_limits_deg",
+      "kinematics_mm",
+      "joint_map",
+      "elbow_branch",
+      "model_tolerance_deg",
+      "tool_from_camera",
+      "observe_pose_mm_deg",
+      "pick_xy_mm",
+      "pick_surface_z_mm",
+      "place_pose_mm_deg",
+      "cup_z_offset_mm",
+      "clearance_mm",
+      "safe_z_mm",
+      "tracking_axes",
+      "pid_gains",
+      "tracking_step_mm",
+      "max_segment_mm",
+      "velocity_mm_s",
+      "acceleration_mm_s2",
+      "move_timeout_s",
+      "tool_mass_g",
+      "part_mass_g",
+      "payload_limit_g",
+      "vision.lab"
+    ],
+    "lab": [
+      [
+        35,
+        148,
+        140
+      ],
+      [
+        245,
+        255,
+        250
+      ]
+    ],
+    "lab_source": "Red preview",
+    "target_px": null,
+    "depth_mm": null,
+    "bounds_px": null,
+    "pixel_error": null,
+    "target_lock": "Searching",
+    "target_stable": false,
+    "depth_sample": null,
+    "camera_xyz": null,
+    "position_mm": null,
+    "camera_metrics": {
+      "resolution": [
+        640,
+        480
+      ],
+      "optical_frame": "camera_color_optical_frame",
+      "depth_encoding": "16UC1",
+      "depth_mm_per_unit": 1,
+      "invalid_depth_ratio": 0.4352604166666667,
+      "rgb_depth_delta_ms": 31.627776,
+      "info_delta_ms": 0.0,
+      "color_fps": 27.83,
+      "depth_fps": 25.07,
+      "rgbd_fps": 25.12,
+      "frame_stamp_ns": "1796318103468325120",
+      "intrinsics": [
+        [
+          453.61322021484375,
+          0.0,
+          326.1068420410156
+        ],
+        [
+          0.0,
+          453.61322021484375,
+          244.0741729736328
+        ],
+        [
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "distortion": [
+        0.04573611542582512,
+        -0.06400442868471146,
+        6.130225665401667e-05,
+        -6.260898226173595e-05,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "distortion_model": "rational_polynomial"
+    },
+    "robot": {
+      "connected": false
+    },
+    "robot_error": "Dobot command 10 timed out",
+    "arm_connected": false,
+    "vision_error": "",
+    "mode": null,
+    "safety": "Station measurements have not been verified",
+    "grab_state": "IDLE",
+    "tracking_blocker": "Motion is disabled for read-only commissioning",
+    "grab_blocker": "Motion is disabled for read-only commissioning",
+    "approach_blocker": "Motion is disabled for read-only commissioning",
+    "stop_unconfirmed": false,
+    "controls_local": false,
+    "source_sha256": "6aaa20a76d5dd2593efe9ee0a7d27a1868d063acb08afc65879c7a420f45575e"
+  },
+  {
+    "phase": "IDLE",
+    "reason": "",
+    "cycles": 0,
+    "color": true,
+    "rgbd": true,
+    "camera_error": "",
+    "station": "Station measurements have not been verified",
+    "station_missing": [
+      "verified",
+      "stop_verified",
+      "tracking_verified",
+      "approach_verified",
+      "port",
+      "camera_frame",
+      "feedback_path",
+      "feedback_max_age_s",
+      "workspace_mm",
+      "joint_limits_deg",
+      "kinematics_mm",
+      "joint_map",
+      "elbow_branch",
+      "model_tolerance_deg",
+      "tool_from_camera",
+      "observe_pose_mm_deg",
+      "pick_xy_mm",
+      "pick_surface_z_mm",
+      "place_pose_mm_deg",
+      "cup_z_offset_mm",
+      "clearance_mm",
+      "safe_z_mm",
+      "tracking_axes",
+      "pid_gains",
+      "tracking_step_mm",
+      "max_segment_mm",
+      "velocity_mm_s",
+      "acceleration_mm_s2",
+      "move_timeout_s",
+      "tool_mass_g",
+      "part_mass_g",
+      "payload_limit_g",
+      "vision.lab"
+    ],
+    "lab": [
+      [
+        35,
+        148,
+        140
+      ],
+      [
+        245,
+        255,
+        250
+      ]
+    ],
+    "lab_source": "Red preview",
+    "target_px": null,
+    "depth_mm": null,
+    "bounds_px": null,
+    "pixel_error": null,
+    "target_lock": "Searching",
+    "target_stable": false,
+    "depth_sample": null,
+    "camera_xyz": null,
+    "position_mm": null,
+    "camera_metrics": {
+      "resolution": [
+        640,
+        480
+      ],
+      "optical_frame": "camera_color_optical_frame",
+      "depth_encoding": "16UC1",
+      "depth_mm_per_unit": 1,
+      "invalid_depth_ratio": 0.43631835937499996,
+      "rgb_depth_delta_ms": 30.011904,
+      "info_delta_ms": 0.0,
+      "color_fps": 27.37,
+      "depth_fps": 25.07,
+      "rgbd_fps": 25.1,
+      "frame_stamp_ns": "1796318103768300032",
+      "intrinsics": [
+        [
+          453.61322021484375,
+          0.0,
+          326.1068420410156
+        ],
+        [
+          0.0,
+          453.61322021484375,
+          244.0741729736328
+        ],
+        [
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "distortion": [
+        0.04573611542582512,
+        -0.06400442868471146,
+        6.130225665401667e-05,
+        -6.260898226173595e-05,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "distortion_model": "rational_polynomial"
+    },
+    "robot": {
+      "connected": false
+    },
+    "robot_error": "Dobot command 10 timed out",
+    "arm_connected": false,
+    "vision_error": "",
+    "mode": null,
+    "safety": "Station measurements have not been verified",
+    "grab_state": "IDLE",
+    "tracking_blocker": "Motion is disabled for read-only commissioning",
+    "grab_blocker": "Motion is disabled for read-only commissioning",
+    "approach_blocker": "Motion is disabled for read-only commissioning",
+    "stop_unconfirmed": false,
+    "controls_local": false,
+    "source_sha256": "6aaa20a76d5dd2593efe9ee0a7d27a1868d063acb08afc65879c7a420f45575e"
+  },
+  {
+    "phase": "IDLE",
+    "reason": "",
+    "cycles": 0,
+    "color": true,
+    "rgbd": true,
+    "camera_error": "",
+    "station": "Station measurements have not been verified",
+    "station_missing": [
+      "verified",
+      "stop_verified",
+      "tracking_verified",
+      "approach_verified",
+      "port",
+      "camera_frame",
+      "feedback_path",
+      "feedback_max_age_s",
+      "workspace_mm",
+      "joint_limits_deg",
+      "kinematics_mm",
+      "joint_map",
+      "elbow_branch",
+      "model_tolerance_deg",
+      "tool_from_camera",
+      "observe_pose_mm_deg",
+      "pick_xy_mm",
+      "pick_surface_z_mm",
+      "place_pose_mm_deg",
+      "cup_z_offset_mm",
+      "clearance_mm",
+      "safe_z_mm",
+      "tracking_axes",
+      "pid_gains",
+      "tracking_step_mm",
+      "max_segment_mm",
+      "velocity_mm_s",
+      "acceleration_mm_s2",
+      "move_timeout_s",
+      "tool_mass_g",
+      "part_mass_g",
+      "payload_limit_g",
+      "vision.lab"
+    ],
+    "lab": [
+      [
+        35,
+        148,
+        140
+      ],
+      [
+        245,
+        255,
+        250
+      ]
+    ],
+    "lab_source": "Red preview",
+    "target_px": null,
+    "depth_mm": null,
+    "bounds_px": null,
+    "pixel_error": null,
+    "target_lock": "Searching",
+    "target_stable": false,
+    "depth_sample": null,
+    "camera_xyz": null,
+    "position_mm": null,
+    "camera_metrics": {
+      "resolution": [
+        640,
+        480
+      ],
+      "optical_frame": "camera_color_optical_frame",
+      "depth_encoding": "16UC1",
+      "depth_mm_per_unit": 1,
+      "invalid_depth_ratio": 0.4352083333333333,
+      "rgb_depth_delta_ms": 30.580992,
+      "info_delta_ms": 0.0,
+      "color_fps": 27.04,
+      "depth_fps": 23.74,
+      "rgbd_fps": 23.77,
+      "frame_stamp_ns": "1796318104100344064",
+      "intrinsics": [
+        [
+          453.61322021484375,
+          0.0,
+          326.1068420410156
+        ],
+        [
+          0.0,
+          453.61322021484375,
+          244.0741729736328
+        ],
+        [
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "distortion": [
+        0.04573611542582512,
+        -0.06400442868471146,
+        6.130225665401667e-05,
+        -6.260898226173595e-05,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "distortion_model": "rational_polynomial"
+    },
+    "robot": {
+      "connected": false
+    },
+    "robot_error": "Dobot command 10 timed out",
+    "arm_connected": false,
+    "vision_error": "",
+    "mode": null,
+    "safety": "Station measurements have not been verified",
+    "grab_state": "IDLE",
+    "tracking_blocker": "Motion is disabled for read-only commissioning",
+    "grab_blocker": "Motion is disabled for read-only commissioning",
+    "approach_blocker": "Motion is disabled for read-only commissioning",
+    "stop_unconfirmed": false,
+    "controls_local": false,
+    "source_sha256": "6aaa20a76d5dd2593efe9ee0a7d27a1868d063acb08afc65879c7a420f45575e"
+  },
+  {
+    "phase": "IDLE",
+    "reason": "",
+    "cycles": 0,
+    "color": true,
+    "rgbd": true,
+    "camera_error": "",
+    "station": "Station measurements have not been verified",
+    "station_missing": [
+      "verified",
+      "stop_verified",
+      "tracking_verified",
+      "approach_verified",
+      "port",
+      "camera_frame",
+      "feedback_path",
+      "feedback_max_age_s",
+      "workspace_mm",
+      "joint_limits_deg",
+      "kinematics_mm",
+      "joint_map",
+      "elbow_branch",
+      "model_tolerance_deg",
+      "tool_from_camera",
+      "observe_pose_mm_deg",
+      "pick_xy_mm",
+      "pick_surface_z_mm",
+      "place_pose_mm_deg",
+      "cup_z_offset_mm",
+      "clearance_mm",
+      "safe_z_mm",
+      "tracking_axes",
+      "pid_gains",
+      "tracking_step_mm",
+      "max_segment_mm",
+      "velocity_mm_s",
+      "acceleration_mm_s2",
+      "move_timeout_s",
+      "tool_mass_g",
+      "part_mass_g",
+      "payload_limit_g",
+      "vision.lab"
+    ],
+    "lab": [
+      [
+        35,
+        148,
+        140
+      ],
+      [
+        245,
+        255,
+        250
+      ]
+    ],
+    "lab_source": "Red preview",
+    "target_px": null,
+    "depth_mm": null,
+    "bounds_px": null,
+    "pixel_error": null,
+    "target_lock": "Searching",
+    "target_stable": false,
+    "depth_sample": null,
+    "camera_xyz": null,
+    "position_mm": null,
+    "camera_metrics": {
+      "resolution": [
+        640,
+        480
+      ],
+      "optical_frame": "camera_color_optical_frame",
+      "depth_encoding": "16UC1",
+      "depth_mm_per_unit": 1,
+      "invalid_depth_ratio": 0.4348763020833334,
+      "rgb_depth_delta_ms": 6.644992,
+      "info_delta_ms": 0.0,
+      "color_fps": 26.15,
+      "depth_fps": 23.74,
+      "rgbd_fps": 23.42,
+      "frame_stamp_ns": "1796318104370717952",
+      "intrinsics": [
+        [
+          453.61322021484375,
+          0.0,
+          326.1068420410156
+        ],
+        [
+          0.0,
+          453.61322021484375,
+          244.0741729736328
+        ],
+        [
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "distortion": [
+        0.04573611542582512,
+        -0.06400442868471146,
+        6.130225665401667e-05,
+        -6.260898226173595e-05,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "distortion_model": "rational_polynomial"
+    },
+    "robot": {
+      "connected": false
+    },
+    "robot_error": "Dobot command 10 timed out",
+    "arm_connected": false,
+    "vision_error": "",
+    "mode": null,
+    "safety": "Station measurements have not been verified",
+    "grab_state": "IDLE",
+    "tracking_blocker": "Motion is disabled for read-only commissioning",
+    "grab_blocker": "Motion is disabled for read-only commissioning",
+    "approach_blocker": "Motion is disabled for read-only commissioning",
+    "stop_unconfirmed": false,
+    "controls_local": false,
+    "source_sha256": "6aaa20a76d5dd2593efe9ee0a7d27a1868d063acb08afc65879c7a420f45575e"
+  },
+  {
+    "phase": "IDLE",
+    "reason": "",
+    "cycles": 0,
+    "color": true,
+    "rgbd": true,
+    "camera_error": "",
+    "station": "Station measurements have not been verified",
+    "station_missing": [
+      "verified",
+      "stop_verified",
+      "tracking_verified",
+      "approach_verified",
+      "port",
+      "camera_frame",
+      "feedback_path",
+      "feedback_max_age_s",
+      "workspace_mm",
+      "joint_limits_deg",
+      "kinematics_mm",
+      "joint_map",
+      "elbow_branch",
+      "model_tolerance_deg",
+      "tool_from_camera",
+      "observe_pose_mm_deg",
+      "pick_xy_mm",
+      "pick_surface_z_mm",
+      "place_pose_mm_deg",
+      "cup_z_offset_mm",
+      "clearance_mm",
+      "safe_z_mm",
+      "tracking_axes",
+      "pid_gains",
+      "tracking_step_mm",
+      "max_segment_mm",
+      "velocity_mm_s",
+      "acceleration_mm_s2",
+      "move_timeout_s",
+      "tool_mass_g",
+      "part_mass_g",
+      "payload_limit_g",
+      "vision.lab"
+    ],
+    "lab": [
+      [
+        35,
+        148,
+        140
+      ],
+      [
+        245,
+        255,
+        250
+      ]
+    ],
+    "lab_source": "Red preview",
+    "target_px": null,
+    "depth_mm": null,
+    "bounds_px": null,
+    "pixel_error": null,
+    "target_lock": "Searching",
+    "target_stable": false,
+    "depth_sample": null,
+    "camera_xyz": null,
+    "position_mm": null,
+    "camera_metrics": {
+      "resolution": [
+        640,
+        480
+      ],
+      "optical_frame": "camera_color_optical_frame",
+      "depth_encoding": "16UC1",
+      "depth_mm_per_unit": 1,
+      "invalid_depth_ratio": 0.43537109375000005,
+      "rgb_depth_delta_ms": 30.40896,
+      "info_delta_ms": 0.0,
+      "color_fps": 26.16,
+      "depth_fps": 23.15,
+      "rgbd_fps": 23.17,
+      "frame_stamp_ns": "1796318104666056960",
+      "intrinsics": [
+        [
+          453.61322021484375,
+          0.0,
+          326.1068420410156
+        ],
+        [
+          0.0,
+          453.61322021484375,
+          244.0741729736328
+        ],
+        [
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "distortion": [
+        0.04573611542582512,
+        -0.06400442868471146,
+        6.130225665401667e-05,
+        -6.260898226173595e-05,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "distortion_model": "rational_polynomial"
+    },
+    "robot": {
+      "connected": false
+    },
+    "robot_error": "Dobot command 10 timed out",
+    "arm_connected": false,
+    "vision_error": "",
+    "mode": null,
+    "safety": "Station measurements have not been verified",
+    "grab_state": "IDLE",
+    "tracking_blocker": "Motion is disabled for read-only commissioning",
+    "grab_blocker": "Motion is disabled for read-only commissioning",
+    "approach_blocker": "Motion is disabled for read-only commissioning",
+    "stop_unconfirmed": false,
+    "controls_local": false,
+    "source_sha256": "6aaa20a76d5dd2593efe9ee0a7d27a1868d063acb08afc65879c7a420f45575e"
+  },
+  {
+    "phase": "IDLE",
+    "reason": "",
+    "cycles": 0,
+    "color": true,
+    "rgbd": true,
+    "camera_error": "",
+    "station": "Station measurements have not been verified",
+    "station_missing": [
+      "verified",
+      "stop_verified",
+      "tracking_verified",
+      "approach_verified",
+      "port",
+      "camera_frame",
+      "feedback_path",
+      "feedback_max_age_s",
+      "workspace_mm",
+      "joint_limits_deg",
+      "kinematics_mm",
+      "joint_map",
+      "elbow_branch",
+      "model_tolerance_deg",
+      "tool_from_camera",
+      "observe_pose_mm_deg",
+      "pick_xy_mm",
+      "pick_surface_z_mm",
+      "place_pose_mm_deg",
+      "cup_z_offset_mm",
+      "clearance_mm",
+      "safe_z_mm",
+      "tracking_axes",
+      "pid_gains",
+      "tracking_step_mm",
+      "max_segment_mm",
+      "velocity_mm_s",
+      "acceleration_mm_s2",
+      "move_timeout_s",
+      "tool_mass_g",
+      "part_mass_g",
+      "payload_limit_g",
+      "vision.lab"
+    ],
+    "lab": [
+      [
+        35,
+        148,
+        140
+      ],
+      [
+        245,
+        255,
+        250
+      ]
+    ],
+    "lab_source": "Red preview",
+    "target_px": null,
+    "depth_mm": null,
+    "bounds_px": null,
+    "pixel_error": null,
+    "target_lock": "Searching",
+    "target_stable": false,
+    "depth_sample": null,
+    "camera_xyz": null,
+    "position_mm": null,
+    "camera_metrics": {
+      "resolution": [
+        640,
+        480
+      ],
+      "optical_frame": "camera_color_optical_frame",
+      "depth_encoding": "16UC1",
+      "depth_mm_per_unit": 1,
+      "invalid_depth_ratio": 0.43631835937499996,
+      "rgb_depth_delta_ms": 1.603072,
+      "info_delta_ms": 31.947008,
+      "color_fps": 26.18,
+      "depth_fps": 23.15,
+      "rgbd_fps": 22.87,
+      "frame_stamp_ns": "1796318104996297984",
+      "intrinsics": [
+        [
+          453.61322021484375,
+          0.0,
+          326.1068420410156
+        ],
+        [
+          0.0,
+          453.61322021484375,
+          244.0741729736328
+        ],
+        [
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "distortion": [
+        0.04573611542582512,
+        -0.06400442868471146,
+        6.130225665401667e-05,
+        -6.260898226173595e-05,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "distortion_model": "rational_polynomial"
+    },
+    "robot": {
+      "connected": false
+    },
+    "robot_error": "Dobot command 10 timed out",
+    "arm_connected": false,
+    "vision_error": "",
+    "mode": null,
+    "safety": "Station measurements have not been verified",
+    "grab_state": "IDLE",
+    "tracking_blocker": "Motion is disabled for read-only commissioning",
+    "grab_blocker": "Motion is disabled for read-only commissioning",
+    "approach_blocker": "Motion is disabled for read-only commissioning",
+    "stop_unconfirmed": false,
+    "controls_local": false,
+    "source_sha256": "6aaa20a76d5dd2593efe9ee0a7d27a1868d063acb08afc65879c7a420f45575e"
+  },
+  {
+    "phase": "IDLE",
+    "reason": "",
+    "cycles": 0,
+    "color": true,
+    "rgbd": true,
+    "camera_error": "",
+    "station": "Station measurements have not been verified",
+    "station_missing": [
+      "verified",
+      "stop_verified",
+      "tracking_verified",
+      "approach_verified",
+      "port",
+      "camera_frame",
+      "feedback_path",
+      "feedback_max_age_s",
+      "workspace_mm",
+      "joint_limits_deg",
+      "kinematics_mm",
+      "joint_map",
+      "elbow_branch",
+      "model_tolerance_deg",
+      "tool_from_camera",
+      "observe_pose_mm_deg",
+      "pick_xy_mm",
+      "pick_surface_z_mm",
+      "place_pose_mm_deg",
+      "cup_z_offset_mm",
+      "clearance_mm",
+      "safe_z_mm",
+      "tracking_axes",
+      "pid_gains",
+      "tracking_step_mm",
+      "max_segment_mm",
+      "velocity_mm_s",
+      "acceleration_mm_s2",
+      "move_timeout_s",
+      "tool_mass_g",
+      "part_mass_g",
+      "payload_limit_g",
+      "vision.lab"
+    ],
+    "lab": [
+      [
+        35,
+        148,
+        140
+      ],
+      [
+        245,
+        255,
+        250
+      ]
+    ],
+    "lab_source": "Red preview",
+    "target_px": null,
+    "depth_mm": null,
+    "bounds_px": null,
+    "pixel_error": null,
+    "target_lock": "Searching",
+    "target_stable": false,
+    "depth_sample": null,
+    "camera_xyz": null,
+    "position_mm": null,
+    "camera_metrics": {
+      "resolution": [
+        640,
+        480
+      ],
+      "optical_frame": "camera_color_optical_frame",
+      "depth_encoding": "16UC1",
+      "depth_mm_per_unit": 1,
+      "invalid_depth_ratio": 0.43685872395833336,
+      "rgb_depth_delta_ms": 0.445952,
+      "info_delta_ms": 0.0,
+      "color_fps": 26.98,
+      "depth_fps": 22.55,
+      "rgbd_fps": 22.59,
+      "frame_stamp_ns": "1796318105296355072",
+      "intrinsics": [
+        [
+          453.61322021484375,
+          0.0,
+          326.1068420410156
+        ],
+        [
+          0.0,
+          453.61322021484375,
+          244.0741729736328
+        ],
+        [
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "distortion": [
+        0.04573611542582512,
+        -0.06400442868471146,
+        6.130225665401667e-05,
+        -6.260898226173595e-05,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "distortion_model": "rational_polynomial"
+    },
+    "robot": {
+      "connected": false
+    },
+    "robot_error": "Dobot command 10 timed out",
+    "arm_connected": false,
+    "vision_error": "",
+    "mode": null,
+    "safety": "Station measurements have not been verified",
+    "grab_state": "IDLE",
+    "tracking_blocker": "Motion is disabled for read-only commissioning",
+    "grab_blocker": "Motion is disabled for read-only commissioning",
+    "approach_blocker": "Motion is disabled for read-only commissioning",
+    "stop_unconfirmed": false,
+    "controls_local": false,
+    "source_sha256": "6aaa20a76d5dd2593efe9ee0a7d27a1868d063acb08afc65879c7a420f45575e"
+  },
+  {
+    "phase": "IDLE",
+    "reason": "",
+    "cycles": 0,
+    "color": true,
+    "rgbd": true,
+    "camera_error": "",
+    "station": "Station measurements have not been verified",
+    "station_missing": [
+      "verified",
+      "stop_verified",
+      "tracking_verified",
+      "approach_verified",
+      "port",
+      "camera_frame",
+      "feedback_path",
+      "feedback_max_age_s",
+      "workspace_mm",
+      "joint_limits_deg",
+      "kinematics_mm",
+      "joint_map",
+      "elbow_branch",
+      "model_tolerance_deg",
+      "tool_from_camera",
+      "observe_pose_mm_deg",
+      "pick_xy_mm",
+      "pick_surface_z_mm",
+      "place_pose_mm_deg",
+      "cup_z_offset_mm",
+      "clearance_mm",
+      "safe_z_mm",
+      "tracking_axes",
+      "pid_gains",
+      "tracking_step_mm",
+      "max_segment_mm",
+      "velocity_mm_s",
+      "acceleration_mm_s2",
+      "move_timeout_s",
+      "tool_mass_g",
+      "part_mass_g",
+      "payload_limit_g",
+      "vision.lab"
+    ],
+    "lab": [
+      [
+        35,
+        148,
+        140
+      ],
+      [
+        245,
+        255,
+        250
+      ]
+    ],
+    "lab_source": "Red preview",
+    "target_px": null,
+    "depth_mm": null,
+    "bounds_px": null,
+    "pixel_error": null,
+    "target_lock": "Searching",
+    "target_stable": false,
+    "depth_sample": null,
+    "camera_xyz": null,
+    "position_mm": null,
+    "camera_metrics": {
+      "resolution": [
+        640,
+        480
+      ],
+      "optical_frame": "camera_color_optical_frame",
+      "depth_encoding": "16UC1",
+      "depth_mm_per_unit": 1,
+      "invalid_depth_ratio": 0.43555338541666666,
+      "rgb_depth_delta_ms": 33.030144,
+      "info_delta_ms": 0.0,
+      "color_fps": 26.93,
+      "depth_fps": 22.26,
+      "rgbd_fps": 22.29,
+      "frame_stamp_ns": "1796318105596348928",
+      "intrinsics": [
+        [
+          453.61322021484375,
+          0.0,
+          326.1068420410156
+        ],
+        [
+          0.0,
+          453.61322021484375,
+          244.0741729736328
+        ],
+        [
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "distortion": [
+        0.04573611542582512,
+        -0.06400442868471146,
+        6.130225665401667e-05,
+        -6.260898226173595e-05,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "distortion_model": "rational_polynomial"
+    },
+    "robot": {
+      "connected": false
+    },
+    "robot_error": "Dobot command 10 timed out",
+    "arm_connected": false,
+    "vision_error": "",
+    "mode": null,
+    "safety": "Station measurements have not been verified",
+    "grab_state": "IDLE",
+    "tracking_blocker": "Motion is disabled for read-only commissioning",
+    "grab_blocker": "Motion is disabled for read-only commissioning",
+    "approach_blocker": "Motion is disabled for read-only commissioning",
+    "stop_unconfirmed": false,
+    "controls_local": false,
+    "source_sha256": "6aaa20a76d5dd2593efe9ee0a7d27a1868d063acb08afc65879c7a420f45575e"
+  },
+  {
+    "phase": "IDLE",
+    "reason": "",
+    "cycles": 0,
+    "color": true,
+    "rgbd": true,
+    "camera_error": "",
+    "station": "Station measurements have not been verified",
+    "station_missing": [
+      "verified",
+      "stop_verified",
+      "tracking_verified",
+      "approach_verified",
+      "port",
+      "camera_frame",
+      "feedback_path",
+      "feedback_max_age_s",
+      "workspace_mm",
+      "joint_limits_deg",
+      "kinematics_mm",
+      "joint_map",
+      "elbow_branch",
+      "model_tolerance_deg",
+      "tool_from_camera",
+      "observe_pose_mm_deg",
+      "pick_xy_mm",
+      "pick_surface_z_mm",
+      "place_pose_mm_deg",
+      "cup_z_offset_mm",
+      "clearance_mm",
+      "safe_z_mm",
+      "tracking_axes",
+      "pid_gains",
+      "tracking_step_mm",
+      "max_segment_mm",
+      "velocity_mm_s",
+      "acceleration_mm_s2",
+      "move_timeout_s",
+      "tool_mass_g",
+      "part_mass_g",
+      "payload_limit_g",
+      "vision.lab"
+    ],
+    "lab": [
+      [
+        35,
+        148,
+        140
+      ],
+      [
+        245,
+        255,
+        250
+      ]
+    ],
+    "lab_source": "Red preview",
+    "target_px": null,
+    "depth_mm": null,
+    "bounds_px": null,
+    "pixel_error": null,
+    "target_lock": "Searching",
+    "target_stable": false,
+    "depth_sample": null,
+    "camera_xyz": null,
+    "position_mm": null,
+    "camera_metrics": {
+      "resolution": [
+        640,
+        480
+      ],
+      "optical_frame": "camera_color_optical_frame",
+      "depth_encoding": "16UC1",
+      "depth_mm_per_unit": 1,
+      "invalid_depth_ratio": 0.4363216145833333,
+      "rgb_depth_delta_ms": 32.22784,
+      "info_delta_ms": 0.0,
+      "color_fps": 26.93,
+      "depth_fps": 22.27,
+      "rgbd_fps": 22.29,
+      "frame_stamp_ns": "1796318105696357120",
+      "intrinsics": [
+        [
+          453.61322021484375,
+          0.0,
+          326.1068420410156
+        ],
+        [
+          0.0,
+          453.61322021484375,
+          244.0741729736328
+        ],
+        [
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "distortion": [
+        0.04573611542582512,
+        -0.06400442868471146,
+        6.130225665401667e-05,
+        -6.260898226173595e-05,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "distortion_model": "rational_polynomial"
+    },
+    "robot": {
+      "connected": false
+    },
+    "robot_error": "Dobot command 10 timed out",
+    "arm_connected": false,
+    "vision_error": "",
+    "mode": null,
+    "safety": "Station measurements have not been verified",
+    "grab_state": "IDLE",
+    "tracking_blocker": "Motion is disabled for read-only commissioning",
+    "grab_blocker": "Motion is disabled for read-only commissioning",
+    "approach_blocker": "Motion is disabled for read-only commissioning",
+    "stop_unconfirmed": false,
+    "controls_local": false,
+    "source_sha256": "6aaa20a76d5dd2593efe9ee0a7d27a1868d063acb08afc65879c7a420f45575e"
+  },
+  {
+    "phase": "IDLE",
+    "reason": "",
+    "cycles": 0,
+    "color": true,
+    "rgbd": true,
+    "camera_error": "",
+    "station": "Station measurements have not been verified",
+    "station_missing": [
+      "verified",
+      "stop_verified",
+      "tracking_verified",
+      "approach_verified",
+      "port",
+      "camera_frame",
+      "feedback_path",
+      "feedback_max_age_s",
+      "workspace_mm",
+      "joint_limits_deg",
+      "kinematics_mm",
+      "joint_map",
+      "elbow_branch",
+      "model_tolerance_deg",
+      "tool_from_camera",
+      "observe_pose_mm_deg",
+      "pick_xy_mm",
+      "pick_surface_z_mm",
+      "place_pose_mm_deg",
+      "cup_z_offset_mm",
+      "clearance_mm",
+      "safe_z_mm",
+      "tracking_axes",
+      "pid_gains",
+      "tracking_step_mm",
+      "max_segment_mm",
+      "velocity_mm_s",
+      "acceleration_mm_s2",
+      "move_timeout_s",
+      "tool_mass_g",
+      "part_mass_g",
+      "payload_limit_g",
+      "vision.lab"
+    ],
+    "lab": [
+      [
+        35,
+        148,
+        140
+      ],
+      [
+        245,
+        255,
+        250
+      ]
+    ],
+    "lab_source": "Red preview",
+    "target_px": null,
+    "depth_mm": null,
+    "bounds_px": null,
+    "pixel_error": null,
+    "target_lock": "Searching",
+    "target_stable": false,
+    "depth_sample": null,
+    "camera_xyz": null,
+    "position_mm": null,
+    "camera_metrics": {
+      "resolution": [
+        640,
+        480
+      ],
+      "optical_frame": "camera_color_optical_frame",
+      "depth_encoding": "16UC1",
+      "depth_mm_per_unit": 1,
+      "invalid_depth_ratio": 0.436044921875,
+      "rgb_depth_delta_ms": 2.853888,
+      "info_delta_ms": 0.0,
+      "color_fps": 24.43,
+      "depth_fps": 21.24,
+      "rgbd_fps": 20.55,
+      "frame_stamp_ns": "1796318106192308992",
+      "intrinsics": [
+        [
+          453.61322021484375,
+          0.0,
+          326.1068420410156
+        ],
+        [
+          0.0,
+          453.61322021484375,
+          244.0741729736328
+        ],
+        [
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "distortion": [
+        0.04573611542582512,
+        -0.06400442868471146,
+        6.130225665401667e-05,
+        -6.260898226173595e-05,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "distortion_model": "rational_polynomial"
+    },
+    "robot": {
+      "connected": false
+    },
+    "robot_error": "Dobot command 10 timed out",
+    "arm_connected": false,
+    "vision_error": "",
+    "mode": null,
+    "safety": "Station measurements have not been verified",
+    "grab_state": "IDLE",
+    "tracking_blocker": "Motion is disabled for read-only commissioning",
+    "grab_blocker": "Motion is disabled for read-only commissioning",
+    "approach_blocker": "Motion is disabled for read-only commissioning",
+    "stop_unconfirmed": false,
+    "controls_local": false,
+    "source_sha256": "6aaa20a76d5dd2593efe9ee0a7d27a1868d063acb08afc65879c7a420f45575e"
+  }
+]

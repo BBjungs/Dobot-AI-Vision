@@ -1,0 +1,52 @@
+Dec 04 00:13:08 localhost.localdomain start.sh[30963]: [INFO] [launch]: All log files can be found below /home/jetson/dobot_vision_ws/log/runtime/2026-12-04-00-13-08-649362-localhost.localdomain-30963
+Dec 04 00:13:08 localhost.localdomain start.sh[30963]: [INFO] [launch]: Default logging verbosity is set to INFO
+Dec 04 00:13:08 localhost.localdomain start.sh[30963]: [INFO] [orbbec_camera_node-1]: process started with pid [30985]
+Dec 04 00:13:08 localhost.localdomain start.sh[30963]: [INFO] [python3-2]: process started with pid [30986]
+Dec 04 00:13:09 localhost.localdomain start.sh[30963]: [orbbec_camera_node-1] [12/04 00:13:09.171235][info][30985][Context.cpp:68] Context created with config: /home/jetson/dobot_vision_ws/install/camera/orbbec_camera/share/orbbec_camera/config/OrbbecSDKConfig_v1.0.xml
+Dec 04 00:13:09 localhost.localdomain start.sh[30963]: [orbbec_camera_node-1] [12/04 00:13:09.171239][info][30985][Context.cpp:73] Work directory=/home/jetson/dobot_vision_ws, SDK version=v1.10.37-20260707-3f75820
+Dec 04 00:13:09 localhost.localdomain start.sh[30963]: [orbbec_camera_node-1] [12/04 00:13:09.171248][info][30985][LinuxPal.cpp:60] createObPal: create LinuxPal!
+Dec 04 00:13:09 localhost.localdomain start.sh[30963]: [orbbec_camera_node-1] [12/04 00:13:09.329966][warning][30985][OpenNIDeviceInfo.cpp:192] New openni device matched.
+Dec 04 00:13:09 localhost.localdomain start.sh[30963]: [orbbec_camera_node-1] [12/04 00:13:09.330229][info][30985][LinuxPal.cpp:209] Create PollingDeviceWatcher!
+Dec 04 00:13:09 localhost.localdomain start.sh[30963]: [orbbec_camera_node-1] [12/04 00:13:09.330315][info][30985][DeviceManager.cpp:15] Current found device(s): (1)
+Dec 04 00:13:09 localhost.localdomain start.sh[30963]: [orbbec_camera_node-1] [12/04 00:13:09.330321][info][30985][DeviceManager.cpp:24]         - Name: SV1301S_U3, PID: 0x0614, SN/ID: , Connection: USB3.0
+Dec 04 00:13:09 localhost.localdomain start.sh[30963]: [orbbec_camera_node-1] [INFO] [1796317989.335391776] [camera.camera]: Use default UVC backend from SDK config
+Dec 04 00:13:09 localhost.localdomain start.sh[30963]: [orbbec_camera_node-1] [INFO] [1796317989.436225990] [camera.camera]: Connecting to the default device
+Dec 04 00:13:09 localhost.localdomain start.sh[30963]: [orbbec_camera_node-1] [INFO] [1796317989.755413842] [camera.camera]: Select device cost 319 ms
+Dec 04 00:13:09 localhost.localdomain start.sh[30963]: [orbbec_camera_node-1] [INFO] [1796317989.755731294] [camera.camera]: Try to connect device via USB3.0
+Dec 04 00:13:09 localhost.localdomain start.sh[30963]: [orbbec_camera_node-1] [INFO] [1796317989.756113549] [camera.camera]: OBCameraNode: use_intra_process: OFF
+Dec 04 00:13:09 localhost.localdomain start.sh[30963]: [orbbec_camera_node-1] [INFO] [1796317989.765325179] [camera.camera]: current time domain: system
+Dec 04 00:13:09 localhost.localdomain start.sh[30963]: [orbbec_camera_node-1] [INFO] [1796317989.791035865] [camera.camera]: Setting LDP to OFF
+Dec 04 00:13:09 localhost.localdomain start.sh[30963]: [orbbec_camera_node-1] [INFO] [1796317989.793817192] [camera.camera]: Setting color auto white balance to ON
+Dec 04 00:13:09 localhost.localdomain start.sh[30963]: [orbbec_camera_node-1] [INFO] [1796317989.794876466] [camera.camera]: Setting color auto exposure priority to false
+Dec 04 00:13:09 localhost.localdomain start.sh[30963]: [orbbec_camera_node-1] [INFO] [1796317989.796825343] [camera.camera]: color auto exposure priority is set to 0
+Dec 04 00:13:09 localhost.localdomain start.sh[30963]: [orbbec_camera_node-1] [INFO] [1796317989.796949860] [camera.camera]: Setting color auto exposure to ON
+Dec 04 00:13:09 localhost.localdomain start.sh[30963]: [orbbec_camera_node-1] [INFO] [1796317989.798920274] [camera.camera]: default_soft_filter_max_diff: 16
+Dec 04 00:13:09 localhost.localdomain start.sh[30963]: [orbbec_camera_node-1] [INFO] [1796317989.799045943] [camera.camera]: default_soft_filter_speckle_size: 480
+Dec 04 00:13:09 localhost.localdomain start.sh[30963]: [orbbec_camera_node-1] [INFO] [1796317989.800532242] [camera.camera]:  stream color is enabled - width: 640, height: 480, fps: 30, Format: OB_FORMAT_MJPG
+Dec 04 00:13:09 localhost.localdomain start.sh[30963]: [orbbec_camera_node-1] [INFO] [1796317989.801197133] [camera.camera]:  stream depth is enabled - width: 640, height: 400, fps: 30, Format: OB_FORMAT_Y11
+Dec 04 00:13:09 localhost.localdomain start.sh[30963]: [orbbec_camera_node-1] [INFO] [1796317989.864046510] [camera.camera]: set align mode to HW
+Dec 04 00:13:09 localhost.localdomain start.sh[30963]: [orbbec_camera_node-1] [INFO] [1796317989.864184308] [camera.camera]: enable depth scale ON
+Dec 04 00:13:09 localhost.localdomain start.sh[30963]: [orbbec_camera_node-1] [INFO] [1796317989.864231253] [camera.camera]: Enable color stream
+Dec 04 00:13:09 localhost.localdomain start.sh[30963]: [orbbec_camera_node-1] [INFO] [1796317989.864281303] [camera.camera]: Stream color width: 640 height: 480 fps: 30 format: MJPG
+Dec 04 00:13:09 localhost.localdomain start.sh[30963]: [orbbec_camera_node-1] [INFO] [1796317989.864325241] [camera.camera]: Enable depth stream
+Dec 04 00:13:09 localhost.localdomain start.sh[30963]: [orbbec_camera_node-1] [INFO] [1796317989.864364635] [camera.camera]: Stream depth width: 640 height: 400 fps: 30 format: Y11
+Dec 04 00:13:10 localhost.localdomain start.sh[30963]: [orbbec_camera_node-1] [INFO] [1796317990.343767168] [camera.camera]: Disable frame sync
+Dec 04 00:13:10 localhost.localdomain start.sh[30963]: [orbbec_camera_node-1] [INFO] [1796317990.344029322] [camera.camera]: Setting LDP to OFF
+Dec 04 00:13:10 localhost.localdomain start.sh[30963]: [orbbec_camera_node-1] [INFO] [1796317990.353182070] [camera.camera]: Device SV1301S_U3 connected
+Dec 04 00:13:10 localhost.localdomain start.sh[30963]: [orbbec_camera_node-1] [INFO] [1796317990.353325852] [camera.camera]: Serial number: AY2A760003E
+Dec 04 00:13:10 localhost.localdomain start.sh[30963]: [orbbec_camera_node-1] [INFO] [1796317990.353366909] [camera.camera]: Firmware version: RD3013
+Dec 04 00:13:10 localhost.localdomain start.sh[30963]: [orbbec_camera_node-1] [INFO] [1796317990.353397791] [camera.camera]: Hardware version:
+Dec 04 00:13:10 localhost.localdomain start.sh[30963]: [orbbec_camera_node-1] [INFO] [1796317990.353410623] [camera.camera]: Wrapper version: 1.5.22
+Dec 04 00:13:10 localhost.localdomain start.sh[30963]: [orbbec_camera_node-1] [INFO] [1796317990.353464993] [camera.camera]: SDK version: 1.10.37
+Dec 04 00:13:10 localhost.localdomain start.sh[30963]: [orbbec_camera_node-1] [INFO] [1796317990.353493858] [camera.camera]: device unique id: 2-1.2.2-8
+Dec 04 00:13:10 localhost.localdomain start.sh[30963]: [orbbec_camera_node-1] [INFO] [1796317990.353517891] [camera.camera]: Current node pid: 30985
+Dec 04 00:13:10 localhost.localdomain start.sh[30963]: [orbbec_camera_node-1] [INFO] [1796317990.353531396] [camera.camera]: usb connect type: USB3.0
+Dec 04 00:13:10 localhost.localdomain start.sh[30963]: [orbbec_camera_node-1] [INFO] [1796317990.353544228] [camera.camera]: Start device cost 1017 ms
+Dec 04 00:13:10 localhost.localdomain start.sh[30963]: [orbbec_camera_node-1] [INFO] [1796317990.353557445] [camera.camera]: Initialize device cost 597 ms
+Dec 04 00:13:10 localhost.localdomain start.sh[30963]: [orbbec_camera_node-1] [INFO] [1796317990.464725093] [camera.camera]: Publishing static transform from color to depth
+Dec 04 00:13:10 localhost.localdomain start.sh[30963]: [orbbec_camera_node-1] [INFO] [1796317990.464915532] [camera.camera]: Translation 9.92595, -0.0900426, 0.543805
+Dec 04 00:13:10 localhost.localdomain start.sh[30963]: [orbbec_camera_node-1] [INFO] [1796317990.464958190] [camera.camera]: Rotation -0.000114598, -0.00225556, 0.00272051, 0.999994
+Dec 04 00:13:10 localhost.localdomain start.sh[30963]: [orbbec_camera_node-1] [INFO] [1796317990.465001872] [camera.camera]: Publishing static transform from depth to depth
+Dec 04 00:13:10 localhost.localdomain start.sh[30963]: [orbbec_camera_node-1] [INFO] [1796317990.465035569] [camera.camera]: Translation 0, 0, 0
+Dec 04 00:13:10 localhost.localdomain start.sh[30963]: [orbbec_camera_node-1] [INFO] [1796317990.465062354] [camera.camera]: Rotation 0, 0, 0, 1
+Dec 04 00:13:10 localhost.localdomain start.sh[30963]: [python3-2] INFO:root:Dashboard listening at ('172.30.10.101', 8080), arm disarmed, source SHA-256 6aaa20a76d5dd2593efe9ee0a7d27a1868d063acb08afc65879c7a420f45575e

@@ -1,0 +1,59 @@
+web:
+  bind: 172.30.10.101
+  port: 8080
+camera:
+  color: /camera/color/image_raw
+  depth: /camera/depth/image_raw
+  info: /camera/color/camera_info
+  max_age_s: 0.45
+  sync_slop_s: 0.045
+vision:
+  lab: null
+  lab_verified: false
+  area_px:
+  - 150
+  - 60000
+  association_px: 70
+  center_deadband_px: 12
+  stability_s: 0.7
+  stability_px: 5
+  stability_depth_mm: 7
+  depth_roi_px: 6
+  depth_range_mm:
+  - 100
+  - 1200
+  depth_valid_fraction: 0.65
+  depth_surface_span_mm: 12
+motion:
+  verified: false
+  stop_verified: false
+  tracking_verified: false
+  approach_verified: false
+  port: null
+  camera_frame: camera_color_optical_frame
+  feedback_path: null
+  feedback_max_age_s: null
+  workspace_mm: null
+  joint_limits_deg: null
+  kinematics_mm: null
+  joint_map: null
+  elbow_branch: null
+  model_tolerance_deg: null
+  tool_from_camera: null
+  observe_pose_mm_deg: null
+  pick_xy_mm: null
+  pick_surface_z_mm: null
+  place_pose_mm_deg: null
+  cup_z_offset_mm: null
+  clearance_mm: null
+  safe_z_mm: null
+  tracking_axes: null
+  pid_gains: null
+  tracking_step_mm: null
+  max_segment_mm: null
+  velocity_mm_s: null
+  acceleration_mm_s2: null
+  move_timeout_s: null
+  tool_mass_g: null
+  part_mass_g: null
+  payload_limit_g: null

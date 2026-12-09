@@ -1,0 +1,3077 @@
+<!doctype html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dobot AI Vision Studio</title>
+<style>
+:root {
+  color-scheme:dark;
+  --bg:#101719;
+  --surface:#1b282d;
+  --panel:#172226;
+  --border:#34464c;
+  --primary:#67d9b5;
+  --warn:#e9bf72;
+  --danger:#b93e3e;
+  --text:#f1f5f9;
+  --muted:#9aaeb5;
+  --dim:#798d94;
+  font:14px "Noto Sans Thai",system-ui,sans-serif;
+}
+* {
+  box-sizing:border-box;
+}
+body {
+  margin:0;
+  color:var(--text);
+  background:var(--bg);
+  line-height:1.5;
+}
+button,input,select {
+  font:inherit;
+}
+button,a,summary {
+  touch-action:manipulation;
+}
+button,a {
+  -webkit-tap-highlight-color:transparent;
+}
+button {
+  cursor:pointer;
+}
+input,select {
+  min-width:0;
+}
+button:disabled,select:disabled {
+  cursor:not-allowed;
+}
+button:focus-visible,a:focus-visible,summary:focus-visible,select:focus-visible,input:focus-visible {
+  outline:2px solid var(--primary);
+  outline-offset:3px;
+}
+a {
+  color:var(--primary);
+  text-decoration:none;
+}
+a:hover {
+  text-decoration:underline;
+}
+h1,h2,h3,p,dl,dd,ul,ol {
+  margin:0;
+}
+svg {
+  width:18px;
+  height:18px;
+  flex:none;
+  vertical-align:middle;
+}
+[hidden] {
+  display:none!important;
+}
+#page-setup.missing-only .checklist li[data-passed="true"],
+#page-setup.missing-only .known-setup:not(#advanced-datum *),
+#page-setup.missing-only fieldset:not(#advanced-datum fieldset):not(:has(label:not(.known-setup))),
+#page-setup.missing-only details.setup-inputs:not(:has(label:not(.known-setup), .payload-over-limit)),
+#page-setup.missing-only #workspace-settings:not(:has(label:not(.known-setup), #workspace-view:not([hidden]))) {
+  display:none;
+}
+#page-setup.missing-only .checklist:has(li):not(:has(li[data-passed="false"]))::after {
+  content:"ผ่านครบแล้ว";
+}
+#page-setup {
+  --unset-color:#ff9595;
+}
+#page-setup .setup-unset,
+#page-setup details:has(.setup-unset)>summary,
+#page-setup .checklist [data-passed="false"] strong {
+  color:var(--unset-color);
+}
+#page-setup .setup-unset input:not([type=checkbox]) {
+  border-color:var(--unset-color);
+}
+.topbar {
+  position:sticky;
+  top:0;
+  z-index:10;
+  background:#142024;
+  border-bottom:1px solid var(--border);
+}
+.topbar-inner {
+  max-width:1540px;
+  margin:auto;
+  padding:0 28px;
+  min-height:68px;
+  display:grid;
+  grid-template-columns:1fr auto 1fr;
+  align-items:center;
+  gap:20px;
+}
+.brand {
+  display:flex;
+  gap:11px;
+  align-items:center;
+  white-space:nowrap;
+  font-weight:750;
+  font-size:17px;
+  letter-spacing:.005em;
+}
+.brand-icon {
+  display:grid;
+  place-items:center;
+  width:37px;
+  height:37px;
+  border-radius:8px;
+  background:#1b3936;
+  color:var(--primary);
+  border:1px solid #315951;
+}
+.brand-icon svg {
+  width:23px;
+  height:23px;
+}
+.brand small {
+  display:block;
+  color:var(--muted);
+  font-size:10px;
+  letter-spacing:.13em;
+  font-weight:700;
+  line-height:1.2;
+}
+.navigation {
+  display:flex;
+  align-items:center;
+  gap:7px;
+}
+.navigation a {
+  display:flex;
+  align-items:center;
+  gap:7px;
+  white-space:nowrap;
+  padding:9px 13px;
+  border-radius:7px;
+  color:var(--muted);
+  font-weight:650;
+  text-decoration:none;
+}
+.navigation a:hover {
+  background:#223237;
+  color:var(--text);
+}
+.navigation [aria-current=page] {
+  background:#223b3a;
+  color:var(--primary);
+}
+.global-actions {
+  justify-self:end;
+  display:flex;
+  align-items:center;
+  gap:12px;
+  white-space:nowrap;
+}
+.system-state {
+  display:inline-flex;
+  gap:7px;
+  align-items:center;
+  color:var(--muted);
+  font-weight:650;
+}
+.dot,.system-state::before {
+  content:"";
+  display:inline-block;
+  width:8px;
+  height:8px;
+  border-radius:50%;
+  background:var(--dim);
+  flex:none;
+}
+.system-state[data-tone=good]::before,[data-tone=good] .dot {
+  background:var(--primary);
+}
+.system-state[data-tone=warn]::before,[data-tone=warn] .dot {
+  background:var(--warn);
+}
+.system-state[data-tone=bad]::before,[data-tone=bad] .dot {
+  background:#f47777;
+}
+.stop {
+  display:flex;
+  align-items:center;
+  gap:8px;
+  min-height:42px;
+  padding:5px 12px;
+  background:var(--danger);
+  border:1px solid #c55a5a;
+  border-radius:7px;
+  color:#fff;
+  font-weight:850;
+  line-height:1.14;
+}
+.stop span {
+  text-align:left;
+}
+.stop small {
+  display:block;
+  font-size:10px;
+  font-weight:600;
+  opacity:.94;
+}
+.stop:disabled {
+  background:#512929;
+  color:#d6a5a5;
+  border-color:#754444;
+}
+.shell {
+  max-width:1540px;
+  margin:auto;
+  padding:17px 28px 20px;
+}
+.heading {
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:12px;
+  margin-bottom:12px;
+}
+.heading h1 {
+  font-size:clamp(24px,2.3vw,31px);
+  letter-spacing:-.015em;
+  line-height:1.35;
+}
+.heading p,.muted {
+  color:var(--muted);
+}
+.heading p {
+  margin-top:2px;
+}
+.status-strip {
+  display:grid;
+  grid-template-columns:repeat(4,minmax(0,1fr));
+  gap:10px;
+  margin-bottom:12px;
+}
+.status-card {
+  display:flex;
+  gap:11px;
+  align-items:center;
+  min-height:57px;
+  padding:8px 12px;
+  border:1px solid var(--border);
+  border-radius:8px;
+  background:var(--panel);
+}
+.status-card>svg {
+  width:20px;
+  height:20px;
+  color:var(--muted);
+}
+.status-card small {
+  color:var(--muted);
+  display:block;
+  font-size:11px;
+}
+.status-card strong {
+  display:inline-flex;
+  align-items:center;
+  gap:7px;
+  font-size:14px;
+}
+.status-card[data-tone=good] strong {
+  color:var(--primary);
+}
+.status-card[data-tone=warn] strong {
+  color:var(--warn);
+}
+.status-card[data-tone=bad] strong {
+  color:#f99898;
+}
+.operation-grid {
+  display:grid;
+  grid-template-columns:minmax(0,1.86fr) minmax(285px,1fr);
+  gap:12px;
+  align-items:start;
+}
+.panel {
+  min-width:0;
+  background:var(--panel);
+  border:1px solid var(--border);
+  border-radius:9px;
+  overflow:hidden;
+}
+.panel-head {
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:8px;
+  flex-wrap:wrap;
+  padding:10px 13px;
+  border-bottom:1px solid var(--border);
+}
+.panel-head h2,.operation h2 {
+  font-size:16px;
+}
+.panel-head h2 {
+  display:flex;
+  gap:8px;
+  align-items:center;
+}
+.panel-head h2 svg {
+  color:var(--primary);
+}
+.panel-tools,.actions {
+  display:flex;
+  align-items:center;
+  flex-wrap:wrap;
+  gap:7px;
+}
+.button,button:not(.stop) {
+  min-height:36px;
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  gap:6px;
+  padding:6px 11px;
+  border-radius:6px;
+  border:1px solid #43575e;
+  background:#223238;
+  color:var(--text);
+  font-weight:650;
+  text-decoration:none;
+}
+.button:hover,button:not(.stop):not(:disabled):hover {
+  background:#30454a;
+}
+.button.primary,button.primary:not(.stop) {
+  background:var(--primary);
+  border-color:var(--primary);
+  color:#112923;
+}
+.button.primary:hover,button.primary:not(.stop):not(:disabled):hover {
+  background:#88e4ca;
+}
+.button.secondary,button.secondary:not(.stop) {
+  border-color:#4f8b80;
+  color:#b2e9db;
+  background:#203733;
+}
+button:not(.stop):disabled {
+  opacity:.66;
+  border-color:#34464c;
+  background:#1e2b30;
+  color:#a2b4bb;
+}
+.button.quiet,button.quiet:not(.stop) {
+  background:transparent;
+  min-height:33px;
+  border-color:var(--border);
+  color:var(--muted);
+}
+.segments {
+  display:flex;
+  border:1px solid var(--border);
+  border-radius:7px;
+  padding:2px;
+  gap:2px;
+  background:#121c20;
+}
+.segments button:not(.stop) {
+  border:0;
+  min-height:28px;
+  padding:3px 9px;
+  background:transparent;
+  color:var(--muted);
+  font-size:12px;
+}
+.segments button[aria-pressed=true]:not(.stop) {
+  background:#26403e;
+  color:var(--primary);
+}
+.icon-button:not(.stop) {
+  padding:6px;
+  min-height:33px;
+}
+.camera-stage {
+  display:grid;
+  grid-template-columns:minmax(0,1fr);
+  height:clamp(205px,calc(100dvh - 420px),610px);
+  gap:1px;
+  background:var(--border);
+}
+.camera-stage[data-view=both] {
+  grid-template-columns:repeat(2,minmax(0,1fr));
+}
+.viewer {
+  position:relative;
+  isolation:isolate;
+  min-width:0;
+  min-height:0;
+  display:grid;
+  place-items:center;
+  overflow:hidden;
+  background:#0b1316;
+}
+.viewer img {
+  display:block;
+  width:100%;
+  height:100%;
+  object-fit:contain;
+  position:absolute;
+  inset:0;
+}
+.viewer::before,.viewer::after {
+  content:"";
+  position:absolute;
+  top:50%;
+  left:50%;
+  transform:translate(-50%,-50%);
+  width:24px;
+  height:1px;
+  background:#4b646a;
+  z-index:-1;
+}
+.viewer::after {
+  width:1px;
+  height:24px;
+}
+.viewer-status {
+  border:1px solid #2c4146;
+  background:#152023;
+  color:var(--muted);
+  padding:5px 10px;
+  border-radius:6px;
+  align-self:end;
+  margin-bottom:20px;
+  font-size:12px;
+}
+.view-label {
+  position:absolute;
+  top:10px;
+  left:10px;
+  color:#d9ebe8;
+  background:#132327e8;
+  border:1px solid #43605d;
+  border-radius:5px;
+  padding:3px 7px;
+  font-size:11px;
+  font-weight:650;
+  z-index:1;
+}
+.camera-footer {
+  display:grid;
+  grid-template-columns:repeat(4,minmax(0,1fr));
+  gap:8px;
+  padding:9px 13px;
+}
+.camera-footer small {
+  display:block;
+  font-size:11px;
+  color:var(--muted);
+}
+.camera-footer strong {
+  font-size:13px;
+  overflow-wrap:anywhere;
+}
+.operation {
+  padding:11px 13px;
+  display:grid;
+  gap:9px;
+}
+.operation h2 {
+  line-height:1.3;
+}
+.connection-line {
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:8px;
+}
+.operation .connection-line {
+  padding-bottom:9px;
+  border-bottom:1px solid var(--border);
+}
+.connection-line small {
+  display:block;
+  color:var(--muted);
+}
+.connection-line .button,.connection-line button:not(.stop) {
+  white-space:nowrap;
+}
+.color-picker {
+  display:grid;
+  gap:6px;
+}
+.color-picker label {
+  font-weight:650;
+}
+.picker-row {
+  display:flex;
+  align-items:center;
+  gap:7px;
+}
+.picker-row select {
+  flex:1;
+  min-height:37px;
+  border-radius:6px;
+  border:1px solid #43575e;
+  background:#131e22;
+  color:var(--text);
+  padding:5px 8px;
+}
+.swatch {
+  width:16px;
+  height:16px;
+  flex:none;
+  display:inline-block;
+  border:1px solid #68827f;
+  border-radius:100%;
+  background:#2e4246;
+}
+.mode-row {
+  display:grid;
+  grid-template-columns:minmax(0,1fr) auto;
+  gap:3px 8px;
+  border-top:1px solid var(--border);
+  padding-top:8px;
+}
+.mode-row h3 {
+  font-size:14px;
+}
+.mode-row small {
+  color:var(--muted);
+  display:block;
+  line-height:1.35;
+  margin:2px 0;
+}
+.mode-row p {
+  grid-column:1/-1;
+  color:var(--warn);
+  font-size:12px;
+  overflow-wrap:anywhere;
+}
+.mode-row .button {
+  min-width:106px;
+}
+.mode-state {
+  font-size:11px;
+  color:var(--muted);
+  font-weight:750;
+}
+.mode-state[data-tone=good] {
+  color:var(--primary);
+}
+.mode-state[data-tone=bad] {
+  color:#f99898;
+}
+.mode-footer {
+  grid-column:1/-1;
+  display:flex;
+  align-items:baseline;
+  gap:8px;
+  flex-wrap:wrap;
+}
+.mode-footer a {
+  font-size:12px;
+  font-weight:650;
+}
+.mode-footer p {
+  flex:1;
+}
+.next-action {
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:10px;
+  margin-top:12px;
+  background:#1c2c2e;
+  border:1px solid #3c5758;
+  border-radius:8px;
+  padding:8px 13px;
+}
+.next-copy {
+  display:flex;
+  gap:10px;
+  align-items:center;
+}
+.next-copy svg {
+  color:var(--primary);
+}
+.next-copy small {
+  display:block;
+  color:var(--muted);
+  font-size:11px;
+}
+.next-copy strong {
+  font-size:14px;
+}
+.wide-notice {
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:9px;
+  flex-wrap:wrap;
+  margin-bottom:10px;
+  padding:8px 12px;
+  border-radius:7px;
+  background:#3b2627;
+  border:1px solid #754649;
+  color:#ffd1d1;
+}
+.wide-notice.warn {
+  background:#382f23;
+  border-color:#6c563a;
+  color:#f7d8a3;
+}
+.notice-text {
+  overflow-wrap:anywhere;
+}
+.action-result {
+  color:var(--primary);
+  margin-bottom:7px;
+}
+.action-result:empty {
+  display:none;
+}
+.stepper {
+  display:grid;
+  grid-template-columns:repeat(3,minmax(0,1fr));
+  gap:8px;
+  list-style:none;
+  padding:0;
+  margin:0 0 12px;
+}
+.stepper button:not(.stop) {
+  width:100%;
+  justify-content:flex-start;
+  gap:9px;
+  min-height:54px;
+  border-color:var(--border);
+  background:var(--panel);
+  text-align:left;
+  color:var(--muted);
+}
+.stepper button[aria-current=step]:not(.stop) {
+  background:#203735;
+  border-color:#4c9a87;
+  color:var(--primary);
+}
+.stepper .step-number {
+  display:inline-grid;
+  place-items:center;
+  min-width:25px;
+  height:25px;
+  border:1px solid var(--border);
+  border-radius:50%;
+  font-size:12px;
+}
+.stepper button[data-passed=true] .step-number {
+  background:var(--primary);
+  color:#16352d;
+  border-color:var(--primary);
+}
+.step-content {
+  padding:15px;
+}
+.step-content h2 {
+  font-size:20px;
+}
+.step-content h3 {
+  font-size:15px;
+}
+.step-content p {
+  margin:5px 0 10px;
+  color:var(--muted);
+}
+.step-content .panel {
+  margin-bottom:10px;
+}
+.step-footer {
+  display:flex;
+  gap:8px;
+  align-items:center;
+  justify-content:space-between;
+  margin-top:10px;
+}
+.step-side {
+  display:flex;
+  gap:8px;
+  flex-wrap:wrap;
+}
+.setup-vision {
+  display:grid;
+  grid-template-columns:minmax(0,1.75fr) minmax(0,1fr);
+  gap:12px;
+}
+.setup-vision .camera-stage {
+  height:clamp(190px,47vh,500px);
+}
+.checklist {
+  display:grid;
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  gap:5px 12px;
+  margin:8px 0 12px;
+  padding:0;
+  list-style:none;
+}
+.checklist li {
+  display:flex;
+  justify-content:space-between;
+  gap:8px;
+  padding:6px 8px;
+  background:#202d32;
+  border-radius:5px;
+}
+.checklist strong {
+  font-size:12px;
+  text-align:right;
+  color:var(--warn);
+}
+.checklist [data-passed=true] strong {
+  color:var(--primary);
+}
+details {
+  border:1px solid var(--border);
+  border-radius:7px;
+  background:#18252a;
+  margin:7px 0;
+  overflow:hidden;
+}
+summary {
+  padding:8px 10px;
+  cursor:pointer;
+  font-weight:650;
+}
+details[open]>summary {
+  border-bottom:1px solid var(--border);
+}
+.detail-body {
+  padding:8px 10px;
+}
+.detail-body>p {
+  color:var(--muted);
+  margin:6px 0 9px;
+  overflow-wrap:anywhere;
+}
+.detail-body .actions {
+  margin-bottom:6px;
+}
+.detail-body ul {
+  padding-left:19px;
+  color:var(--muted);
+  overflow-wrap:anywhere;
+}
+.detail-body dl {
+  display:grid;
+  grid-template-columns:minmax(0,1fr) minmax(0,1fr);
+  gap:0 12px;
+}
+.detail-body dl>div {
+  padding:7px 0;
+  border-bottom:1px solid #2a3a3f;
+  overflow-wrap:anywhere;
+}
+.detail-body dt {
+  color:var(--muted);
+  font-size:12px;
+}
+.detail-body dd {
+  font-variant-numeric:tabular-nums;
+}
+.detail-body pre {
+  white-space:pre-wrap;
+  overflow-wrap:anywhere;
+  color:var(--muted);
+}
+.compact-note {
+  padding:7px 0;
+  overflow-wrap:anywhere;
+}
+.workspace fieldset {
+  min-width:0;
+  margin:6px 0;
+  padding:6px 8px;
+  border:1px solid var(--border);
+  border-radius:6px;
+}
+.workspace fieldset fieldset {
+  display:flex;
+  flex-wrap:wrap;
+  gap:7px;
+}
+.workspace input[type=text],.workspace input[type=number],#teach-name,.account input {
+  display:block;
+  margin-top:3px;
+  padding:5px 7px;
+  border-radius:5px;
+  border:1px solid #43575e;
+  background:#132023;
+  color:var(--text);
+}
+.workspace input[type=number] {
+  width:8em;
+}
+.workspace input[type=text] {
+  width:min(25em,100%);
+}
+.detail-body>label {
+  display:block;
+  margin:5px 0;
+}
+.teach-dialog {
+  padding:0;
+  width:min(720px,calc(100vw - 22px));
+  max-height:calc(100dvh - 35px);
+  color:var(--text);
+  background:var(--surface);
+  border:1px solid var(--border);
+  border-radius:9px;
+}
+.teach-dialog::backdrop {
+  background:#081013bd;
+}
+.teach-body {
+  padding:12px 13px;
+}
+.teach-body p {
+  margin:6px 0;
+  color:var(--muted);
+}
+#teach-image {
+  display:block;
+  max-width:100%;
+  max-height:57dvh;
+  width:auto;
+  margin:8px auto;
+  cursor:crosshair;
+}
+.teach-dialog button {
+  min-height:37px;
+}
+.teach-followup {
+  display:grid;
+  gap:5px;
+}
+.teach-followup p {
+  color:var(--muted);
+  font-size:12px;
+}
+.account input {
+  max-width:14rem;
+}
+.panel:fullscreen {
+  display:grid;
+  grid-template-rows:auto 1fr auto;
+  border:0;
+  border-radius:0;
+  background:#0b1316;
+}
+.panel:fullscreen .camera-stage {
+  height:100%;
+  min-height:0;
+}
+@media(max-width:950px) {
+  .topbar-inner {
+    padding:0 16px;
+    gap:8px;
+  }
+  .shell {
+    padding:13px 16px;
+  }
+  .navigation a {
+    padding:7px 8px;
+  }
+  .operation-grid {
+    grid-template-columns:minmax(0,1.45fr) minmax(265px,1fr);
+  }
+  .brand {
+    font-size:15px;
+  }
+}
+@media(max-width:720px) {
+  .topbar-inner {
+    grid-template-columns:1fr auto;
+    gap:4px;
+    min-height:unset;
+    padding:6px 12px;
+  }
+  .brand-icon {
+    width:32px;
+    height:32px;
+  }
+  .brand-icon svg {
+    width:19px;
+    height:19px;
+  }
+  .global-actions {
+    gap:6px;
+  }
+  .system-state {
+    font-size:11px;
+    gap:4px;
+  }
+  .stop {
+    min-height:38px;
+    padding:4px 8px;
+  }
+  .navigation {
+    grid-row:2;
+    grid-column:1/-1;
+    justify-content:center;
+    gap:2px;
+  }
+  .navigation a {
+    justify-content:center;
+    flex:1;
+    font-size:12px;
+    padding:5px 2px;
+  }
+  .navigation svg {
+    width:14px;
+    height:14px;
+  }
+  .shell {
+    padding:10px 10px 17px;
+  }
+  .status-strip {
+    grid-template-columns:repeat(2,minmax(0,1fr));
+    gap:6px;
+  }
+  .status-card {
+    min-height:46px;
+    padding:5px 7px;
+    gap:6px;
+  }
+  .operation-grid,.setup-vision {
+    grid-template-columns:minmax(0,1fr);
+  }
+  .camera-stage {
+    height:clamp(175px,54vw,360px);
+  }
+  .camera-footer {
+    grid-template-columns:repeat(2,minmax(0,1fr));
+    padding:7px 9px;
+  }
+  .camera-stage[data-view=both] {
+    height:clamp(140px,40vw,260px);
+  }
+  .stepper {
+    gap:3px;
+  }
+  .stepper button:not(.stop) {
+    font-size:10px;
+    gap:2px;
+    flex-direction:column;
+    justify-content:center;
+    text-align:center;
+    padding:4px 0;
+    min-height:49px;
+  }
+  .stepper .step-number {
+    min-width:21px;
+    height:21px;
+  }
+  .step-content {
+    padding:8px;
+  }
+  .checklist {
+    grid-template-columns:minmax(0,1fr);
+  }
+}
+@media(max-width:370px) {
+  .brand {
+    font-size:12px;
+    gap:6px;
+  }
+  .brand-icon {
+    width:26px;
+    height:26px;
+  }
+  .topbar-inner {
+    padding-inline:7px;
+  }
+  .system-state {
+    font-size:10px;
+  }
+  .stop small {
+    font-size:9px;
+  }
+}
+</style>
+</head>
+<body>
+<svg aria-hidden="true" width="0" height="0" style="position:absolute">
+<defs>
+<symbol id="i-arm" viewBox="0 0 24 24"><path d="M4 21h16M6 21v-4h8v4m-5-4 3-6m2 0 3 2 3-3m-4-4 3-2 2 4-1 2M12 7l4-1m-4 1a2 2 0 1 0 0 4 2 2 0 1 0 0-4Z"/></symbol>
+<symbol id="i-control" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 9h18m-10 0v11m3-7h4m-4 3h4"/></symbol>
+<symbol id="i-settings" viewBox="0 0 24 24"><path d="M3 6h6m4 0h8M3 12h12m4 0h2M3 18h3m4 0h11M9 3v6m6 0v6M6 15v6"/></symbol>
+<symbol id="i-activity" viewBox="0 0 24 24"><path d="M3 12h4l3-7 4 14 3-7h4"/></symbol>
+<symbol id="i-camera" viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="13" rx="2"/><circle cx="12" cy="12.5" r="3"/><path d="m7 6 2-2h6l2 2"/></symbol>
+<symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 22s7-3 7-9V5l-7-3-7 3v8c0 6 7 9 7 9Z"/><path d="m9 12 2 2 4-4"/></symbol>
+<symbol id="i-stop" viewBox="0 0 24 24"><rect x="5" y="5" width="14" height="14" rx="2"/></symbol>
+<symbol id="i-expand" viewBox="0 0 24 24"><path d="M9 3H3v6m12-6h6v6M3 15v6h6m12-6v6h-6"/></symbol>
+<symbol id="i-chevron" viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></symbol>
+</defs>
+</svg>
+<style>svg use{fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}</style>
+<header class="topbar"><div class="topbar-inner">
+<div class="brand"><span class="brand-icon"><svg aria-hidden="true"><use href="#i-arm"/></svg></span><span>Dobot AI Vision<small>STUDIO</small></span></div>
+<nav class="navigation" aria-label="เมนูหลัก">
+<a href="#control" data-page="control" aria-current="page"><svg aria-hidden="true"><use href="#i-control"/></svg>ควบคุม</a>
+<a href="#setup" data-page="setup"><svg aria-hidden="true"><use href="#i-settings"/></svg>ตั้งค่าสถานี</a>
+<a href="#diagnostics" data-page="diagnostics"><svg aria-hidden="true"><use href="#i-activity"/></svg>วินิจฉัยระบบ</a>
+</nav>
+<div class="global-actions"><span id="phase" class="system-state" role="status">กำลังเชื่อมต่อ</span><button id="stop" class="stop" aria-label="STOP หยุดผ่านซอฟต์แวร์" disabled><svg aria-hidden="true"><use href="#i-stop"/></svg><span>STOP<small>หยุดผ่านซอฟต์แวร์</small></span></button></div>
+</div></header>
+<main class="shell">
+<div class="wide-notice" id="safety-notice" hidden><strong class="notice-text" id="safety-message"></strong><a href="#diagnostics/safety">ดูความปลอดภัย</a></div>
+<p class="action-result" id="action-result" role="status"></p>
+<section id="account-panel" class="controls account" aria-label="การเข้าถึงแผงควบคุม" hidden>
+<div class="actions"><strong id="access-role">ผู้ดู</strong>
+<button id="show-login" type="button" hidden>เข้าสู่ระบบ</button>
+<a id="secure-login" hidden>เข้าสู่ระบบผ่าน HTTPS</a>
+<button id="logout" type="button" hidden>ออกจากระบบ</button></div>
+<form id="login-form" class="actions" method="post" action="/api/login" hidden>
+<label>ชื่อผู้ใช้ <input name="username" autocomplete="username" required maxlength="48"></label>
+<label>รหัสผ่าน <input name="password" type="password" autocomplete="current-password" required maxlength="256"></label>
+<button type="submit">เข้าสู่ระบบ</button>
+</form>
+<p id="auth-result" role="status"></p>
+</section>
+
+<section id="page-control" aria-labelledby="operation-title">
+<div class="heading"><div><h1 id="operation-title">ควบคุมสถานี</h1><p>ตรวจภาพ เลือกวัตถุ และเริ่มโหมดที่พร้อมใช้งาน</p></div></div>
+<div class="status-strip" aria-label="สถานะอุปกรณ์และสถานี">
+<div class="status-card" id="robot-card"><svg aria-hidden="true"><use href="#i-arm"/></svg><div><small>หุ่นยนต์</small><strong><span class="dot"></span><span id="arm">ยังไม่ได้เชื่อมต่อ</span></strong></div></div>
+<div class="status-card" id="camera-card"><svg aria-hidden="true"><use href="#i-camera"/></svg><div><small>กล้อง</small><strong><span class="dot"></span><span id="color">กำลังรอภาพ</span></strong></div></div>
+<div class="status-card" id="station-card"><svg aria-hidden="true"><use href="#i-shield"/></svg><div><small>สถานี</small><strong><span class="dot"></span><span id="station-label">รอตรวจรับ</span></strong></div></div>
+<div class="status-card" id="motion-card"><svg aria-hidden="true"><use href="#i-activity"/></svg><div><small>การเคลื่อนที่</small><strong><span class="dot"></span><span id="motion">ปิด</span></strong></div></div>
+</div>
+<div class="operation-grid">
+<div id="operation-vision">
+<section id="live-panel" class="panel" aria-labelledby="vision-title">
+<div class="panel-head"><h2 id="vision-title"><svg aria-hidden="true"><use href="#i-camera"/></svg>ภาพสด</h2><div class="panel-tools">
+<div class="segments" id="viewer-mode" aria-label="เลือกภาพกล้อง"><button type="button" data-view="rgb" aria-pressed="true">RGB</button><button type="button" data-view="depth" aria-pressed="false">Depth</button><button type="button" data-view="both" aria-pressed="false">RGB + Depth</button></div>
+<button class="icon-button quiet" type="button" id="fullscreen" aria-label="ภาพเต็มจอ" title="ภาพเต็มจอ"><svg aria-hidden="true"><use href="#i-expand"/></svg></button>
+</div></div>
+<div class="camera-stage" id="camera-stage" data-view="rgb">
+<div class="viewer" id="rgb-view"><span class="view-label">RGB</span><span class="viewer-status" id="rgb-wait">รอภาพจากกล้อง</span><img id="rgb-feed" alt="ภาพสีพร้อมกรอบเป้าหมาย" hidden></div>
+<div class="viewer" id="depth-view" hidden><span class="view-label">Depth</span><span class="viewer-status" id="depth-wait">ยังไม่มีภาพความลึก</span><img id="depth-feed" alt="ภาพความลึกที่จัดแนว" hidden></div>
+</div>
+<div class="camera-footer"><div><small>เป้าหมาย</small><strong id="live-target">—</strong></div><div><small>สีที่เลือก</small><strong id="live-color">—</strong></div><div><small>ระยะถึงวัตถุ</small><strong id="live-distance">—</strong></div><div><small>การติดตาม</small><strong id="live-tracking">—</strong></div></div>
+</section>
+</div>
+<section class="panel operation" aria-label="ควบคุมการทำงาน">
+<div id="operation-connect"><div id="connect-box" class="connection-line"><div><strong>หุ่นยนต์</strong><small id="connect-state">รอการเชื่อมต่อ</small></div><button id="connect" type="button" disabled>เชื่อมต่อหุ่นยนต์</button></div></div>
+<div id="operation-color"><div id="color-tools" class="color-picker">
+<label for="color-choice">เลือกวัตถุเป้าหมาย</label>
+<div class="picker-row"><span class="swatch" id="color-swatch" aria-hidden="true"></span><select id="color-choice" disabled><option value="">เลือกสีที่บันทึกไว้</option></select><button id="teach-color" type="button" disabled>สอนสีใหม่</button></div>
+<details id="color-samples" hidden><summary>ตัวอย่างสีที่บันทึกไว้</summary><div class="detail-body actions" id="color-sample-list"></div></details>
+<div class="teach-followup" id="teach-followup" hidden><p id="teach-feedback" role="status"></p><div class="actions"><button id="save-color" class="primary" type="button" disabled>บันทึกสี</button><button id="reteach" type="button" disabled>สอนใหม่</button><button id="cancel-teach" type="button" disabled>ยกเลิก</button></div></div>
+</div></div>
+<h2>โหมดการทำงาน</h2>
+<div class="mode-row">
+<div><h3>ติดตามวัตถุ</h3><small>เคลื่อนกล้องให้วัตถุอยู่กลางภาพ</small><span class="mode-state" id="tracking-state">ยังไม่พร้อม</span></div>
+<button class="primary button" id="track" type="button" disabled>เริ่มติดตาม</button>
+<div class="mode-footer"><p id="tracking-reason"></p><a id="tracking-fix" href="#setup">แก้ไข ›</a></div>
+</div>
+<div class="mode-row">
+<div><details><summary>ตรวจรับเพิ่มเติมสำหรับการหยิบ 3 มิติ</summary><small>ตรวจจับ หยิบ และวางวัตถุอัตโนมัติ</small><span class="mode-state" id="grasp-state">ยังไม่พร้อม</span></div>
+<button class="secondary button" id="start" type="button" disabled>ติดตามและหยิบ</button>
+<div class="mode-footer"><p id="grasp-reason"></p><a id="grasp-fix" href="#setup">แก้ไข ›</a></div>
+</div>
+<a class="compact-note" href="#setup/3">ดูเงื่อนไขความพร้อมทั้งหมด ›</a>
+</section></div>
+<div class="next-action"><div class="next-copy"><svg aria-hidden="true"><use href="#i-chevron"/></svg><div><small>ขั้นตอนถัดไป</small><strong id="next-text">รอสถานะจากสถานี</strong></div></div><a class="button primary" id="next-link" href="#diagnostics">ตรวจการเชื่อมต่อ</a></div>
+</section>
+
+<section id="page-setup" class="missing-only" aria-labelledby="setup-title" hidden>
+<div class="heading"><div><h1 id="setup-title">ตั้งค่าสถานี</h1><p>ตรวจรับอุปกรณ์ พื้นที่ และการติดตามตามลำดับ</p></div><a class="button quiet" href="#control">กลับหน้าควบคุม</a></div>
+<ol class="stepper" aria-label="ขั้นตอนตั้งค่าสถานี">
+<li><button type="button" data-step="1"><span class="step-number">1</span><span>ตั้งค่าสถานีอัตโนมัติ</span></button></li>
+<li><button type="button" data-step="2"><span class="step-number">2</span><span>บันทึกท่าสังเกตการณ์และตรวจรับ</span></button></li>
+<li><button type="button" data-step="3"><span class="step-number">3</span><span>เรียนรู้ทิศทางการติดตาม</span></button></li>
+</ol>
+<section class="panel step-content" id="setup-1">
+<h2 tabindex="-1">Dobot Magician AI Vision</h2>
+<button class="primary" type="button" id="preset-calculate" disabled>ตั้งค่าสถานีอัตโนมัติ</button>
+<ul class="checklist" id="device-checks"></ul><p id="setup-device-message"></p>
+<p id="preset-result" role="status"></p>
+<p id="setup-pending"></p><p id="setup-acceptance"></p>
+<p id="geometry-datum" role="status"></p>
+</section>
+<section class="panel step-content" id="setup-2" hidden>
+<h2 tabindex="-1">บันทึกท่าสังเกตการณ์และตรวจรับ</h2>
+<details id="setup-pose" open><summary>ตำแหน่งสังเกตการณ์</summary><div class="detail-body">
+<p id="current-pose"></p><button id="capture-observation" type="button" disabled>บันทึกตำแหน่งปัจจุบัน</button><button id="approve-observation" type="button" disabled>อนุมัติตำแหน่งสังเกตการณ์</button><p id="observation-review"></p><p>ตรวจว่ามองเห็นพื้นที่และแขนอยู่ห่างสิ่งกีดขวาง ก่อนอนุมัติที่ขั้นคาลิเบรต</p>
+</div></details>
+<ul class="checklist" id="setup-safety-checks"></ul>
+<p>ตรวจพื้นที่ เส้นทาง ระยะพ้นโต๊ะ น้ำหนัก อินเตอร์ล็อก และการหยุดฉุกเฉินที่สถานี</p>
+<div id="measurement-links" class="actions"></div>
+<details id="advanced-settings"><summary>การตั้งค่าขั้นสูง (Advanced Settings)</summary><div class="detail-body">
+<label><input type="checkbox" id="show-known-setup"> แสดงรายการที่มีข้อมูลแล้ว</label>
+<label>ชื่อฉบับร่าง <input id="station-profile-name" maxlength="100" form="draft-form" required disabled></label>
+<p id="setup-device-status" role="status"></p>
+<p id="preset-count" role="status"></p><p id="preset-reference" role="status">กำลังอ่านข้อมูลอ้างอิง</p>
+<p id="firmware-tool-bias">ค่าเยื้อง TCP · รออ่านจากอุปกรณ์</p>
+<p id="setup-speed"></p>
+<button type="button" id="preset-read" disabled>อ่านค่าเยื้อง TCP</button>
+<p id="installation-reference"></p>
+<button type="button" id="preset-restore" disabled>คืนค่าอ้างอิง</button>
+<button type="button" id="download-observed-profile" disabled>ดาวน์โหลดค่าที่อ่านจากอุปกรณ์</button>
+<div id="advanced-datum"></div>
+<pre id="preset-details"></pre><pre id="preset-hardware"></pre>
+<form id="draft-form" class="workspace">
+<details id="workspace-settings"><summary>พื้นที่ทำงานและขีดจำกัดข้อต่อ</summary><div class="detail-body"><p>ขอบเขตที่ตรวจจริงรอบท่าสังเกตการณ์และเส้นทางทดลอง</p>
+<details class="setup-inputs"><summary>ตรวจตัวเลขขอบเขตฉบับร่างหรือปรับให้แคบลง</summary><div class="detail-body actions" id="workspace-fields">
+<label>X ต่ำสุด (มม.)<input type="number" step="any"></label><label>X สูงสุด (มม.)<input type="number" step="any"></label>
+<label>Y ต่ำสุด (มม.)<input type="number" step="any"></label><label>Y สูงสุด (มม.)<input type="number" step="any"></label>
+<label>Z ต่ำสุด (มม.)<input type="number" step="any"></label><label>Z สูงสุด (มม.)<input type="number" step="any"></label>
+</div></details><details class="setup-inputs"><summary>ช่วงมุมผู้ผลิตและข้อจำกัดร่วมของข้อต่อ</summary><div class="detail-body" id="joint-measurements"></div></details>
+<details class="setup-inputs"><summary>รายละเอียดโมเดลแขนและกรอบพิกัด TCP</summary><div class="detail-body" id="geometry-measurements"></div></details>
+<div id="workspace-view" hidden>
+<p id="workspace-caption"></p><p id="envelope-result" role="status"></p>
+<div class="actions"><canvas id="workspace-side" width="300" height="180" aria-label="พื้นที่คำนวณมุมด้านข้าง"></canvas>
+<canvas id="workspace-top" width="300" height="180" aria-label="พื้นที่คำนวณมุมด้านบน"></canvas></div>
+</div></div></details>
+<details class="setup-inputs"><summary>ข้อจำกัดการเคลื่อนที่และระยะทดสอบ</summary><div class="detail-body">
+<p>ตรวจความเร็วและระยะที่ทดลองได้จริงในสถานี ค่าความเร็วข้อต่อจากผู้ผลิตอยู่ในรายละเอียดอ้างอิง</p>
+<label><input id="reference-vision" type="checkbox" disabled> ใช้ค่าเริ่มต้นการติดตามและความลึกเมื่ออนุมัติฉบับร่าง</label>
+<div id="tracking-measurements"></div></div></details>
+<details id="setup-safety"><summary>ความปลอดภัยและน้ำหนักบรรทุก</summary><div class="detail-body">
+<p>ทดสอบปุ่มหยุดฉุกเฉินจริง อินเตอร์ล็อก และการหยุดก่อนตรวจรับ</p><div id="safety-measurements"></div>
+<details class="setup-inputs"><summary>คำนวณน้ำหนักจากส่วนประกอบจริง</summary><div class="detail-body">
+<p>น้ำหนักกล้องพร้อมขายึดที่แจ้งไว้ 2 กรัมต่ำผิดปกติ ชั่งทั้งชุดพร้อมสายและขายึด แล้วบันทึกน้ำหนักที่ชั่งได้ก่อนตรวจรับ</p>
+<div id="payload-measurements" class="actions"></div><p id="payload-total" role="status"></p>
+<label><input id="payload-scale-confirmed" type="checkbox" disabled> ชั่งชุดกล้องพร้อมขายึดและชุดหัวดูดจริงแล้ว</label>
+<p>เว้นว่างเมื่อน้ำหนักยังไม่ทราบ กรอก 0 เฉพาะรายการที่ตรวจแล้วว่าไม่มี ตรวจจุดศูนย์ถ่วงและแรงบิดก่อนอนุมัติ</p>
+</div></details>
+</div></details>
+<details id="grasp-setup"><summary>การตั้งค่าเพิ่มเติมสำหรับการหยิบ 3 มิติ</summary><div class="detail-body">
+<label>ผลวัดจุดสอบเทียบกล้องและเครื่องมือ (JSON)
+<input type="file" id="registration-file" accept=".json,application/json"></label>
+<p id="registration-status"></p><div id="grasp-measurements"></div>
+<div class="actions"><button id="capture-place" type="button" disabled>ใช้ TCP ปัจจุบันเป็นท่าวางฉบับร่าง</button>
+<button id="measure-plane" type="button" disabled>ประเมินระนาบที่กลางภาพ</button></div>
+<p id="plane-result" role="status"></p>
+<label><input name="tracking_tested" type="checkbox"> ยืนยันผลทดสอบการติดตามที่ผ่านแล้ว</label>
+<label><input name="grasp_calibrated" type="checkbox"> ยืนยันการสอบเทียบและเส้นทางหยิบวางที่ตรวจจริง</label>
+<label><input name="approach_tested" type="checkbox"> ยืนยันผลเข้าหาและกลับโดยปิดแรงดูด</label>
+<p id="trial-feedback"></p></div></details>
+</form>
+</div></details>
+<details id="local-approval" open><summary>บันทึกร่างและอนุมัติที่คอนโซล</summary><div class="detail-body">
+<p id="draft-state">รอข้อมูลสถานี</p><p id="draft-result" role="status"></p>
+<p>ฉบับร่างยังไม่เปิดการเคลื่อนที่ ให้ตรวจค่าจากคอนโซล Jetson ด้วย <code>/usr/bin/python3 -m dobot_vision approve-profile</code></p>
+</div></details>
+</section>
+<section class="panel step-content" id="setup-3" hidden>
+<h2 tabindex="-1">เรียนรู้ทิศทางการติดตาม</h2>
+<div class="setup-vision"><div id="setup-vision"></div><div><div id="setup-color"></div><p id="target-review"></p></div></div>
+<section id="setup-4">
+<p>ระบบจะวัดความสัมพันธ์ระหว่างการเคลื่อนแขนและตำแหน่งวัตถุในภาพ</p>
+<p>ก่อนวัด ให้ผู้ควบคุมยืนยันพื้นที่ปลอดภัยและเปิดโหมดปฏิบัติงานจากคอนโซลด้วย <code>/usr/bin/python3 -m dobot_vision operation</code></p>
+<ul class="checklist" id="calibration-checks"></ul>
+<div class="actions"><button id="auto-jacobian" class="primary" type="button" disabled>วัดทิศทางอัตโนมัติ</button><button id="save-jacobian" type="button" disabled>ตรวจรับและบันทึกผล</button></div>
+<p id="calibration-progress" role="status"></p><ul class="checklist" id="jacobian-tasks"></ul>
+<details><summary>รายละเอียดการวัดและเมทริกซ์</summary><div class="detail-body"><p id="jacobian-review"></p><pre id="probe-samples"></pre></div></details>
+</section>
+<section id="setup-5">
+<h2 tabindex="-1">ตรวจสอบความพร้อม</h2><p>ระบบแสดงผลจากสถานะปัจจุบันและโปรไฟล์ที่ผ่านการตรวจรับ</p>
+<h3>ติดตามวัตถุ</h3><ul class="checklist" id="tracking-checks"></ul>
+<details><summary>เงื่อนไขที่ยังขาดสำหรับการติดตาม</summary><div class="detail-body"><ul id="tracking-tasks"></ul></div></details>
+<details><summary>ตรวจรับเพิ่มเติมสำหรับการหยิบ 3 มิติ</summary><ul class="checklist" id="grasp-checks"></ul>
+<details><summary>เงื่อนไขที่ยังขาดสำหรับการหยิบ</summary><div class="detail-body"><ul id="grab-tasks"></ul></div></details>
+</details><details><summary>ทดสอบภายใต้การดูแล</summary><div class="detail-body"><div class="actions">
+<button id="track-x" type="button" disabled>ทดสอบแกน X</button><button id="track-y" type="button" disabled>ทดสอบแกน Y</button><button id="approach" type="button" disabled>ทดสอบเข้าหาโดยปิดแรงดูด</button>
+</div></div></details>
+</section>
+</section>
+<div class="step-footer"><button type="button" id="step-back">ย้อนกลับ</button><div class="step-side"><button type="submit" form="draft-form" id="save-draft" disabled hidden>บันทึกร่างสถานี</button><button class="primary" type="button" id="step-next">ถัดไป</button></div></div>
+</section>
+
+<section id="page-diagnostics" aria-labelledby="diagnostics-title" hidden>
+<div class="heading"><div><h1 id="diagnostics-title">วินิจฉัยระบบ</h1><p>เลือกหมวดที่ต้องการตรวจหรือดาวน์โหลดข้อมูลให้ผู้ดูแล</p></div></div>
+<details id="diag-robot" open><summary>หุ่นยนต์และการสื่อสาร</summary><div class="detail-body">
+<div class="actions"><button id="disconnect" type="button" disabled>ตัดการเชื่อมต่อ</button><button id="test-connection" type="button" disabled>ทดสอบ Serial</button><button id="read-tcp" type="button" disabled>อ่าน TCP</button><button id="read-joints" type="button" disabled>อ่านข้อต่อ</button><button id="read-alarms" type="button" disabled>อ่าน Alarm</button></div>
+<dl><div><dt>TCP XYZ/R</dt><dd id="tcp">—</dd></div><div><dt>มุมข้อต่อ J1–J4</dt><dd id="joints">—</dd></div>
+<div><dt>Alarm</dt><dd id="alarm">—</dd></div><div><dt>Firmware</dt><dd id="firmware">—</dd></div>
+<div><dt>USB Identity / Serial Device</dt><dd id="robot-identity">—</dd></div><div><dt>Serial TX/RX และเวลาตอบกลับ</dt><dd id="serial-exchange">—</dd></div></dl><pre id="exchange-hex" hidden></pre>
+</div></details>
+<details id="diag-camera"><summary>กล้องและภาพความลึก</summary><div class="detail-body">
+<div class="actions"><button id="camera-auto" type="button" disabled>เปิดรับแสงอัตโนมัติ</button><button id="save-camera" type="button" disabled>บันทึกการตั้งค่ากล้อง</button></div>
+<dl><div><dt>อุปกรณ์กล้อง</dt><dd id="camera-device">—</dd></div><div><dt>กรอบพิกัด / RGB</dt><dd id="camera-info">—</dd></div>
+<div><dt>CameraInfo (fx, fy, cx, cy)</dt><dd id="camera-intrinsics">—</dd></div><div><dt>Exposure / Gain / White Balance</dt><dd id="exposure">—</dd></div>
+<div><dt>RGB Channel Order</dt><dd id="encoding">—</dd></div><div><dt>ความสว่าง</dt><dd id="brightness">—</dd></div><div><dt>Registered Depth</dt><dd id="rgbd">—</dd></div>
+<div><dt>Depth Resolution / FPS / Sync / Depth Scale</dt><dd id="metrics">—</dd></div></dl><p id="diagnostic-warning"></p>
+</div></details>
+<details id="diag-vision"><summary>การตรวจจับวัตถุ</summary><div class="detail-body">
+<div class="actions"><button id="red-preview" type="button" disabled>ดูตัวอย่างสีแดง</button><button id="sample-red" type="button" disabled>เก็บสีแดงที่กากบาท</button></div>
+<dl><div><dt>โปรไฟล์สี</dt><dd id="profile">—</dd></div><div><dt>LAB Threshold</dt><dd id="lab-range">—</dd></div>
+<div><dt>Target ID</dt><dd id="target-id">—</dd></div><div><dt>Target Lock</dt><dd id="target-lock">—</dd></div>
+<div><dt>Target Center</dt><dd id="target">—</dd></div><div><dt>ความนิ่งของเป้า</dt><dd id="target-stability">—</dd></div>
+<div><dt>Bounding Box / Contour Area</dt><dd id="box">—</dd></div><div><dt>Pixel Error</dt><dd id="pixel-error">—</dd></div>
+<div><dt>Depth ROI</dt><dd id="depth-roi">—</dd></div><div><dt>Camera XYZ</dt><dd id="camera-xyz">—</dd></div>
+<div><dt>Robot Base XYZ</dt><dd id="xyz">—</dd></div><div><dt>เวลาภาพ (ns)</dt><dd id="frame-stamp">—</dd></div></dl>
+</div></details>
+<details id="diag-controller"><summary>ตัวควบคุมและการติดตาม</summary><div class="detail-body">
+<dl><div><dt>PID Preview</dt><dd id="preview-pid">—</dd></div><div><dt>Cartesian Preview</dt><dd id="preview-cartesian">—</dd></div>
+<div><dt>Proposed TCP</dt><dd id="proposed-tcp">—</dd></div><div><dt>Actual TCP</dt><dd id="actual-tcp">—</dd></div>
+<div><dt>Signed Image Jacobian</dt><dd id="signed-jacobian">—</dd></div><div><dt>ความถี่การแก้ตำแหน่ง</dt><dd id="tracking-rate">—</dd></div>
+<div><dt>คำสั่งรอในคิวแอป</dt><dd id="queue-state">—</dd></div><div><dt>สถานะการหยิบ</dt><dd id="grab-state">—</dd></div>
+<div><dt>รอบหยิบวางที่เสร็จ</dt><dd id="cycles">—</dd></div></dl>
+</div></details>
+<details id="diag-safety"><summary>ความปลอดภัยและสิทธิ์ควบคุม</summary><div class="detail-body">
+<p id="safety"></p><p id="reason"></p><dl><div><dt>Workspace</dt><dd id="diag-workspace">—</dd></div><div><dt>Joint Limits</dt><dd id="diag-joints">—</dd></div><div><dt>Motion Limits</dt><dd id="diag-limits">—</dd></div><div><dt>การตรวจรับการหยุด</dt><dd id="diag-stop">—</dd></div></dl>
+<div id="direct-panel" hidden><p><strong id="station-mode"></strong> <span id="motion-owner"></span></p><p id="mode-help"></p><button id="release-motion" type="button" hidden>คืนสิทธิ์ควบคุม</button></div>
+<div class="actions"><button id="reset" type="button" disabled>รีเซ็ตข้อขัดข้อง</button></div>
+<details><summary>รายละเอียดสถานะและเหตุผลที่ปิดปุ่ม</summary><div class="detail-body"><ul id="readiness"></ul><ul id="disabled-reasons"></ul></div></details>
+</div></details>
+<details id="diag-export"><summary>บันทึกและดาวน์โหลด</summary><div class="detail-body"><div class="actions">
+<button id="download-observations" type="button" disabled>ข้อมูลวินิจฉัย</button><button id="download-trace" type="button" disabled>Tracking Trace</button>
+<button id="download-draft" type="button" disabled>ฉบับร่างสถานี</button><button id="download-profile" type="button" disabled>โปรไฟล์ที่อนุมัติ</button>
+<button id="download-logs" type="button" disabled>System Logs</button><button id="download-acceptance" type="button" disabled>รายงานตรวจรับ</button>
+</div><p id="export-result" role="status"></p></div></details>
+
+</section>
+</main>
+<dialog id="teach-panel" class="teach-dialog" aria-labelledby="teach-title">
+<div class="panel-head"><h2 id="teach-title">สอนสีใหม่</h2><div class="actions"><button id="teach-stop" class="stop" type="button" aria-label="STOP หยุดผ่านซอฟต์แวร์" disabled>STOP <small>หยุดผ่านซอฟต์แวร์</small></button><button id="close-teach" type="button">ปิด</button></div></div>
+<div class="teach-body"><label for="teach-name">ชื่อสี</label><input id="teach-name" maxlength="40" placeholder="เช่น เหลืองเขียว">
+<p>เลือกบริเวณสีของวัตถุในภาพ โดยคลิกให้ห่างจากขอบวัตถุ</p>
+<img id="teach-image" alt="ภาพจริงสำหรับเลือกตัวอย่างสี" tabindex="0">
+<p id="teach-error" role="status"></p></div>
+</dialog>
+<script>
+const el = id => document.getElementById(id);
+const nodes = new Map();
+const byId = id => {
+  if (!nodes.has(id)) nodes.set(id, el(id));
+  return nodes.get(id);
+};
+const write = (id, value) => {
+  const node = byId(id);
+  const text = value == null ? '' : String(value);
+  if (node.textContent !== text) node.textContent = text;
+};
+const numeric = (values, unit) => values ? values.map(v => Number(v).toFixed(1)).join(', ') + ' ' + unit : '—';
+// Translate display values without changing API values or exported diagnostics.
+const messages = {
+  "Color teaching cancelled": "ยกเลิกการสอนสีแล้ว",
+  "No approved station profile": "ยังไม่มีโปรไฟล์สถานีที่อนุมัติ",
+  "No acceptance report on this station": "ยังไม่มีรายงานตรวจรับในสถานีนี้",
+  "System logs are unavailable": "ยังอ่านบันทึกระบบไม่ได้",
+  "IDLE": "พัก",
+  "START": "กำลังเริ่มทำงาน",
+  "DETECT": "กำลังตรวจจับ",
+  "TRACK": "กำลังติดตาม",
+  "CENTER": "กำลังจัดเข้ากึ่งกลาง",
+  "STABILITY CHECK": "กำลังตรวจความนิ่ง",
+  "CENTERED": "อยู่กึ่งกลางแล้ว",
+  "DEPTH": "กำลังวัดความลึก",
+  "3D POSITION": "กำลังระบุตำแหน่ง 3 มิติ",
+  "PRE-GRASP": "กำลังเตรียมเข้าหาชิ้นงาน",
+  "APPROACH": "กำลังเข้าหาชิ้นงาน",
+  "PICK": "กำลังหยิบ",
+  "RETURN": "กำลังเคลื่อนกลับ",
+  "SUCTION": "กำลังดูดชิ้นงาน",
+  "PLACE": "กำลังวาง",
+  "REPEAT": "กำลังเริ่มรอบถัดไป",
+  "STOPPING": "กำลังหยุด",
+  "FAULT": "ขัดข้อง",
+  "Searching": "กำลังค้นหา",
+  "Acquired": "พบเป้าหมายแล้ว",
+  "Locked": "ล็อกเป้าหมายแล้ว",
+  "Lost": "หลุดจากเป้าหมาย",
+  "No fresh color image": "ไม่มีภาพสีล่าสุด",
+  "Red preview": "ตัวอย่างสีแดง",
+  "Sampled red preview": "ตัวอย่างสีแดงที่เก็บจากภาพ",
+  "Station LAB": "ช่วงสี LAB ของสถานี",
+  "Verified station PID": "PID ของสถานีที่ตรวจสอบแล้ว",
+  "Normalized P preview": "ค่าตัวอย่าง P ที่ปรับสเกลแล้ว",
+  "Waiting for fresh vision data": "กำลังรอข้อมูลภาพล่าสุด",
+  "No target": "ไม่พบเป้าหมาย",
+  "Cartesian correction requires a verified image Jacobian and matching optical frame": "ต้องตรวจสอบจาโคเบียนภาพและใช้กรอบพิกัดกล้องที่ตรงกันก่อนคำนวณค่าชดเชยคาร์ทีเซียน",
+  "Fresh idle TCP is required to check the proposed correction": "ต้องมีค่า TCP ล่าสุดขณะอยู่ในสถานะพักเพื่อตรวจค่าชดเชยที่เสนอ",
+  "Login Required": "กรุณาเข้าสู่ระบบ",
+  "Insufficient Permission": "สิทธิ์ไม่เพียงพอ",
+  "Dashboard session required": "ต้องมีเซสชันของแผงควบคุม",
+  "Dashboard origin rejected": "ระบบปฏิเสธต้นทางของคำขอ",
+  "Dashboard session limit reached": "จำนวนเซสชันของแผงควบคุมเต็มแล้ว",
+  "Client address is outside the station control network": "ที่อยู่ของเครื่องผู้ใช้ไม่อยู่ในเครือข่ายควบคุมสถานี",
+  "Dashboard access is read-only": "เครื่องนี้มีสิทธิ์ดู Dashboard เท่านั้น",
+  "Unrecognized dashboard host": "ระบบไม่รู้จักโฮสต์ของแผงควบคุม",
+  "HTTPS is required for operator access": "ผู้ปฏิบัติงานต้องเชื่อมต่อผ่าน HTTPS",
+  "Invalid JSON payload": "ข้อมูล JSON ไม่ถูกต้อง",
+  "Dashboard accounts are unavailable": "บัญชีแผงควบคุมใช้งานไม่ได้",
+  "Too many login attempts. Try again in one minute": "พยายามเข้าสู่ระบบบ่อยเกินไป กรุณาลองใหม่ในหนึ่งนาที",
+  "Invalid username or password": "ชื่อผู้ใช้หรือรหัสผ่านไม่ถูกต้อง",
+  "CSRF validation failed": "ตรวจสอบโทเค็น CSRF ไม่สำเร็จ",
+  "Session expired": "เซสชันหมดอายุ",
+  "Motion control released": "คืนสิทธิ์ควบคุมการเคลื่อนที่แล้ว",
+  "Switch to Commissioning Mode at the station console": "เปลี่ยนเป็นโหมดตั้งค่าและทดสอบที่คอนโซลของสถานี",
+  "Station must be idle and disarmed": "สถานีต้องอยู่ในสถานะพักและระงับการเคลื่อนที่",
+  "Camera Disconnected or RGB is stale": "กล้องไม่ได้เชื่อมต่อหรือภาพ RGB ไม่เป็นปัจจุบัน",
+  "Could not encode the camera frame": "เข้ารหัสภาพจากกล้องไม่ได้",
+  "Could not save station draft": "บันทึกโปรไฟล์สถานีฉบับร่างไม่ได้",
+  "Unverified station draft saved": "บันทึกโปรไฟล์สถานีฉบับร่างที่ยังไม่ได้ตรวจสอบแล้ว",
+  "Unknown dashboard command": "ไม่รู้จักคำสั่งของแผงควบคุม",
+  "Unknown command": "ไม่รู้จักคำสั่ง",
+  "Enter ordered minimum and maximum bounds X, Y and Z": "กรอกขอบเขตแกน X, Y และ Z โดยให้ค่าต่ำสุดน้อยกว่าค่าสูงสุด",
+  "Operator confirmation is required before starting motion": "ผู้ควบคุมต้องยืนยันก่อนเริ่มเคลื่อนที่",
+  "Operator confirmation is required": "ต้องได้รับการยืนยันจากผู้ควบคุม",
+  "Select a color and a point in the captured image": "เลือกสีและจุดบนภาพที่จับไว้",
+  "Capture a fresh color frame before teaching": "จับภาพสีล่าสุดก่อนสอนสี",
+  "Select a saved color": "เลือกสีที่บันทึกไว้",
+  "Controller stop is unconfirmed. Inspect the station directly.": "ยังยืนยันการหยุดจากตัวควบคุมไม่ได้ ให้ตรวจสอบที่สถานีโดยตรง",
+  "Motion Disabled (Monitor Only)": "ปิดการเคลื่อนที่ในโหมดเฝ้าดู",
+  "Motion Disabled (DOBOT_VISION_MONITOR_ONLY)": "ปิดการเคลื่อนที่ (DOBOT_VISION_MONITOR_ONLY)",
+  "Operation Mode requires authorization at the station console": "ต้องอนุญาตโหมดปฏิบัติงานที่คอนโซลของสถานี",
+  "Motion control is held by another dashboard session": "เซสชันอื่นถือสิทธิ์ควบคุมการเคลื่อนที่",
+  "This dashboard does not hold motion control": "แผงควบคุมนี้ไม่มีสิทธิ์ควบคุมการเคลื่อนที่",
+  "Stop motion and wait for the pending command before releasing control": "หยุดการเคลื่อนที่และรอให้คำสั่งที่ค้างอยู่เสร็จก่อนคืนสิทธิ์ควบคุม",
+  "Dobot stop unconfirmed; inspect the station": "ยังยืนยันว่า Dobot หยุดแล้วไม่ได้ ให้ตรวจสอบที่สถานี",
+  "Dobot stop unconfirmed": "ยังยืนยันว่า Dobot หยุดแล้วไม่ได้",
+  "Station must be idle": "สถานีต้องอยู่ในสถานะพัก",
+  "Missing verified motion profile": "ไม่มีโปรไฟล์การเคลื่อนที่ที่ตรวจสอบแล้ว",
+  "Verify the image Jacobian and camera orientation for Cartesian tracking": "ตรวจสอบจาโคเบียนภาพและแนวกล้องสำหรับการติดตามในพิกัดคาร์ทีเซียน",
+  "Verify and select the station LAB profile": "ตรวจสอบและเลือกโปรไฟล์ LAB ของสถานี",
+  "Teach and save a color or select a verified station color": "สอนและบันทึกสี หรือเลือกสีของสถานีที่ตรวจสอบแล้ว",
+  "Fresh registered RGB-D is required": "ต้องมีภาพ RGB-D ล่าสุดที่จัดแนวแล้ว",
+  "Fresh RGB is required": "ต้องมีภาพ RGB ล่าสุด",
+  "Camera optical frame differs from the commissioned camera frame": "กรอบพิกัดกล้องไม่ตรงกับกรอบพิกัดที่ตรวจรับไว้",
+  "RGB resolution differs from the measured image Jacobian": "ความละเอียด RGB ไม่ตรงกับความละเอียดที่ใช้วัดจาโคเบียนภาพ",
+  "Acquire a fresh target with the selected color": "ตรวจจับเป้าหมายใหม่ด้วยสีที่เลือก",
+  "Hold the target still for Jacobian identification": "ให้เป้าหมายอยู่นิ่งเพื่อวัดจาโคเบียน",
+  "Acquire valid registered 3D target data": "รับข้อมูลเป้าหมาย 3 มิติจากภาพที่จัดแนวแล้วให้ได้ค่าที่ใช้ได้",
+  "Connect to the robot first": "เชื่อมต่อหุ่นยนต์ก่อน",
+  "Fresh TCP feedback is required": "ต้องมีค่า TCP ตอบกลับล่าสุด",
+  "Dobot reports an active alarm": "Dobot แจ้งว่ามีสัญญาณเตือน",
+  "Dobot reports suction active": "Dobot แจ้งว่าระบบดูดกำลังทำงาน",
+  "Capture and approve the observation pose": "บันทึกและอนุมัติท่าสังเกตการณ์",
+  "TCP is outside the approved observation start pose": "TCP อยู่นอกช่วงท่าเริ่มสังเกตการณ์ที่อนุมัติ",
+  "Record the approved XY probe distance in the station profile": "บันทึกระยะทดสอบ XY ที่อนุมัติในโปรไฟล์สถานี",
+  "Verify the physical stop and motion stop behavior": "ตรวจสอบการหยุดด้วยปุ่มจริงและการหยุดการเคลื่อนที่",
+  "Verify physical stop and controller stop behavior": "ตรวจสอบการหยุดด้วยปุ่มจริงและการสั่งหยุดผ่านตัวควบคุม",
+  "Verify the Camera-to-Tool transformation": "ตรวจสอบการแปลงพิกัดจากกล้องไปยังเครื่องมือ",
+  "Complete supervised tracking validation first": "ตรวจสอบการติดตามภายใต้การดูแลให้เสร็จก่อน",
+  "Measure and verify the station safe Z height": "วัดและตรวจสอบความสูง Z ที่ปลอดภัยของสถานี",
+  "Complete the supervised approach trial without suction first": "ทดสอบการเข้าหาโดยปิดแรงดูดภายใต้การดูแลให้เสร็จก่อน",
+  "Vacuum feedback is active": "สัญญาณตอบกลับระบุว่ามีแรงดูด",
+  "Connect to read robot status": "เชื่อมต่อเพื่ออ่านสถานะหุ่นยนต์",
+  "Connect to read robot feedback": "เชื่อมต่อเพื่ออ่านข้อมูลตอบกลับจากหุ่นยนต์",
+  "Robot alarm active": "หุ่นยนต์มีสัญญาณเตือน",
+  "Waiting for RGB": "กำลังรอภาพ RGB",
+  "Waiting for RGB-D and CameraInfo": "กำลังรอภาพ RGB-D และข้อมูล CameraInfo",
+  "Waiting for a fresh RGB image": "กำลังรอภาพ RGB ล่าสุด",
+  "Waiting for the first valid GetPose response": "กำลังรอผลตอบกลับ GetPose ครั้งแรกที่ใช้ได้",
+  "Physical interlock closed": "อินเตอร์ล็อกอยู่ในสถานะปิดวงจร",
+  "Verified profile loaded": "โหลดโปรไฟล์ที่ตรวจสอบแล้ว",
+  "No target detected": "ตรวจไม่พบเป้าหมาย",
+  "Station measurements have not been verified": "ค่าที่วัดได้ของสถานียังไม่ได้รับการตรวจสอบ",
+  "Approve an observation pose": "อนุมัติท่าสังเกตการณ์",
+  "Station feedback is stale": "ข้อมูลตอบกลับจากสถานีไม่เป็นปัจจุบัน",
+  "Station interlock is open or feedback is invalid": "อินเตอร์ล็อกของสถานีเปิดวงจรหรือข้อมูลตอบกลับใช้ไม่ได้",
+  "Joint limit": "ถึงขีดจำกัดข้อต่อ",
+  "Pose outside commissioned kinematic branch": "ท่าของแขนอยู่นอกช่วงรูปแบบการเคลื่อนที่ที่ตรวจรับไว้",
+  "TCP outside commissioned workspace": "TCP อยู่นอกขอบเขตพื้นที่ทำงานที่ตรวจรับไว้",
+  "TCP is outside measured image Jacobian envelope": "TCP อยู่นอกขอบเขตที่วัดจาโคเบียนภาพไว้",
+  "Cartesian segment exceeds station limit or changes yaw": "ช่วงเคลื่อนที่คาร์ทีเซียนเกินขีดจำกัดของสถานีหรือมีการเปลี่ยนมุมหมุน",
+  "RGB image is underexposed": "ภาพ RGB มืดเกินไป",
+  "RGB image is overexposed": "ภาพ RGB สว่างเกินไป",
+  "Camera timestamps are stale or outside the host clock": "เวลาของภาพจากกล้องเก่าเกินไปหรือไม่สอดคล้องกับนาฬิกาของโฮสต์",
+  "Depth is not registered to the color optical frame": "ภาพความลึกยังไม่ได้จัดแนวกับกรอบพิกัดกล้องสี",
+  "Registered RGB-D and CameraInfo dimensions differ": "ขนาดภาพ RGB-D ที่จัดแนวแล้วไม่ตรงกับข้อมูล CameraInfo",
+  "CameraInfo is uncalibrated": "ข้อมูล CameraInfo ยังไม่ได้สอบเทียบ",
+  "Camera service timed out": "หมดเวลารอการตอบกลับจากกล้อง",
+  "Enable auto exposure and white balance and wait for the camera replies first": "เปิดการรับแสงและสมดุลสีขาวอัตโนมัติ แล้วรอกล้องตอบกลับ",
+  "Camera white-balance readback has not confirmed automatic mode": "ค่าที่อ่านกลับจากกล้องยังไม่ยืนยันว่าเปิดสมดุลสีขาวอัตโนมัติ",
+  "Check the live image under station lighting before saving camera settings": "ตรวจสอบภาพสดภายใต้แสงของสถานีก่อนบันทึกการตั้งค่ากล้อง",
+  "Another command is pending": "มีคำสั่งอื่นรอดำเนินการ",
+  "Operator stop": "ผู้ควบคุมสั่งหยุด",
+  "Vacuum lost while carrying a part": "สูญเสียแรงดูดระหว่างเคลื่อนย้ายชิ้นงาน",
+  "Motion authorization changed before start": "สิทธิ์ควบคุมการเคลื่อนที่เปลี่ยนก่อนเริ่มทำงาน",
+  "Tracking target disappeared before start": "เป้าหมายหายไปก่อนเริ่มติดตาม",
+  "Target lock lost during tracking motion": "หลุดจากเป้าหมายระหว่างเคลื่อนที่ติดตาม",
+  "Target lost or depth invalid during tracking motion": "เป้าหมายหายไปหรือค่าความลึกใช้ไม่ได้ระหว่างติดตาม",
+  "Target lost. Tracking stopped": "เป้าหมายหายไป ระบบหยุดติดตามแล้ว",
+  "Target observation stream is stale": "ข้อมูลภาพสำหรับสังเกตเป้าหมายไม่เป็นปัจจุบัน",
+  "Target 3D position is outside the commissioned pick region": "ตำแหน่ง 3 มิติของเป้าหมายอยู่นอกพื้นที่หยิบที่ตรวจรับไว้",
+  "No reliable measured depth on the target": "ยังวัดความลึกของเป้าหมายได้ไม่น่าเชื่อถือ",
+  "Review the captured TCP and approve the physical observation pose": "ตรวจสอบค่า TCP ที่บันทึกและอนุมัติท่าสังเกตการณ์จริง",
+  "Observation pose approved and saved": "อนุมัติและบันทึกท่าสังเกตการณ์แล้ว",
+  "Approved observation pose saved. Identify its image Jacobian before tracking.": "บันทึกท่าสังเกตการณ์ที่อนุมัติแล้ว ให้วัดจาโคเบียนภาพของท่านี้ก่อนติดตาม",
+  "Measured Jacobian saved and loaded": "บันทึกและโหลดจาโคเบียนที่วัดได้แล้ว",
+  "Review and save the measured Jacobian": "ตรวจสอบและบันทึกจาโคเบียนที่วัดได้",
+  "Approach trial completed with suction off": "ทดสอบการเข้าหาชิ้นงานโดยปิดแรงดูดเสร็จแล้ว",
+  "Fresh color frames are required to save the camera settings": "ต้องมีภาพสีล่าสุดก่อนบันทึกการตั้งค่ากล้อง",
+  "Saved the verified camera auto settings": "บันทึกการตั้งค่ากล้องอัตโนมัติที่ตรวจสอบแล้ว",
+  "Fault reset": "รีเซ็ตข้อขัดข้องแล้ว",
+  "Service stopped": "บริการหยุดทำงานแล้ว",
+  "Stop motion before changing the color": "หยุดการเคลื่อนที่ก่อนเปลี่ยนสี",
+  "Selected taught color is unavailable": "สีที่สอนที่เลือกไว้ใช้งานไม่ได้",
+  "Fresh RGB is required to sample the red block": "ต้องมีภาพ RGB ล่าสุดเพื่อเก็บตัวอย่างจากบล็อกสีแดง",
+  "Fill the center crosshair with the red block before sampling": "ให้บล็อกสีแดงครอบคลุมบริเวณกากบาทก่อนเก็บตัวอย่าง",
+  "Selected LAB profile is unavailable": "โปรไฟล์ LAB ที่เลือกใช้งานไม่ได้",
+  "Use this action while the arm is disarmed in IDLE": "ใช้คำสั่งนี้ขณะแขนอยู่ในสถานะพักและระงับการเคลื่อนที่",
+  "Inspect the outline on live RGB, then save the taught color": "ตรวจเส้นขอบวัตถุบนภาพ RGB สด แล้วบันทึกสีที่สอน",
+  "Teach a color and confirm its contour in the live view first": "สอนสีและยืนยันเส้นขอบวัตถุบนภาพสดก่อน",
+  "Saved the taught color for preview": "บันทึกสีที่สอนสำหรับดูตัวอย่างแล้ว",
+  "Driver rejected the camera property": "ไดรเวอร์ปฏิเสธการตั้งค่ากล้อง",
+  "Station profile changed on disk. Reload the service before saving measurements": "ไฟล์โปรไฟล์สถานีมีการเปลี่ยนแปลง ให้โหลดบริการใหม่ก่อนบันทึกค่าที่วัด",
+  "Connect to read TCP before capturing the observation pose": "เชื่อมต่อเพื่ออ่านค่า TCP ก่อนบันทึกท่าสังเกตการณ์",
+  "Capture requires valid TCP, clear alarms and suction off": "ต้องมีค่า TCP ที่ใช้ได้ ไม่มีสัญญาณเตือน และปิดแรงดูดก่อนบันทึก",
+  "Capture TCP and load the verified station safety profile first": "บันทึกค่า TCP และโหลดโปรไฟล์ความปลอดภัยที่ตรวจสอบแล้วก่อน",
+  "Reconnect and capture the observation pose again": "เชื่อมต่อใหม่แล้วบันทึกท่าสังเกตการณ์อีกครั้ง",
+  "TCP changed after capture. Capture the observation pose again": "ค่า TCP เปลี่ยนหลังบันทึก ให้บันทึกท่าสังเกตการณ์ใหม่",
+  "Complete a successful supervised Jacobian trial first": "ทดสอบวัดจาโคเบียนภายใต้การดูแลให้สำเร็จก่อน",
+  "The selected patch needs usable lighting before teaching": "ปรับแสงในบริเวณที่เลือกให้เหมาะสมก่อนสอนสี",
+  "Choose a point well inside the object": "เลือกจุดภายในวัตถุที่อยู่ห่างจากขอบ",
+  "ok": "สำเร็จ",
+  "timeout": "หมดเวลารอ",
+  "parser_error": "แปลข้อมูลไม่สำเร็จ",
+  "tx_error": "ส่งข้อมูลไม่สำเร็จ",
+  "rx_error": "รับข้อมูลไม่สำเร็จ",
+  "checksum_error": "ค่าตรวจสอบข้อมูลไม่ตรงกัน",
+  "unexpected_response": "ได้รับข้อมูลตอบกลับผิดจากที่คาด",
+  "invalid_packet": "แพ็กเก็ตข้อมูลไม่ถูกต้อง",
+  "no_rx": "ไม่ได้รับข้อมูลตอบกลับ",
+  "Failed to fetch": "ติดต่อสถานีไม่ได้",
+  "NetworkError when attempting to fetch resource.": "ติดต่อสถานีไม่ได้",
+  "The operation timed out.": "หมดเวลารอการตอบกลับจากสถานี",
+};
+function translate(message) {
+  return Object.prototype.hasOwnProperty.call(messages, message) ? messages[message] : message;
+}
+function colorProfile(source) {
+  return source?.startsWith('Taught ') ? 'สีที่สอน: ' + source.slice(7) : translate(source);
+}
+const fields = {
+  tool_from_camera:'ใช้เป้าสอบเทียบเพื่อวัดการแปลงพิกัดจากกล้องสีไปยังเครื่องมือ',
+  cup_z_offset_mm:'วัดระยะเยื้องจากขอบถ้วยดูดถึง TCP',
+  observe_pose_mm_deg:'อ่านและบันทึกค่า TCP ที่ท่าสังเกตการณ์ภายใต้การดูแล',
+  place_pose_mm_deg:'อ่านและบันทึกค่า TCP ที่ท่าวางชิ้นงานที่ตรวจสอบแล้ว',
+  safe_z_mm:'วัดความสูงที่เคลื่อนย้ายได้โดยไม่มีสิ่งกีดขวางตลอดเส้นทาง',
+  workspace_mm:'วัดขอบเขต XYZ ที่ไม่มีสิ่งกีดขวาง',
+  joint_limits_deg:'บันทึกช่วงการเคลื่อนที่ที่อนุญาตของข้อต่อทั้งสี่',
+  kinematics_mm:'วัดขนาดและรูปทรงของแขนแต่ละท่อน และระยะเยื้องแนวรัศมีของ TCP',
+  joint_map:'ตรวจสอบทิศทางและค่าคลาดเคลื่อนจากจุดศูนย์ของข้อต่อแต่ละตัวตามเฟิร์มแวร์',
+  elbow_branch:'ตรวจสอบรูปแบบการพับข้อศอกของแขนตลอดพื้นที่ติดตาม',
+  model_tolerance_deg:'บันทึกค่าความต่างที่ยอมรับได้ระหว่างมุมข้อต่อที่วัดกับที่คำนวณ',
+  tracking_axes:'บันทึกค่าชดเชยพิกัด XYZ พร้อมทิศทางสำหรับแกนภาพทั้งสอง',
+  pid_gains:'บันทึกค่าเกนการติดตามแกน X และ Y ของภาพที่ทดสอบภายใต้การดูแล',
+  tracking_step_mm:'กำหนดค่าชดเชย XYZ สูงสุดต่อรอบการติดตาม',
+  max_segment_mm:'กำหนดระยะสูงสุดต่อช่วงการเคลื่อนที่ในพิกัดคาร์ทีเซียน',
+  velocity_mm_s:'กำหนดความเร็วในพิกัดคาร์ทีเซียนตามที่อนุมัติ',
+  acceleration_mm_s2:'กำหนดความเร่งในพิกัดคาร์ทีเซียนตามที่อนุมัติ',
+  move_timeout_s:'กำหนดเวลาสูงสุดต่อช่วงการเคลื่อนที่ตามที่อนุมัติ',
+  feedback_path:'เชื่อมต่อและตรวจสอบแหล่งสัญญาณอินเตอร์ล็อกและสัญญาณตอบกลับจากระบบสุญญากาศ',
+  feedback_max_age_s:'กำหนดอายุสูงสุดของข้อมูลอินเตอร์ล็อกที่ยอมรับได้',
+  tool_mass_g:'บันทึกมวลเครื่องมือที่วัดได้',
+  part_mass_g:'บันทึกมวลชิ้นงานที่วัดได้',
+  payload_limit_g:'บันทึกขีดจำกัดมวลบรรทุกของสถานีที่อนุมัติแล้ว',
+  pick_xy_mm:'วัดขอบเขต XY ที่อนุญาตให้หยิบชิ้นงาน',
+  pick_surface_z_mm:'วัดช่วงความสูงของพื้นผิวที่อนุญาตให้หยิบชิ้นงาน',
+  clearance_mm:'วัดระยะยกให้พ้นสิ่งกีดขวางเหนือพื้นที่หยิบและวาง',
+  port:'เชื่อมต่อและบันทึกข้อมูลระบุอุปกรณ์อนุกรม USB ที่ตรวจพบ',
+  camera_frame:'อ่านกรอบพิกัดกล้องที่ใช้จัดแนวภาพจากข้อมูลด้านบน',
+  'vision.lab':'ตรวจสอบและบันทึกช่วงค่าสี LAB ของเป้าหมายที่จะหยิบในโปรไฟล์สถานี',
+  jacobian_probe_mm:'บันทึกระยะทดสอบที่อนุมัติสำหรับการขยับตามแกน X และ Y ในทิศบวกและลบเพื่อวัดจาโคเบียนอัตโนมัติ',
+  tracking_axes_verified:'ตรวจสอบแนวกล้องและจาโคเบียนภาพที่ระบุทิศทางภายในพื้นที่ติดตาม',
+  hand_eye_verified:'ตรวจสอบการแปลงพิกัดจากกล้องไปยังเครื่องมือก่อนเปิดใช้การระบุตำแหน่งเทียบกับฐานหุ่นยนต์',
+  stop_verified:'ทดสอบการหยุดด้วยปุ่มจริงและการสั่งหยุดผ่านตัวควบคุมภายใต้การดูแล',
+  tracking_verified:'ทดสอบการติดตามภายใต้การดูแลให้เสร็จ',
+  approach_verified:'ทดสอบการเข้าหาชิ้นงานโดยปิดแรงดูดให้เสร็จ',
+  verified:'อนุมัติโปรไฟล์สถานีที่ได้จากการวัด',
+};
+let latestStatus;
+let stepIndex = 0;
+let page = 'control';
+let viewMode = 'rgb';
+const targetTrace = [];
+const navigation = [...document.querySelectorAll('.navigation [data-page]')];
+const stepButtons = [...document.querySelectorAll('.stepper [data-step]')];
+const diagnostics = [...document.querySelectorAll('#page-diagnostics > details')];
+const draftRoute = '#setup/2';
+const colorRoute = '#control';
+const controllerRoute = '#diagnostics/safety';
+const namedState = (reason, href, label = 'ไปตั้งค่า') => ({reason, href, label});
+const diagnose = namedState('ตรวจสอบการเชื่อมต่อกับสถานี', '#diagnostics/robot', 'ตรวจสอบ');
+const authorize = namedState('อนุญาตโหมดปฏิบัติงานที่คอนโซล Jetson', '#setup/3', 'ดูขั้นตอน');
+
+function selectedColor(state) {
+  if (state.lab_source === 'Station LAB' && state.station_color_available) return 'station-color';
+  return (state.saved_colors || []).find(name => state.lab_source === 'Taught ' + name) || '';
+}
+function faultMessage(state) {
+  if (state.stop_unconfirmed) return 'ยังยืนยันว่าแขนหยุดไม่ได้ ให้ตรวจที่สถานี';
+  if (state.robot.alarm_active) return 'หุ่นยนต์แจ้งข้อขัดข้อง';
+  if (state.phase === 'FAULT') return translate(state.reason) || 'สถานีแจ้งข้อขัดข้อง';
+  if (state.station_verified && state.readiness.safety && !state.station_checks?.interlock) {
+    return translate(state.readiness.safety);
+  }
+  return '';
+}
+function nextAction(state) {
+  if (!state) return diagnose;
+  if (faultMessage(state)) return namedState(faultMessage(state), controllerRoute, 'ตรวจความปลอดภัย');
+  if (state.motion_active) return namedState('กำลังทำงานตามโหมดที่เลือก', '#control', 'ดูภาพสด');
+  if (!state.arm_connected || state.robot_feedback_fresh === false) {
+    return namedState('เชื่อมต่อหุ่นยนต์', '#setup/1', 'เชื่อมต่อ');
+  }
+  if (!state.color) return namedState('ตรวจสอบกล้อง', '#diagnostics/camera', 'ตรวจกล้อง');
+  if (state.brightness?.warning) return namedState('เพิ่มแสงบริเวณชิ้นงาน', '#diagnostics/camera', 'ตั้งค่ากล้อง');
+  if (!state.station_verified) return namedState('ตั้งค่าสถานีครั้งแรก', '#setup/1');
+  if (!selectedColor(state)) return namedState('เลือกหรือสอนสีของวัตถุ', colorRoute, 'เลือกสี');
+  if (state.target_id == null) return namedState('วางวัตถุให้อยู่ในภาพ', colorRoute, 'ดูภาพเป้าหมาย');
+  if (!state.approved_observation_pose) return namedState(
+    state.pose_candidate ? 'ตรวจรับตำแหน่งสังเกตการณ์' : 'บันทึกตำแหน่งสังเกตการณ์',
+    draftRoute);
+  if (!state.tracking_calibration_verified) return namedState('เรียนรู้ทิศทางการติดตาม', '#setup/3');
+  if (state.monitor_only) return namedState('สถานีตั้งค่าให้เฝ้าดูอย่างเดียว', controllerRoute, 'ดูสิทธิ์');
+  if (permission('motion_operator')) return state.access.owner === 'other' ?
+    namedState('ผู้ควบคุมอีกคนกำลังถือสิทธิ์', controllerRoute, 'ดูสิทธิ์') : authorize;
+  if (state.tracking_blocker) return explainBlocker(state.tracking_blocker);
+  return namedState('เลือกโหมดและเริ่มทำงาน', '#control', 'ไปหน้าควบคุม');
+}
+function explainBlocker(raw) {
+  if (/interlock|vacuum|unconfirmed|fault|alarm|stop behavior|physical stop|payload/i.test(raw)) {
+    return namedState(translate(raw), controllerRoute);
+  }
+  if (/monitor|another dashboard session/i.test(raw)) return namedState(translate(raw), controllerRoute);
+  if (/operation mode|authorization|โหมดปฏิบัติงาน/i.test(raw)) return authorize;
+  if (/jacobian|observation|probe/i.test(raw)) return namedState(
+    /verify the image jacobian/i.test(raw) ? 'ยังไม่ได้เรียนรู้ทิศทางการติดตาม' : translate(raw), '#setup/3');
+  if (/connect|tcp|hardware/i.test(raw)) return namedState(translate(raw), '#setup/1');
+  if (/rgb|depth|camera|exposed|dark/i.test(raw)) {
+    return namedState(translate(raw), /transform|approved|safe z/i.test(raw) ? '#setup/2/grasp' : '#diagnostics/camera');
+  }
+  if (/color|target|lab/i.test(raw)) return namedState(translate(raw), colorRoute);
+  if (/approach|supervised tracking/i.test(raw)) return namedState(translate(raw), '#setup/3');
+  return namedState(translate(raw), draftRoute);
+}
+function tone(id, value, level, toneId = id) {
+  write(id, value);
+  const node = el(toneId);
+  if (node.dataset.tone !== level) node.dataset.tone = level;
+}
+function show(id, visible) {
+  const node = el(id);
+  if (node.hidden === !!visible) node.hidden = !visible;
+}
+function wizardChecks(state) {
+  const station = state?.station_checks || {};
+  const feedback = state?.arm_connected && state.robot_feedback_fresh !== false;
+  return {
+    device:[['Dobot Magician', feedback], ['Orbbec RGB', state?.color],
+      ['Orbbec Depth · สำหรับระบบหยิบ', state?.rgbd], ['TCP และมุมข้อต่อ', feedback && state.robot.tcp && state.robot.joints],
+      ['หมายเลขเครื่องและเฟิร์มแวร์ Dobot', feedback && state.robot.device_serial && state.robot.firmware],
+      ['ค่าเยื้อง TCP จากเฟิร์มแวร์', feedback && state.tool_bias_mm],
+      ['หมายเลขเครื่อง Orbbec', state?.color && state.camera_controls?.device?.serial],
+      ['ไม่มีสัญญาณเตือน', feedback && !state.robot.alarm_active]],
+    safety:[['อินเตอร์ล็อกพร้อม', station.interlock], ['ตรวจรับการหยุดและปุ่มฉุกเฉินแล้ว', station.stop_verified],
+      ['ไม่มีสัญญาณเตือนหุ่นยนต์', feedback && !state.robot.alarm_active]],
+    setup:[['ตำแหน่งสังเกตการณ์ผ่าน', state?.approved_observation_pose],
+      ['ขอบเขตพื้นที่ผ่าน', station.workspace], ['ข้อจำกัดการเคลื่อนที่ผ่าน', station.motion_limits],
+      ['อินเตอร์ล็อกพร้อม', station.interlock], ['ตรวจรับการหยุดแล้ว', station.stop_verified],
+      ['เปิดโหมดปฏิบัติงานและมีสิทธิ์', state && !state.monitor_only && !permission('motion_operator')]],
+    grasp:[['ภาพ RGB-D ที่จัดแนวแล้ว', state?.rgbd], ['พิกัดกล้องถึงเครื่องมือ', station.grasp_transform],
+      ['ระยะเยื้องหัวดูด', station.grasp_offset], ['พื้นที่หยิบ', station.grasp_region], ['ตำแหน่งวาง', station.place_position],
+      ['สีผ่านการตรวจรับสำหรับหยิบ', station.grasp_color], ['ทดสอบติดตามและเข้าหาผ่าน', station.approach_verified]],
+  };
+}
+function checklist(id, checks) {
+  const list = el(id);
+  const key = JSON.stringify(checks.map(([name, pass]) => [name, !!pass]));
+  if (list.dataset.key === key) return;
+  list.dataset.key = key;
+  list.replaceChildren(...checks.map(([name, pass]) => {
+    const item = document.createElement('li');
+    const label = document.createElement('span');
+    const value = document.createElement('strong');
+    label.textContent = name;
+    value.textContent = pass ? 'ผ่าน' : 'ยังไม่ผ่าน';
+    item.dataset.passed = !!pass;
+    item.append(label, value);
+    return item;
+  }));
+}
+function wizardProgress(state, noDepth = false) {
+  if (!state) return [false, false, false];
+  const hardware = wizardChecks(state).device;
+  return [hardware.every(([,ok],index) => ok || (noDepth && index === 2)),
+    state.station_verified && !!state.approved_observation_pose, state.tracking_calibration_verified];
+}
+function rememberStep(index) {
+  try { sessionStorage.setItem('dobot-fixed-station-step', index); } catch {}
+}
+function preferredStep() {
+  try {
+    const value = sessionStorage.getItem('dobot-fixed-station-step');
+    if (value !== null && /^[0-2]$/.test(value)) return Number(value);
+  } catch {}
+  const incomplete = wizardProgress(latestStatus, true).findIndex(passed => !passed);
+  return incomplete < 0 ? 2 : incomplete;
+}
+function route() {
+  const [section, sub, detail] = location.hash.slice(1).split('/');
+  const next = ['control','setup','diagnostics'].includes(section) ? section : 'control';
+  const previousPage = page;
+  const previousStep = stepIndex;
+  page = next;
+  for (const item of navigation) {
+    if (item.dataset.page === page) item.setAttribute('aria-current', 'page');
+    else item.removeAttribute('aria-current');
+  }
+  for (const section of ['control','setup','diagnostics']) show('page-' + section, page === section);
+  if (page === 'setup') {
+    stepIndex = /^[1-3]$/.test(sub || '') ? Number(sub) - 1 : preferredStep();
+    rememberStep(stepIndex);
+    for (let i = 0; i < stepButtons.length; i++) {
+      show('setup-' + (i+1), i === stepIndex);
+      if (i === stepIndex) stepButtons[i].setAttribute('aria-current', 'step');
+      else stepButtons[i].removeAttribute('aria-current');
+    }
+    button('step-back', stepIndex === 0 ? 'ขั้นตอนแรก' : '');
+    write('step-next', stepIndex === 2 ? 'กลับหน้าควบคุม' : 'ถัดไป');
+    show('save-draft', stepIndex === 1);
+    if (detail === 'grasp') {
+      el('advanced-settings').open = true;
+      el('grasp-setup').open = true;
+    }
+    if (previousPage !== page || previousStep !== stepIndex) el('setup-' + (stepIndex+1)).querySelector('h2').focus({preventScroll:true});
+  }
+  if (page === 'diagnostics' && diagnostics.some(panel => panel.id === 'diag-' + sub)) {
+    for (const panel of diagnostics) panel.open = panel.id === 'diag-' + sub;
+  }
+  if (page === 'control' || page === 'setup' && stepIndex === 2) {
+    el(page === 'setup' ? 'setup-vision' : 'operation-vision').append(el('live-panel'));
+    el(page === 'setup' ? 'setup-color' : 'operation-color').append(el('color-tools'));
+  }
+  show('viewer-mode', page === 'control');
+  if (previousPage !== page || previousStep !== stepIndex) window.scrollTo(0, 0);
+  refreshFeeds();
+  if (latestStatus) render(latestStatus);
+}
+window.addEventListener('hashchange', route);
+for (const step of stepButtons) step.onclick = () => { location.hash = 'setup/' + step.dataset.step; };
+el('step-back').onclick = () => { if (stepIndex > 0) location.hash = 'setup/' + stepIndex; };
+el('step-next').onclick = () => { location.hash = stepIndex === 2 ? 'control' : 'setup/' + (stepIndex + 2); };
+el('download-observations').onclick = () => {
+  if (!latestStatus) return;
+  const {source_sha256, phase, camera_metrics, robot, lab, lab_source, target_px, bounds_px, target_lock,
+         target_lost, target_stable, target_depth_stable, depth_sample, pixel_error, camera_xyz, target_id, tracking_preview,
+         readiness, color, rgbd, arm_connected, motion_active, monitor_only, brightness, camera_controls,
+         vision_frame_stamp_ns, tracking_blockers, grab_blockers, motion_log, image_jacobian,
+         jacobian_candidate, approved_observation_pose} = latestStatus;
+  const report = {recorded_at: new Date().toISOString(), source_sha256, phase, motion_active, monitor_only,
+    camera_metrics, camera_info:latestStatus.camera_info, brightness, camera_controls, robot, connection: {color, rgbd, arm_connected},
+    readiness, tracking_blockers, grab_blockers, motion_log, image_jacobian,
+    jacobian_candidate, approved_observation_pose, target_trace:targetTrace,
+    target: {vision_frame_stamp_ns, lab, lab_source, target_px, bounds_px, target_lock, target_lost,
+      target_stable, target_depth_stable, depth_sample, pixel_error,
+      camera_xyz, target_id, tracking_preview}};
+  downloadJson('dobot-diagnostics.json', {...report, serial_diagnostics:latestStatus.serial_diagnostics});
+};
+el('download-trace').onclick = () => downloadJson('dobot-tracking-trace.json', targetTrace);
+function downloadJson(filename, data) {
+  const url = URL.createObjectURL(new Blob([JSON.stringify(data, null, 2)], {type:'application/json'}));
+  const link = document.createElement('a');
+  link.href = url;
+  link.download = filename;
+  link.click();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+const feeds = new Map(['rgb','depth'].map(name => [name, {stamp:null, url:null, request:null}]));
+const photoPaths = {rgb:'/frame.jpg', depth:'/depth.jpg'};
+function resetFeed(name) {
+  const feed = feeds.get(name);
+  if (feed.request) feed.request.abort();
+  feed.request = null;
+  feed.stamp = null;
+  if (feed.url) URL.revokeObjectURL(feed.url);
+  feed.url = null;
+  el(name + '-feed').removeAttribute('src');
+  show(name + '-feed', false);
+  show(name + '-wait', true);
+}
+function refreshFeeds() {
+  const active = !document.hidden && !el('teach-panel').open &&
+    (page === 'control' || page === 'setup' && stepIndex === 2);
+  const mode = page === 'setup' ? 'rgb' : viewMode;
+  el('camera-stage').dataset.view = mode;
+  for (const name of feeds.keys()) {
+    const visible = active && (mode === 'both' || mode === name);
+    show(name + '-view', mode === 'both' || mode === name);
+    const available = name === 'rgb' ? latestStatus?.color : latestStatus?.rgbd;
+    const stampKey = name === 'rgb' ? 'rgb_preview_stamp' : 'depth_preview_stamp';
+    const stamp = latestStatus && (stampKey in latestStatus ? latestStatus[stampKey] :
+      name === 'rgb' ? latestStatus.vision_frame_stamp_ns : latestStatus.camera_metrics?.frame_stamp_ns);
+    const feed = feeds.get(name);
+    if (!visible || !available || !stamp) {
+      if (feed.request || feed.url) resetFeed(name);
+      continue;
+    }
+    if (feed.request || stamp === feed.stamp) continue;
+    const request = new AbortController();
+    feed.request = request;
+    const timeout = setTimeout(() => request.abort(), 1100);
+    fetch(photoPaths[name], {cache:'no-store', signal:request.signal}).then(async response => {
+      if (!response.ok) throw new Error('ภาพไม่พร้อม');
+      const blob = await response.blob();
+      if (request.signal.aborted || feed.request !== request) return;
+      const previous = feed.url;
+      feed.url = URL.createObjectURL(blob);
+      feed.stamp = response.headers.get('X-Frame-Stamp') || stamp;
+      el(name + '-feed').src = feed.url;
+      show(name + '-feed', true);
+      show(name + '-wait', false);
+      if (previous) URL.revokeObjectURL(previous);
+    }).catch(() => {
+      if (feed.request === request) resetFeed(name);
+    }).finally(() => {
+      clearTimeout(timeout);
+      if (feed.request === request) feed.request = null;
+    });
+  }
+}
+for (const name of feeds.keys()) el(name + '-feed').onerror = () => resetFeed(name);
+for (const choice of document.querySelectorAll('[data-view]:is(button)')) {
+  choice.onclick = () => {
+    viewMode = choice.dataset.view;
+    for (const button of document.querySelectorAll('.segments button')) {
+      button.setAttribute('aria-pressed', button === choice ? 'true' : 'false');
+    }
+    refreshFeeds();
+  };
+}
+document.addEventListener('visibilitychange', refreshFeeds);
+el('fullscreen').onclick = async () => {
+  try {
+    const panel = el('live-panel');
+    if (document.fullscreenElement === panel) await document.exitFullscreen();
+    else if (panel.requestFullscreen) await panel.requestFullscreen();
+    else throw new Error('เบราว์เซอร์นี้เปิดภาพเต็มจอไม่ได้');
+  } catch (error) {
+    write('action-result', error.message);
+  }
+};
+function button(id, reason) {
+  const control = byId(id);
+  const title = translate(reason) || '';
+  if (control.disabled !== !!reason) control.disabled = !!reason;
+  if (control.title !== title) control.title = title;
+  if (id === 'stop') button('teach-stop', reason);
+}
+let sending = false;
+let session = {role:'viewer', authenticated:false};
+const workspaceInputs = [...el('workspace-fields').querySelectorAll('input')];
+const measurementInputs = new Map();
+function addMeasurements(container, definitions) {
+  for (const [key, label, axes, columns] of definitions) {
+    const group = document.createElement('fieldset');
+    const title = document.createElement('legend');
+    title.textContent = label;
+    group.append(title);
+    const inputs = axes.map(axis => {
+      const wrapper = document.createElement('label');
+      const input = document.createElement('input');
+      input.type = key === 'feedback_path' ? 'text' : 'number';
+      input.disabled = true;
+      if (input.type === 'number') input.step = 'any';
+      wrapper.append(axis || label, input);
+      group.append(wrapper);
+      return input;
+    });
+    measurementInputs.set(key, {inputs, columns, label, scalar:axes.length === 1});
+    el(container).append(group);
+  }
+}
+const rangeLabels = axes => axes.flatMap(axis => [axis + ' ต่ำสุด', axis + ' สูงสุด']);
+addMeasurements('joint-measurements', [
+  ['joint_limits_deg', 'ขีดจำกัดข้อต่อ (°)', rangeLabels(['J1','J2','J3','J4']), 2],
+  ['joint_2_minus_3_limits_deg', 'ช่วง J2 ลบ J3 ที่ตรวจแล้ว (°)', rangeLabels(['J2 − J3'])],
+]);
+addMeasurements('geometry-measurements', [
+  ['kinematics_mm', 'ขนาดกลไกที่ตรวจวัด (มม.)', ['แขนบน','แขนล่าง','ความสูงหัวไหล่','ระยะเยื้องแนวรัศมี']],
+  ['joint_map', 'ทิศและค่าศูนย์ข้อต่อ', [1,2,3,4].flatMap(j => ['J' + j + ' ทิศ ±1','J' + j + ' ศูนย์ (°)']), 2],
+  ['elbow_branch', 'แขนงมุมศอกของกลไก (±1)', ['']],
+  ['model_tolerance_deg', 'ความคลาดเคลื่อนกลไกสูงสุด (°)', ['']],
+]);
+addMeasurements('safety-measurements', [
+  ['assembly_drop_mm', 'ระยะจาก TCP ถึงส่วนต่ำสุดของหัวดูด กล้อง หรือขายึด (มม.)', ['']],
+  ['table_clearance_mm', 'ระยะเผื่อพื้นโต๊ะที่ต้องรักษา (มม.)', ['']],
+  ['feedback_path', 'พาธข้อมูลอินเตอร์ล็อกและสุญญากาศจริง', ['']],
+  ['feedback_max_age_s', 'อายุสูงสุดของข้อมูลอินเตอร์ล็อก (วินาที)', ['']],
+  ['tool_mass_g', 'มวลเครื่องมือ (กรัม)', ['']],
+  ['payload_limit_g', 'ขีดจำกัดมวลบรรทุก (กรัม)', ['']],
+]);
+addMeasurements('advanced-datum', [
+  ['shoulder_above_mount_mm', 'ความสูงหัวไหล่เหนือฐาน (มม. · ระบบเติมเมื่อยืนยันกรอบได้)', ['']],
+  ['measured_table_z_mm', 'Z โต๊ะที่วัดในกรอบ GetPose (มม. · ใช้เมื่อยืนยันกรอบอัตโนมัติไม่ได้)', ['']],
+]);
+addMeasurements('tracking-measurements', [
+  ['jacobian_probe_mm', 'ระยะทดสอบที่อนุมัติรอบท่าสังเกตการณ์ตาม ±X และ ±Y (มม.)', ['']],
+  ['tracking_step_mm', 'ระยะชดเชยสูงสุดต่อรอบ (มม.)', ['']],
+  ['max_segment_mm', 'ระยะสูงสุดต่อช่วงการเคลื่อนที่ (มม.)', ['']],
+  ['velocity_mm_s', 'ความเร็วที่อนุมัติ (มม./วินาที)', ['']],
+  ['acceleration_mm_s2', 'ความเร่งที่อนุมัติ (มม./วินาที²)', ['']],
+  ['move_timeout_s', 'เวลาสูงสุดต่อช่วง (วินาที)', ['']],
+]);
+addMeasurements('grasp-measurements', [
+  ['pick_xy_mm', 'ขอบเขตพื้นที่หยิบ (มม.)', rangeLabels(['X','Y']), 2],
+  ['pick_surface_z_mm', 'ช่วงความสูงพื้นผิวหยิบ (มม.)', rangeLabels(['Z'])],
+  ['place_pose_mm_deg', 'ตำแหน่งวางที่ตรวจแล้ว (มม. / °)', ['X','Y','Z','R']],
+  ['cup_z_offset_mm', 'ระยะเยื้องหัวดูดตามแกน Z (มม.)', ['']],
+  ['clearance_mm', 'ระยะยกให้พ้นสิ่งกีดขวาง (มม.)', ['']],
+  ['safe_z_mm', 'ระดับ Z ที่ใช้ผ่านพื้นที่หยิบและวาง (มม.)', ['']],
+  ['part_mass_g', 'มวลชิ้นงาน (กรัม)', ['']],
+]);
+// Mass is resolved from measured components by the server.
+for (const key of ['tool_mass_g','part_mass_g']) measurementInputs.get(key).inputs[0].closest('fieldset').hidden = true;
+const reviewInputs = [...el('grasp-setup').querySelectorAll('input[type=checkbox]')];
+const draftInputs = [...workspaceInputs, ...reviewInputs,
+  ...[...measurementInputs.values()].flatMap(({inputs}) => inputs)];
+let draftLoading = false;
+let draftRequested = false;
+let draftExists = false;
+let draftRevision = null;
+let draftPose = null;
+let savingDraft = false;
+const massInputs = new Map(Object.entries({
+  camera_and_mount_weight_g:'กล้องพร้อมขายึดที่ชั่งจริง', end_effector_weight_g:'ชุดหัวดูดที่ชั่งจริง',
+  additional_accessories_weight_g:'อุปกรณ์เพิ่มเติม', object_weight_g:'ชิ้นงาน',
+}).map(([key, label]) => {
+  const wrapper = document.createElement('label');
+  const input = document.createElement('input');
+  input.type = 'number';
+  input.min = '0';
+  input.step = 'any';
+  input.disabled = true;
+  input.oninput = () => { el('payload-scale-confirmed').checked = false; };
+  wrapper.append(label + ' (กรัม)', input);
+  el('payload-measurements').append(wrapper);
+  return [key, input];
+}));
+let referenceData = null;
+let referenceRobotKey = '';
+let referenceSampleCount = -1;
+let referenceLoading = false;
+let referenceReading = false;
+let observedAt = 0;
+let existingTransform = false;
+
+// Keep manual edits visible until the operator saves the draft.
+const editedSetupInputs = new Set();
+const setupInputs = [...draftInputs, ...massInputs.values(), el('reference-vision'), el('payload-scale-confirmed')];
+function filterSetupInputs() {
+  const transformInputs = measurementInputs.get('camera_to_tool')?.inputs || [];
+  const useSavedTransform = existingTransform && transformInputs.every(input => !input.value);
+  for (const input of setupInputs) {
+    const populated = input.type === 'checkbox' ? input.checked :
+      (input.value.trim() !== '' && input.validity.valid) || (useSavedTransform && transformInputs.includes(input));
+    const label = input.closest('label');
+    label.classList.toggle('setup-unset', !populated);
+    label.classList.toggle('known-setup', populated && !editedSetupInputs.has(input));
+  }
+}
+el('show-known-setup').onchange = event => {
+  el('page-setup').classList.toggle('missing-only', !event.target.checked);
+};
+function fillInputs(inputs, value, overwrite = false) {
+  if (value == null) return;
+  (Array.isArray(value) ? value.flat() : [value]).forEach((part, index) => {
+    const input = inputs[index];
+    if (part != null && input && (overwrite || (!input.value && !editedSetupInputs.has(input)))) {
+      input.value = String(part);
+    }
+  });
+}
+function labelledSource(type) {
+  const labels = {MANUFACTURER_SPECIFICATION:'ข้อมูลผู้ผลิต', FIRMWARE_DETECTED:'อ่านจากอุปกรณ์', USER_PROVIDED:'ผู้ใช้ระบุ', ROBOT_MODEL:'โมเดล RoboDK',
+    CALCULATED:'คำนวณอัตโนมัติ', ENGINEERING_DRAFT:'ค่าทดลอง', SOURCE_CODE_REFERENCE:'อ้างอิงซอร์ส',
+    STATION_MEASURED:'ค่าที่กรอกในร่าง', STATION_APPROVED:'ผ่านการตรวจรับ'};
+  return labels[type] || 'ต้องตรวจวัด';
+}
+function currentPayload() {
+  return Object.fromEntries([...massInputs].map(([key, input]) =>
+    [key, input.value !== '' && input.validity?.valid !== false ? Number(input.value) : null]));
+}
+function updatePresetSummary() {
+  if (!referenceData) { filterSetupInputs(); return; }
+  const parts = currentPayload();
+  const values = Object.values(parts);
+  const rated = referenceData.parameters.rated_payload_g.value;
+  const mountTotal = values.slice(0, -1).every(value => value != null) ?
+    values.slice(0, -1).reduce((sum, value) => sum+value, 0) : null;
+  const total = mountTotal != null && parts.object_weight_g != null ? mountTotal + parts.object_weight_g : null;
+  el('payload-total').classList.toggle('payload-over-limit', total != null && total > rated);
+  write('payload-total', 'พิกัดผู้ผลิต ' + rated + ' กรัม · ' +
+    (mountTotal == null ? 'ยังขาดน้ำหนักอุปกรณ์' : 'อุปกรณ์รวม ' + mountTotal.toFixed(1) + ' กรัม') +
+    (total == null ? ' · ยังสรุปน้ำหนักพร้อมชิ้นงานไม่ได้' :
+      ' · รวม ' + total.toFixed(1) + ' กรัม · ' +
+      (total > rated ? 'เกินพิกัด ' + (total-rated).toFixed(1) : 'เหลือตามพิกัด ' + (rated-total).toFixed(1)) + ' กรัม'));
+  const toolInput = measurementInputs.get('tool_mass_g').inputs[0];
+  const objectInput = measurementInputs.get('part_mass_g').inputs[0];
+  toolInput.value = mountTotal == null ? '' : mountTotal.toFixed(3);
+  if (parts.object_weight_g != null) objectInput.value = parts.object_weight_g;
+  const inventory = referenceData.inventory;
+  write('preset-count', 'โปรไฟล์ที่โหลด · มีข้อมูล ' + inventory.assigned +
+    ' รายการ · ยังขาด ' + inventory.missing + ' รายการ');
+  const labels = {workspace_or_verified_model:'พื้นที่ทำงานจากโมเดลหรือขอบเขตที่ตรวจจริง', weigh_camera_and_mount:'ชั่งกล้องพร้อมขายึด', table_frame_or_measured_z:'ตรวจกรอบพิกัดหรือวัดระดับโต๊ะ',
+    'payload.end_effector_weight_g':'ชั่งหัวดูด', 'payload.additional_accessories_weight_g':'ชั่งอุปกรณ์เพิ่มเติม',
+    tool_from_camera:'สอบเทียบตำแหน่งกล้องกับเครื่องมือ', workspace:'พื้นที่และการชนตลอดเส้นทาง',
+    motion_limits:'ความเร็วและระยะทดสอบ', interlock:'อินเตอร์ล็อกจริง', stop_verified:'ปุ่มหยุดฉุกเฉินและพฤติกรรมการหยุด',
+    grasp_transform:'พิกัดสำหรับหยิบ', approach_verified:'การเข้าหาชิ้นงาน', station_profile:'โปรไฟล์ที่คอนโซล',
+    jacobian:'Image Jacobian', tracking_trial:'การทดสอบติดตาม'};
+  const describe = key => labels[key] || measurementInputs.get(key)?.label || key;
+  const missing = [...inventory.measurements_pending, ...inventory.geometry_pending];
+  write('setup-pending', missing.length ? 'ยังต้องวัดหรือตรวจ · ' + missing.map(describe).join(' · ') : '');
+  const reviews = inventory.acceptance_pending.filter(key => !['grasp_transform','approach_verified','tracking_trial'].includes(key));
+  write('setup-acceptance', reviews.length ? 'รอตรวจรับ · ' + reviews.map(describe).join(' · ') : '');
+  filterSetupInputs();
+}
+function fillReference(overwrite = false) {
+  if (!referenceData) return;
+  for (const [key, value] of Object.entries(referenceData.suggestions)) {
+    const inputs = measurementInputs.get(key).inputs;
+    const previous = inputs.map(input => input.value);
+    fillInputs(inputs, value, overwrite);
+    inputs.forEach((input, index) => {
+      if (input.value && input.value !== previous[index]) {
+        input.title = labelledSource(referenceData.parameters[key]?.source_type || 'MANUFACTURER_SPECIFICATION');
+      }
+    });
+  }
+  updatePresetSummary();
+}
+function renderAutomaticGeometry(geometry) {
+  if (!geometry) return;
+  const frame = geometry.frame;
+  const shoulderInput = measurementInputs.get('shoulder_above_mount_mm').inputs[0];
+  const tableInput = measurementInputs.get('measured_table_z_mm').inputs[0];
+  shoulderInput.placeholder = 'ค่าอ้างอิง ' + geometry.shoulder_height_reference_mm + ' มม.';
+  tableInput.placeholder = frame && !geometry.draft_frame_conflict && geometry.table_z_mm != null ?
+    'คำนวณแล้ว ' + geometry.table_z_mm.toFixed(2) + ' มม.' : 'กรอกค่าที่วัดจริง';
+  const measured = tableInput.value;
+  if (!frame || geometry.table_z_mm == null || geometry.draft_frame_conflict) {
+    write('geometry-datum', 'ความสูงหัวไหล่อ้างอิง ' + geometry.shoulder_height_reference_mm +
+      ' มม. · Z โต๊ะที่เสนอ ' + geometry.table_z_candidate_mm +
+      ' มม. · ยังยืนยันกรอบพิกัดสำหรับร่างนี้ไม่ได้ · ' + (measured ?
+      'Z โต๊ะที่ระบุในส่วนขั้นสูง ' + measured + ' มม.' : 'ต้องตรวจวัด Z โต๊ะจริงในกรอบ GetPose และบันทึกในส่วนขั้นสูง'));
+    return;
+  }
+  write('geometry-datum', 'คำนวณ Z โต๊ะจากกรอบที่ตรวจเทียบแล้ว ' + geometry.table_z_mm.toFixed(2) +
+    ' มม. · ' + (geometry.assembly_drop_mm == null ? 'ยังขาดขนาดและตำแหน่งติดตั้งครบชุด ให้กรอกระยะต่ำสุดที่วัดจริง' :
+      'ส่วนต่ำสุดอยู่ใต้ TCP ' + geometry.assembly_drop_mm.toFixed(1) + ' มม.') +
+    (geometry.clearance_at_pose_mm == null ? '' : ' · ระยะถึงโต๊ะ ' + geometry.clearance_at_pose_mm.toFixed(1) + ' มม.'));
+  for (const key of ['kinematics_mm','joint_map','elbow_branch','shoulder_above_mount_mm','assembly_drop_mm']) {
+    const {inputs} = measurementInputs.get(key);
+    const before = inputs.map(input => input.value);
+    fillInputs(inputs, key === 'assembly_drop_mm' ? geometry[key] : frame[key]);
+    inputs.forEach((input,i) => {
+      if (input.value !== before[i]) {
+        input.title = 'คำนวณอัตโนมัติจากข้อมูลผู้ผลิตและเฟิร์มแวร์';
+      }
+    });
+  }
+  updatePresetSummary();
+}
+async function readReference(autofill = true) {
+  if (referenceLoading) return;
+  referenceLoading = true;
+  try {
+    const response = await fetch('/api/commissioning-reference', {signal:AbortSignal.timeout(4500)});
+    if (!response.ok) throw new Error('อ่านค่าอ้างอิงไม่ได้');
+    referenceData = await response.json();
+    observedAt = Date.now();
+    write('preset-reference', referenceData.name + ' · ' + (referenceData.model_match ?
+      'พบชื่อรุ่น V2 ในข้อมูลจากแขน ตรวจป้ายรุ่นก่อนอนุมัติ' : 'อ้างอิง V2 · ยังยืนยันรุ่นของแขนไม่ได้'));
+    const model = referenceData.automatic_geometry.model;
+    write('setup-device-status', 'ค่าที่อ่านจากอุปกรณ์ ' + Object.keys(referenceData.detected).length +
+      ' รายการ · RoboDK ' + ({FILE_MISSING:'ยังไม่พบไฟล์', ROBODK_UNAVAILABLE:'ยังไม่มี SDK',
+      READING:'กำลังอ่านโมเดล', EXTRACTION_FAILED:'อ่านโมเดลไม่ได้', EXTRACTED:'อ่านโมเดลแล้ว'}[model.status] || model.status));
+    const effective = referenceData.inventory.fields;
+    const velocity = effective['effective_draft.velocity_mm_s'].value;
+    const acceleration = effective['effective_draft.acceleration_mm_s2'].value;
+    write('setup-speed', 'ค่าคำขอ MOVL หลังคูณ ratio · ' + velocity + ' มม./วินาที · ' +
+      acceleration + ' มม./วินาที² · รอตรวจรับความเร็วจริง');
+    const installation = referenceData.installation;
+    if (installation) {
+      write('installation-reference', 'ข้อมูลจากผู้ใช้ · ' + installation.station.robot_model + ' · โต๊ะระนาบเดียวกับฐาน · ' +
+        'Orbbec ติดปลายแขน · หัวดูด Dobot มาตรฐาน ' + installation.tool.diameter_mm + ' มม.');
+    }
+    write('preset-details', Object.entries(referenceData.parameters).map(([key, item]) =>
+      key + ' · ' + JSON.stringify(item.value) + ' ' + item.unit + ' · ' + labelledSource(item.source_type) +
+      '\n' + item.source_section).join('\n') +
+      (existingTransform ? '\nมีค่าพิกัดกล้องถึง TCP ที่บันทึกไว้ ช่องว่างจะเก็บค่าเดิม' : ''));
+    write('preset-hardware', JSON.stringify({detected:referenceData.detected,
+      resolved_parameters:referenceData.inventory.fields, saved_field_sources:referenceData.draft_metadata, camera_mass_reference:referenceData.camera_mass_reference,
+      installation_reference:referenceData.installation,
+      automatic_geometry:referenceData.automatic_geometry}, null, 2));
+    const parts = referenceData.payload_parts;
+    const separateWeights = parts.camera_weight_g != null && parts.camera_mount_weight_g != null;
+    const componentDefaults = {
+      camera_and_mount_weight_g:separateWeights ? parts.camera_weight_g + parts.camera_mount_weight_g :
+        installation?.payload.camera_and_mount_weight_g,
+      end_effector_weight_g:installation?.tool.weight_g,
+      additional_accessories_weight_g:installation?.payload.additional_accessories_weight_g,
+      object_weight_g:measurementInputs.get('part_mass_g').inputs[0].value || installation?.payload.object_weight_g,
+    };
+    for (const [key, input] of massInputs) {
+      fillInputs([input], Object.hasOwn(parts, key) ? parts[key] : componentDefaults[key]);
+    }
+    if (autofill) {
+      fillReference();
+      renderAutomaticGeometry(referenceData.automatic_geometry);
+      for (const [key,value] of Object.entries(referenceData.automatic_values)) {
+        fillInputs(key === 'workspace_mm' ? workspaceInputs : measurementInputs.get(key).inputs, value);
+      }
+    }
+    else updatePresetSummary();
+    if (referenceData.datum_save_needed && referenceData.revision !== draftRevision) {
+      write('draft-result', 'ฉบับร่างบนดิสก์เปลี่ยนแล้ว โหลดหน้าใหม่ก่อนบันทึกค่าอ้างอิง');
+    }
+    if (referenceData.datum_save_needed && referenceData.revision === draftRevision && !savingDraft && latestStatus?.phase === 'IDLE' &&
+        !latestStatus.motion_active && !permission('operator')) {
+      const response = await post('/api/commissioning-draft', {revision:draftRevision, save_verified_datum:true});
+      const saved = await response.json();
+      if (!response.ok) throw new Error(translate(saved.message));
+      draftRevision = saved.revision;
+      draftExists = true;
+      referenceData.datum_save_needed = false;
+      write('draft-result', 'บันทึกความสูงหัวไหล่และ Z โต๊ะที่ตรวจเทียบแล้วลงฉบับร่างแล้ว');
+    }
+  } catch (error) {
+    write('preset-result', error.message);
+  } finally {
+    referenceLoading = false;
+    if (latestStatus) renderDraftControls(permission('operator') ||
+      (latestStatus.motion_active || latestStatus.phase !== 'IDLE' ? 'สถานีต้องอยู่ในสถานะพัก' : ''));
+  }
+}
+function draftMeasurements(requireAll) {
+  const result = {};
+  for (const [key, {inputs, columns, label, scalar}] of measurementInputs) {
+    const entries = inputs.map(input => input.value.trim());
+    if (!entries.some(Boolean)) continue;
+    if (entries.some(value => !value)) {
+      if (requireAll && key !== 'kinematics_mm') throw new Error('กรอกค่าให้ครบในส่วน ' + label);
+      continue;
+    }
+    const numbers = entries.map(Number);
+    result[key] = key === 'feedback_path' ? entries[0] : scalar ? numbers[0] : columns ?
+      Array.from({length:numbers.length/columns}, (_, i) => numbers.slice(i*columns,(i+1)*columns)) : numbers;
+  }
+  return result;
+}
+function plotWorkspace(id, points, approved, reach, top) {
+  const canvas = el(id);
+  const ctx = canvas.getContext('2d');
+  if (!ctx) return;
+  const scale = Math.min((canvas.width-36)/(top ? reach : reach*1.1), (canvas.height-28)/(reach*2));
+  const originX = 24, originY = canvas.height/2;
+  ctx.clearRect(0,0,canvas.width,canvas.height);
+  ctx.fillStyle = '#0b1316';
+  ctx.fillRect(0,0,canvas.width,canvas.height);
+  ctx.strokeStyle = '#526a70';
+  ctx.beginPath();
+  ctx.moveTo(originX, 9); ctx.lineTo(originX,canvas.height-12);
+  ctx.moveTo(originX,originY); ctx.lineTo(canvas.width-10,originY);
+  ctx.stroke();
+  ctx.fillStyle = '#67d9b5';
+  for (const [x,y] of points) ctx.fillRect(originX+x*scale,originY-y*scale,2,2);
+  if (top && approved) {
+    const [[xmin,xmax],[ymin,ymax]] = approved;
+    ctx.strokeStyle = '#e9bf72';
+    ctx.strokeRect(originX+xmin*scale,originY-ymax*scale,(xmax-xmin)*scale,(ymax-ymin)*scale);
+  }
+  ctx.fillStyle = '#f1f5f9';
+  ctx.font = '11px system-ui';
+  ctx.fillText(top ? 'X/Y (mm)' : 'radius/Z (mm)', canvas.width-94, canvas.height-9);
+}
+let workspaceCalculating = false;
+el('preset-restore').onclick = () => {
+  if (confirm('คืนเฉพาะช่องข้อมูลอ้างอิงในฉบับร่างที่กำลังกรอกหรือไม่?')) fillReference(true);
+};
+el('preset-read').onclick = async () => {
+  if (!latestStatus || referenceReading) return;
+  referenceReading = await act('read-tool-bias', {}, 'preset-result');
+  if (referenceReading) setTimeout(() => { referenceReading = false; readReference(); }, 1300);
+};
+el('download-observed-profile').onclick = () => {
+  if (!referenceData || !latestStatus) return;
+  downloadJson('station.observed.json', {observed_at:new Date(observedAt).toISOString(),
+    source_sha256:latestStatus.source_sha256, parameter_metadata:referenceData.detected});
+};
+el('preset-calculate').onclick = async () => {
+  if (savingDraft || draftLoading || !referenceData) return;
+  savingDraft = true;
+  renderDraftControls('');
+  write('preset-result', 'กำลังอ่านอุปกรณ์และตรวจกรอบพิกัด');
+  try {
+    const response = await post('/api/automatic-setup', {revision:draftRevision});
+    const result = await response.json();
+    if (!response.ok) throw new Error(translate(result.message));
+    draftRevision = result.revision;
+    draftExists = true;
+    await readReference();
+    await calculateWorkspace(false);
+    write('preset-result', 'บันทึกร่างสถานีแล้ว ตรวจรายการที่ยังขาดในขั้นตรวจรับ');
+  } catch (error) {
+    write('preset-result', error.message);
+  } finally {
+    savingDraft = false;
+    renderDraftControls(permission('operator'));
+  }
+};
+async function calculateWorkspace(expand) {
+  if (workspaceCalculating || !latestStatus) return;
+  workspaceCalculating = true;
+  try {
+    const response = await post('/api/workspace-preview', {measurements:draftMeasurements(false)});
+    const result = await response.json();
+    if (!response.ok) throw new Error(result.message);
+    renderAutomaticGeometry(result.automatic_geometry);
+    const envelope = result.commissioning_envelope;
+    if (envelope?.bounds) {
+      const empty = workspaceInputs.every(input => !input.value);
+      if (empty) fillInputs(workspaceInputs, envelope.bounds);
+      updatePresetSummary();
+      write('envelope-result', (empty ? 'เติมขอบเขตทดสอบรอบท่าสังเกตการณ์ในร่าง' : 'คงขอบเขตเดิมในร่าง') + ' · พื้นโต๊ะ Z ' +
+        envelope.table_z_mm.toFixed(1) + ' มม. · ส่วนต่ำสุดพ้นพื้น ' +
+        envelope.assembly_clearance_at_pose_mm.toFixed(1) + ' มม. ณ ท่าที่บันทึก');
+    } else if (envelope) {
+      write('envelope-result', 'ยังคำนวณขอบเขตทดสอบไม่ได้ · ขาด ' +
+        envelope.missing.map(key => measurementInputs.get(key)?.label || fields[key] || key).join(', '));
+    }
+    const preview = result.automatic_geometry.model.workspace;
+    const model = result.calculated_tcp || result.nominal_wrist;
+    show('workspace-view', true);
+    if (expand) el('workspace-view').closest('details').open = true;
+    plotWorkspace('workspace-side', model.side_mm, null, result.manufacturer_reach_mm, false);
+    plotWorkspace('workspace-top', model.top_mm, result.approved_workspace, result.manufacturer_reach_mm, true);
+    write('workspace-caption', 'ระยะอ้างอิงผู้ผลิต ' + result.manufacturer_reach_mm + ' มม. · ' +
+      (result.calculated_tcp ? 'จุด TCP ที่คำนวณจากโมเดลและช่วงมุมร่วม' : 'จุดข้อมือตามโมเดลอ้างอิง ยังไม่รวม TCP และขีดจำกัดร่วม') +
+      (preview?.sampled_bounds_mm ? ' · RoboDK XYZ/r (มม.) ' + JSON.stringify(preview.sampled_bounds_mm) : '') +
+      ' · ' + (result.approved_workspace ? 'เส้นเหลืองคือขอบเขตสถานีที่อนุมัติ (ภาพด้านบน)' : 'ยังไม่มีขอบเขตสถานีที่อนุมัติ'));
+  } catch (error) { write('preset-result', translate(error.message)); }
+  finally { workspaceCalculating = false; }
+}
+for (const input of setupInputs) input.addEventListener('input', () => {
+  editedSetupInputs.add(input);
+  if (input === measurementInputs.get('part_mass_g').inputs[0]) {
+    const objectWeight = massInputs.get('object_weight_g');
+    objectWeight.value = input.value;
+    editedSetupInputs.add(objectWeight);
+  }
+  updatePresetSummary();
+});
+el('capture-place').onclick = () => {
+  if (!latestStatus?.robot_feedback_fresh || latestStatus.robot.alarm_active || latestStatus.robot.suction ||
+      performance.now()-lastStatusAt > 1500) return;
+  fillInputs(measurementInputs.get('place_pose_mm_deg').inputs, latestStatus.robot.tcp, true);
+  filterSetupInputs();
+  write('plane-result', 'บันทึกท่าวางในแบบฟอร์มฉบับร่างแล้ว ตรวจจุดและทางเข้าออกจริงก่อนอนุมัติ');
+};
+let measuringPlane = false;
+el('measure-plane').onclick = async () => {
+  if (!latestStatus || measuringPlane) return;
+  measuringPlane = true;
+  try {
+    const response = await post('/api/surface-preview');
+    const result = await response.json();
+    if (!response.ok) throw new Error(result.message);
+    write('plane-result', 'ประมาณระนาบกลางภาพ · ' + result.offset_mm.toFixed(1) +
+      ' มม. จากกล้อง · คลาดเคลื่อน P90 ' + result.p90_residual_mm.toFixed(1) +
+      ' มม. · ต้องตรวจว่าเป็นพื้นโต๊ะจริง (' + result.frame + ')');
+  } catch (error) { write('plane-result', translate(error.message)); }
+  finally { measuringPlane = false; }
+};
+async function loadDraft() {
+  try {
+    const response = await fetch('/api/commissioning-draft', {signal:AbortSignal.timeout(3000)});
+    if (!response.ok) throw new Error('อ่านฉบับร่างไม่ได้');
+    const {motion, station_name, revision, use_reference_vision, payload_scale_confirmed} = await response.json();
+    draftRevision = revision;
+    el('station-profile-name').value = station_name;
+    el('payload-scale-confirmed').checked = payload_scale_confirmed === true;
+    el('reference-vision').checked = use_reference_vision;
+    existingTransform = Array.isArray(motion.tool_from_camera);
+    write('registration-status', existingTransform ? 'โหลดผลสอบเทียบเดิมแล้ว' : 'รอข้อมูลจุดวัดสำหรับการหยิบ 3 มิติ');
+    el('registration-file').closest('label').classList.toggle('known-setup', existingTransform);
+    draftExists = !!revision;
+    draftPose = motion.observe_pose_mm_deg || null;
+    const groups = [['workspace_mm', {inputs:workspaceInputs}], ...measurementInputs];
+    for (const [key, {inputs}] of groups) {
+      const value = motion[key];
+      if (value == null) continue;
+      fillInputs(inputs, value);
+    }
+  } catch (error) {
+    write('draft-result', translate(error.message));
+  } finally {
+    filterSetupInputs();
+    await readReference();
+    draftLoading = false;
+    referenceRobotKey = latestStatus?.robot?.device_name || '';
+    if (latestStatus) render(latestStatus);
+  }
+}
+function renderDraftControls(reason) {
+  const blocked = reason || (draftLoading || savingDraft ? 'กำลังอ่านหรือบันทึกฉบับร่าง' : '');
+  button('save-draft', blocked || (!referenceData ? 'รอโหลดร่างสถานี' : ''));
+  el('station-profile-name').disabled = !!blocked;
+  el('registration-file').disabled = !!blocked;
+  for (const input of [...draftInputs, ...massInputs.values(), el('reference-vision')]) input.disabled = !!blocked;
+  el('payload-scale-confirmed').disabled = !!blocked || !referenceData;
+  for (const id of ['preset-restore','preset-calculate']) button(id, blocked || (!referenceData ? 'รอข้อมูลอ้างอิง' : ''));
+  button('preset-read', blocked);
+  button('download-observed-profile', blocked || (!referenceData || !Object.keys(referenceData.detected).length ?
+    'รอข้อมูลจากอุปกรณ์' : ''));
+  button('capture-place', blocked || (!latestStatus?.robot_feedback_fresh || latestStatus.robot.alarm_active ||
+    latestStatus.robot.suction ? 'รอ TCP สดและแขนพร้อม' : ''));
+  button('measure-plane', blocked || (!latestStatus?.rgbd ? 'รอภาพ RGB-D สด' : ''));
+}
+function showMotionTasks(id, blockers, missing, accessReason) {
+  const items = [...new Set([accessReason, ...blockers].filter(Boolean))].map(reason => {
+    let section = 'draft-form';
+    if (/operation|โหมด|monitor only|session/i.test(reason)) section = 'local-approval';
+    else if (/jacobian|observation/i.test(reason)) section = 'capture-observation';
+    else if (/connect|tcp|suction|alarm/i.test(reason)) section = 'connect';
+    else if (/grasp|transform|depth|safe z|approach|suction.*offset/i.test(reason)) section = 'grasp-setup';
+    else if (/target|color|rgb|image|กล้อง/i.test(reason)) section = 'color-choice';
+    return [translate(reason), section];
+  });
+  for (const field of missing) {
+    items.push([fields[field] || field, id === 'grab-tasks' ? 'grasp-setup' : 'draft-form']);
+  }
+  const list = el(id);
+  const key = JSON.stringify(items);
+  if (list.dataset.key === key) return;
+  list.dataset.key = key;
+  list.replaceChildren(...items.map(([label, section]) => {
+    const row = document.createElement('li');
+    const link = document.createElement('a');
+    const routes = {'draft-form':draftRoute, 'local-approval':draftRoute,
+      'capture-observation':draftRoute, connect:'#setup/1', 'grasp-setup':'#setup/2/grasp', 'color-choice':colorRoute};
+    link.href = routes[section];
+    link.textContent = label;
+    link.onclick = () => {
+      if (section === 'grasp-setup') el(section).open = true;
+    };
+    row.append(link);
+    return row;
+  }));
+  if (!items.length) {
+    const row = document.createElement('li');
+    row.textContent = 'ไม่มีเงื่อนไขเพิ่มเติม';
+    el(id).append(row);
+  }
+}
+const stationControls = ['connect','disconnect','color-choice','track','start','stop','reset','test-connection',
+  'read-tcp','read-joints','read-alarms','camera-auto','save-camera','teach-color','save-color',
+  'capture-observation','approve-observation','auto-jacobian','save-jacobian','download-draft','save-draft',
+  'download-observations','download-trace','track-x','track-y','approach','red-preview','sample-red',
+  'cancel-teach','reteach','release-motion','download-profile','download-logs','download-acceptance'];
+function showDisabledReasons() {
+  const reasons = stationControls.flatMap(id => {
+    const control = el(id);
+    return control.title ? [((id === 'color-choice' ? 'เลือกสี' : control.textContent.trim()) +
+      ' · ' + control.title)] : [];
+  });
+  const key = JSON.stringify(reasons);
+  const list = el('disabled-reasons');
+  if (list.dataset.reasons === key) return;
+  list.dataset.reasons = key;
+  list.replaceChildren(...reasons.map(reason => {
+    const item = document.createElement('li');
+    item.textContent = reason;
+    return item;
+  }));
+}
+function renderAccess() {
+  el('account-panel').hidden = !!session.direct;
+  el('direct-panel').hidden = !session.direct;
+  if (session.direct) {
+    renderMode(session);
+    return;
+  }
+  const labels = {viewer:'ผู้ดู', operator:'ผู้ปฏิบัติงาน', motion_operator:'ผู้ควบคุมการเคลื่อนที่'};
+  write('access-role', labels[session.role]);
+  el('show-login').hidden = session.authenticated || !session.login_enabled;
+  el('logout').hidden = !session.authenticated;
+  const link = el('secure-login');
+  link.hidden = location.protocol === 'https:' || !session.https_url;
+  if (session.https_url) link.href = session.https_url;
+  if (session.authenticated || !session.login_enabled) el('login-form').hidden = true;
+  if (!session.authenticated) {
+    closeTeach();
+  }
+}
+function renderMode(access) {
+  const labels = {monitor:'โหมดเฝ้าดู', commissioning:'โหมดตั้งค่าและทดสอบ', operation:'โหมดปฏิบัติงาน'};
+  write('station-mode', labels[access.mode]);
+  write('motion-owner', access.mode !== 'operation' ? '' : {
+    available:'พร้อมให้ควบคุมการเคลื่อนที่', self:'แผงควบคุมนี้ถือสิทธิ์ควบคุมการเคลื่อนที่', other:'แผงควบคุมอื่นถือสิทธิ์ควบคุมการเคลื่อนที่'
+  }[access.owner]);
+  write('mode-help', access.read_only ? 'เครื่องนี้มีสิทธิ์ดู Dashboard เท่านั้น' : access.mode === 'operation' ? '' :
+    'เลือกโหมดปฏิบัติงานที่คอนโซล Jetson หลังจากตรวจรับสถานีแล้ว');
+  el('release-motion').hidden = access.owner !== 'self';
+}
+function permission(role, access=latestStatus?.access || session) {
+  if (access.direct) {
+    if (!session.authenticated) return 'เซสชันของแผงควบคุมใช้งานไม่ได้';
+    if (access.read_only) return 'เครื่องนี้มีสิทธิ์ดู Dashboard เท่านั้น';
+    if (role === 'motion_operator') {
+      if (access.mode !== 'operation') return 'เปิดโหมดปฏิบัติงานที่คอนโซลของสถานี';
+      return access.owner === 'other' ? 'เซสชันอื่นถือสิทธิ์ควบคุมการเคลื่อนที่' : '';
+    }
+    return access.mode === 'monitor' ? 'เลือกโหมดตั้งค่าและทดสอบที่คอนโซลของสถานี' : '';
+  }
+  if (!session.authenticated) return 'กรุณาเข้าสู่ระบบ';
+  return session.role === 'motion_operator' || session.role === role ? '' : 'สิทธิ์ไม่เพียงพอ';
+}
+function applySession(value) {
+  session = value;
+  renderAccess();
+  if (latestStatus) render(latestStatus);
+  else if (session.direct) button('stop', session.read_only ? permission('motion_operator', session) : '');
+}
+function post(path, body={}, csrf=session.csrf) {
+  const headers = {'Content-Type':'application/json'};
+  if (csrf) headers['X-CSRF-Token'] = csrf;
+  return fetch(path, {method:'POST', headers, body:JSON.stringify(body), signal:AbortSignal.timeout(path === '/api/automatic-setup' ? 35000 : 5000)});
+}
+async function fetchSession() {
+  const response = await fetch('/api/session', {signal:AbortSignal.timeout(3000)});
+  if (!response.ok) throw new Error((await response.json()).message || 'อ่านข้อมูลเซสชันของแผงควบคุมไม่ได้');
+  return response.json();
+}
+async function applyCurrentSession() {
+  applySession(await fetchSession());
+}
+el('show-login').onclick = () => {
+  el('login-form').hidden = false;
+  el('login-form').elements.username.focus();
+};
+el('login-form').onsubmit = async event => {
+  event.preventDefault();
+  const form = event.currentTarget;
+  const submit = form.querySelector('button');
+  submit.disabled = true;
+  try {
+    const response = await post('/api/login', Object.fromEntries(new FormData(form)), null);
+    const result = await response.json();
+    if (!response.ok) throw new Error(result.message);
+    form.reset();
+    applySession(result);
+    write('auth-result', '');
+    restartStatus();
+  } catch (error) {
+    write('auth-result', translate(error.message));
+  } finally {
+    form.elements.password.value = '';
+    submit.disabled = false;
+  }
+};
+el('logout').onclick = async () => {
+  try {
+    const response = await post('/api/logout');
+    if (response.ok) applySession(await response.json());
+    else await applyCurrentSession();
+    write('auth-result', session.authenticated ? 'ออกจากระบบไม่สำเร็จ กรุณาลองอีกครั้ง' : 'ออกจากระบบแล้ว');
+    restartStatus();
+  } catch (error) {
+    write('auth-result', translate(error.message));
+  }
+};
+function renderDiagnostics(state) {
+  write('tcp', numeric(state.robot.tcp?.slice(0, 3), 'mm') + (state.robot.tcp ? ' · R ' + state.robot.tcp[3].toFixed(1) + '°' : ''));
+  write('joints', numeric(state.robot.joints, '°'));
+  write('alarm', state.robot.connected ? (state.robot.alarm_active ? state.robot.alarm_bits : 'ไม่มีสัญญาณเตือน') : '—');
+  write('robot-identity', [state.robot.device_name, state.robot.device_serial, state.robot.port].filter(Boolean).join(' · ') || '—');
+  write('camera-info', state.camera_info?.resolution ?
+    [state.camera_info.optical_frame, state.camera_info.resolution.join(' × ')].filter(Boolean).join(' · ') : '—');
+  const intrinsics = state.camera_metrics.intrinsics;
+  write('camera-intrinsics', intrinsics ?
+    numeric([intrinsics[0][0], intrinsics[1][1], intrinsics[0][2], intrinsics[1][2]], 'px') : '—');
+  write('firmware', state.robot.firmware || '—');
+  const serial = state.serial_diagnostics || {};
+  const exchange = serial.last_exchange;
+  write('serial-exchange', exchange ? translate(exchange.result) + ' · TX ' + exchange.tx_count + ' B · RX ' +
+    exchange.rx_count + ' B · ' + exchange.elapsed_ms.toFixed(1) + ' ms' : translate(serial.open_error) || '—');
+  el('exchange-hex').hidden = !exchange;
+  if (exchange) write('exchange-hex', 'TX ' + exchange.tx_hex + '\nRX ' + (exchange.rx_hex || '—'));
+  const camera = state.camera_controls || {};
+  const brightness = state.brightness || {};
+  write('camera-device', [camera.device?.model, camera.device?.firmware, camera.device?.serial].filter(Boolean).join(' · ') || '—');
+  write('exposure', [camera.exposure ?? '—', camera.gain ?? '—', camera.white_balance ?? '—'].join(' / ') +
+    (camera.auto_exposure === true ? ' · ยืนยันโหมดอัตโนมัติแล้ว' : '') +
+    (camera.auto_white_balance_readback === 1 ? ' · เปิดสมดุลสีขาวอัตโนมัติ' : ''));
+  write('encoding', brightness.encoding ? [brightness.encoding, brightness.processing_encoding + ' (ใช้ประมวลผล)',
+    numeric(brightness.rgb_means, '(ค่าเฉลี่ย R, G, B)')].join(' · ') : '—');
+  write('brightness', brightness.mean == null ? '—' : brightness.mean.toFixed(1) + '/255 · ' +
+    (brightness.underexposed_ratio * 100).toFixed(1) + '% dark · ' +
+    (brightness.overexposed_ratio * 100).toFixed(1) + '% สว่าง');
+  write('lab-range', state.lab?.map(range => range.join(', ')).join(' ถึง ') || '—');
+  write('diagnostic-warning', [brightness.warning, state.robot_error,
+    camera.auto_pending ? 'กำลังใช้การตั้งค่ากล้องอัตโนมัติ…' : '',
+    ...Object.values(camera.errors || {})].filter(Boolean).map(translate).join(' · '));
+  write('profile', colorProfile(state.lab_source));
+  write('target', numeric(state.target_px, 'px'));
+  write('target-id', state.target_id == null ? '—' : '#' + state.target_id);
+  write('target-lock', translate(state.target_lock));
+  write('target-stability', state.target_stable ? 'นิ่ง' :
+    state.target_lost ? 'หลุดจากเป้าหมาย' : state.target_id == null ? 'กำลังรอเป้าหมาย' : 'กำลังวัด');
+  write('box', numeric(state.bounds_px, 'px') + (state.contour_area_px == null ? '' : ' · ' + state.contour_area_px.toFixed(1) + ' px²'));
+  write('pixel-error', numeric(state.pixel_error, 'px'));
+  const trackingPreview = state.tracking_preview;
+  write('preview-pid', trackingPreview.output ? numeric(trackingPreview.output, '') + ' · ' + translate(trackingPreview.mode) : 'ระงับเอาต์พุต');
+  write('preview-cartesian', trackingPreview.cartesian_mm ?
+    numeric(trackingPreview.cartesian_mm, 'mm') + ' · ค่าตัวอย่าง' : translate(trackingPreview.reason));
+  const motionLog = [...(state.motion_log || [])].reverse();
+  write('proposed-tcp', numeric(motionLog.find(record => record.event === 'proposed')?.proposed_tcp, 'mm / °'));
+  write('actual-tcp', numeric(motionLog.find(record => record.event === 'completed')?.actual_tcp, 'mm / °'));
+  write('signed-jacobian', state.image_jacobian?.map(row => row.map(v => v.toFixed(2)).join(', ')).join(' / ') || '—');
+  write('frame-stamp', state.vision_frame_stamp_ns || '—');
+  write('depth-roi', state.depth_sample ? state.depth_sample.roi.slice(2).join(' × ') + ' px · ' +
+    (100 * state.depth_sample.valid_fraction).toFixed(0) + '% ใช้ได้' +
+    (state.depth_sample.surface_span_mm == null ? '' :
+      ' · P90–P10 ' + state.depth_sample.surface_span_mm.toFixed(1) + ' mm') : '—');
+  write('camera-xyz', translate(state.depth_error) || numeric(state.camera_xyz, 'mm'));
+  write('xyz', state.robot_base_verified ? numeric(state.position_mm, 'mm') : 'ยังไม่ได้ตรวจสอบการแปลงพิกัด');
+  write('grab-state', translate(state.grab_state));
+  write('cycles', state.cycles);
+  write('reason', [state.reason, state.camera_error, state.vision_error, state.robot_error].filter(Boolean).map(translate).join(' · '));
+  write('safety', [state.station, state.safety].filter((message, index, all) => message && all.indexOf(message) === index).map(translate).join(' · '));
+  const metrics = state.camera_metrics;
+  write('metrics', metrics.resolution ? [
+    metrics.resolution.join(' × '), metrics.optical_frame, metrics.depth_encoding,
+    [metrics.color_fps, metrics.depth_fps, metrics.rgbd_fps].map(fps => fps ?? '—').join(' / ') + ' เฟรม/วินาที (RGB / ความลึก / คู่ภาพ)',
+    metrics.depth_mm_per_unit + ' มม. ต่อหน่วยความลึก', metrics.rgb_depth_delta_ms.toFixed(2) + ' มิลลิวินาทีระหว่างภาพ RGB กับภาพความลึก',
+    (metrics.invalid_depth_ratio * 100).toFixed(1) + '% ของค่าความลึกใช้ไม่ได้'
+  ].join(' · ') : '');
+  const readyLabels = {robot:'หุ่นยนต์', camera:'กล้อง', vision:'ระบบภาพ', tracking:'การติดตาม',
+    grasping:'การหยิบ', safety:'ความปลอดภัยของสถานี'};
+  const readinessKey = JSON.stringify(state.readiness);
+  if (el('readiness').dataset.key !== readinessKey) {
+    el('readiness').dataset.key = readinessKey;
+    el('readiness').replaceChildren(...Object.entries(state.readiness).map(([name, reason]) => {
+    const item = document.createElement('li');
+    item.textContent = readyLabels[name] + ' · ' + (reason ? translate(reason) : 'พร้อม');
+    return item;
+    }));
+  }
+  write('rgbd', state.rgbd ? 'พร้อม' : translate(state.camera_error) || 'รอ Depth');
+  const moves = motionLog.filter(record => record.event === 'completed');
+  const span = moves.length > 1 ? moves[0].time - moves.at(-1).time : 0;
+  write('tracking-rate', span > 0 ? ((moves.length - 1) / span).toFixed(2) + ' Hz · ช่วงที่บันทึก' : '—');
+  write('queue-state', state.pending_commands ?? '—');
+  const station = state.saved_station;
+  write('diag-workspace', station?.workspace_mm?.map(axis => axis.join('–')).join(' / ') || '—');
+  write('diag-joints', station?.joint_limits_deg?.map(axis => axis.join('–')).join(' / ') || '—');
+  write('diag-limits', station ? station.velocity_mm_s + ' mm/s · ' + station.acceleration_mm_s2 +
+    ' mm/s² · ' + station.max_segment_mm + ' mm · ' + station.move_timeout_s + ' s' : '—');
+  write('diag-stop', state.stop_unconfirmed ? 'ยังยืนยันไม่ได้' :
+    state.station_checks?.stop_verified ? 'ผ่านการตรวจรับ' : 'รอตรวจรับ');
+  showDisabledReasons();
+}
+function renderHeadline(state) {
+  const fault = state && faultMessage(state);
+  const robot = state && state.arm_connected && state.robot_feedback_fresh !== false;
+  const authorized = state && !state.monitor_only && !permission('motion_operator');
+  const ready = authorized && !fault && (!state.tracking_blocker || !state.grab_blocker);
+  const moving = state?.motion_active;
+  const workMode = state?.mode;
+  const activeLabel = workMode === 'grab' || workMode === 'approach' ? 'กำลังหยิบวัตถุ' :
+    workMode === 'jacobian' ? 'กำลังวัดทิศทาง' : 'กำลังติดตาม';
+  tone('phase', !state ? 'ขาดการเชื่อมต่อ' : fault ? 'ข้อขัดข้อง' :
+    moving ? activeLabel : ready ? 'พร้อมใช้งาน' :
+    state.operating_mode === 'commissioning' ? 'ตั้งค่าสถานี' : 'พัก',
+    !state ? 'neutral' : fault ? 'bad' : moving || ready ? 'good' : 'warn');
+  tone('arm', state?.robot?.alarm_active ? 'มีข้อขัดข้อง' : robot ? 'เชื่อมต่อแล้ว' :
+    state?.arm_connected ? 'รอข้อมูลสด' : 'ยังไม่ได้เชื่อมต่อ',
+    state?.robot?.alarm_active ? 'bad' : robot ? 'good' : state?.arm_connected ? 'warn' : 'neutral', 'robot-card');
+  tone('color', state?.brightness?.warning ? 'ตรวจสอบแสง' : state?.color ? 'พร้อม' : 'ยังไม่มีภาพ',
+    state?.brightness?.warning ? 'warn' : state?.color ? 'good' : 'neutral', 'camera-card');
+  tone('station-label', state?.station_verified && !fault ? 'ตรวจรับแล้ว' :
+    state?.station_verified ? 'ต้องตรวจสอบ' : 'รอตรวจรับ',
+    fault && state?.station_verified ? 'bad' : state?.station_verified ? 'good' : 'warn', 'station-card');
+  tone('motion', !state || state.stop_unconfirmed ? 'ยังไม่ทราบสถานะ' :
+    moving ? activeLabel : authorized && !fault ? 'อนุญาตแล้ว' : 'ปิด',
+    !state ? 'neutral' : fault ? 'bad' : moving || authorized ? 'good' : 'neutral', 'motion-card');
+  const underexposed = state?.brightness?.warning === 'RGB image is underexposed';
+  const notice = fault || (underexposed ? 'ภาพมืดเกินไป กรุณาเปิดไฟหรือตรวจสอบเลนส์กล้อง' :
+    (state?.brightness?.warning && translate(state.brightness.warning))) || (!state ? 'การเชื่อมต่อกับสถานีขาดหาย ข้อมูลสดไม่พร้อม' : '');
+  show('safety-notice', !!notice);
+  el('safety-notice').classList.toggle('warn', !fault);
+  write('safety-message', notice);
+  const noticeLink = el('safety-notice').querySelector('a');
+  noticeLink.href = fault ? controllerRoute : state ? '#diagnostics/camera' : '#diagnostics/robot';
+  if (noticeLink.textContent !== (fault ? 'ดูความปลอดภัย' : state ? 'ตั้งค่ากล้อง' : 'วินิจฉัยการเชื่อมต่อ')) {
+    noticeLink.textContent = fault ? 'ดูความปลอดภัย' : state ? 'ตั้งค่ากล้อง' : 'วินิจฉัยการเชื่อมต่อ';
+  }
+  const next = nextAction(state);
+  write('next-text', next.reason);
+  write('next-link', next.label);
+  el('next-link').href = next.href;
+}
+function renderModeCard(name, state) {
+  const isGrasp = name === 'grasp';
+  const actual = state && state.motion_active && (isGrasp ? state.mode === 'grab' : state.mode?.startsWith('track'));
+  const fault = state && faultMessage(state);
+  const raw = state ? [...(isGrasp ? state.grab_blockers : state.tracking_blockers)] : [];
+  const denied = state && permission('motion_operator');
+  const specific = raw.filter(reason => !/operation mode requires authorization|station must be idle/i.test(reason));
+  const blockers = [fault, ...specific, denied, ...raw].filter(Boolean).map(explainBlocker);
+  if (isGrasp && state && !state.rgbd && !fault) {
+    const depth = namedState('ยังไม่มีภาพความลึกสำหรับโหมดหยิบ', '#diagnostics/camera');
+    blockers.splice(blockers.length && state.station_verified ? 0 : 1, 0, depth);
+  }
+  const unique = [...new Map(blockers.map(item => [item.reason,item])).values()];
+  const ready = state && !denied && !raw.length && !fault && !state.motion_active;
+  tone(name + '-state', fault ? 'ข้อขัดข้อง' : actual ? 'กำลังทำงาน' : ready ? 'พร้อมใช้งาน' : 'ยังไม่พร้อม',
+    fault ? 'bad' : actual || ready ? 'good' : 'neutral');
+  const action = state ? unique[0] || namedState('หยุดโหมดที่กำลังทำงานก่อน', '#control') : diagnose;
+  write(name + '-reason', ready || actual ? '' : (unique.length ?
+    unique.slice(0,2).map(item => item.reason).join(' · ') : action.reason));
+  const fix = el(name + '-fix');
+  fix.href = action.href;
+  show(name + '-fix', !ready && !actual);
+}
+function labSwatch(bounds) {
+  const valid = Array.isArray(bounds) && bounds.length === 2 && bounds.every(row =>
+    Array.isArray(row) && row.length === 3 && row.every(Number.isFinite));
+  if (!valid) return '';
+  const [l, a, b] = bounds[0].map((min, axis) => (min + bounds[1][axis]) / 2);
+  return 'lab(' + (l * 100 / 255) + '% ' + (a - 128) + ' ' + (b - 128) + ')';
+}
+function renderColors(state, denied) {
+  const choices = el('color-choice');
+  const current = selectedColor(state);
+  const key = JSON.stringify([state.station_color_available, state.saved_colors, state.saved_color_bounds]);
+  if (choices.dataset.names !== key) {
+    choices.dataset.names = key;
+    choices.replaceChildren(new Option('เลือกสีที่บันทึกไว้', ''),
+      ...(state.station_color_available ? [new Option('สีจากโปรไฟล์สถานี', 'station-color')] : []),
+      ...(state.saved_colors || []).map(name => new Option(name, 'saved:' + name)));
+    el('color-sample-list').replaceChildren(...(state.saved_colors || []).map(name => {
+      const item = document.createElement('button');
+      item.type = 'button';
+      const swatch = document.createElement('span');
+      swatch.className = 'swatch';
+      swatch.style.backgroundColor = labSwatch(state.saved_color_bounds?.[name]);
+      swatch.setAttribute('aria-hidden', 'true');
+      item.append(swatch, name);
+      item.onclick = () => act('select-taught-color', {name});
+      return item;
+    }));
+  }
+  show('color-samples', !!state.saved_colors?.length);
+  for (const item of el('color-sample-list').children) {
+    if (item.disabled !== choices.disabled) item.disabled = choices.disabled;
+  }
+  const selected = current === 'station-color' ? current : current ? 'saved:' + current : '';
+  if (choices.value !== selected) choices.value = selected;
+  const bounds = current === 'station-color' ? state.lab : state.saved_color_bounds?.[current];
+  const swatch = labSwatch(bounds);
+  const sample = el('color-swatch');
+  if (sample.dataset.sample !== swatch) {
+    sample.dataset.sample = swatch;
+    sample.style.backgroundColor = swatch;
+  }
+  const preview = !!state.taught_color && state.lab_source === 'Taught ' + state.taught_color + ' preview';
+  const awaiting = preview || !!pendingTeach;
+  show('teach-followup', awaiting);
+  write('teach-feedback', preview ? state.save_color_blocker ?
+    'รอให้กรอบตรวจจับล้อมวัตถุในภาพสด' : 'พบกรอบวัตถุแล้ว ตรวจให้ตรงกับชิ้นงานก่อนบันทึก' :
+    awaiting ? 'กำลังอ่านตัวอย่างสีจากภาพ' : '');
+  button('save-color', denied || (!preview ? 'รอผลการสอนสี' : state.save_color_blocker));
+  button('cancel-teach', denied || (!preview ? 'ยังไม่มีตัวอย่างสี' : ''));
+  button('reteach', denied);
+}
+function renderSetup(state) {
+  const values = wizardChecks(state);
+  wizardProgress(state, true).forEach((passed, index) => {
+    const step = stepButtons[index];
+    if (step.dataset.passed !== String(passed)) {
+      step.dataset.passed = passed;
+      step.querySelector('.step-number').textContent = passed ? '✓' : index+1;
+    }
+  });
+  if (stepIndex === 0) {
+    checklist('device-checks', values.device);
+    write('setup-device-message', state.robot.alarm_active ? 'หุ่นยนต์แจ้งข้อขัดข้อง ตรวจ Alarm ที่หน้าวินิจฉัยก่อนดำเนินการ' :
+      state.rgbd ? '' : 'ยังไม่มีภาพความลึก คุณยังตรวจรับการติดตามสีได้เมื่อภาพ RGB พร้อม');
+  } else if (stepIndex === 1) {
+    if (referenceData && el('measurement-links').dataset.revision !== String(observedAt)) {
+      const links = el('measurement-links');
+      links.dataset.revision = String(observedAt);
+      links.replaceChildren();
+      const inventory = referenceData.inventory;
+      const missing = [...inventory.measurements_pending];
+      if (inventory.geometry_pending.includes('workspace_or_verified_model')) missing.push('workspace_mm');
+      if (inventory.geometry_pending.includes('table_frame_or_measured_z')) missing.push('measured_table_z_mm');
+      for (const key of missing) {
+        const input = measurementInputs.get(key)?.inputs[0] || massInputs.get(key.replace('payload.','')) ||
+          (key === 'weigh_camera_and_mount' ? massInputs.get('camera_and_mount_weight_g') : key === 'workspace_mm' ? workspaceInputs[0] : null);
+        if (!input) continue;
+        const link = document.createElement('button');
+        link.type = 'button';
+        link.textContent = input.closest('fieldset')?.querySelector('legend')?.textContent ||
+          (key === 'workspace_mm' ? 'วัดขอบเขตพื้นที่ทำงาน' : input.closest('label').textContent.trim());
+        link.onclick = () => {
+          for (let node = input.parentElement; node; node = node.parentElement) {
+            if (node.tagName === 'DETAILS') node.open = true;
+          }
+          if (!input.getClientRects().length) {
+            el('show-known-setup').checked = true;
+            el('page-setup').classList.remove('missing-only');
+          }
+          input.focus();
+        };
+        links.append(link);
+      }
+    }
+    write('firmware-tool-bias', state.robot_feedback_fresh && state.tool_bias_mm ?
+      'TCP offset X/Y/Z จากเฟิร์มแวร์ · ' + numeric(state.tool_bias_mm, 'มม.') +
+      ' · ตัวอย่างท่านิ่ง ' + state.frame_sample_count : 'ค่าเยื้อง TCP · รออ่านจากอุปกรณ์');
+    checklist('setup-safety-checks', values.safety);
+    write('current-pose', state.robot_feedback_fresh === false ? 'รอข้อมูลตำแหน่งแขนสด' :
+      'ตำแหน่งปัจจุบัน ' + numeric(state.robot.tcp, 'มม. / °') + ' · ข้อต่อ ' + numeric(state.robot.joints, '°'));
+    write('draft-state', state.station_verified ? 'โหลดโปรไฟล์ที่ตรวจรับแล้ว' :
+      draftExists ? 'มีฉบับร่างที่บันทึกแล้ว รออนุมัติจากคอนโซล' : 'ยังไม่มีโปรไฟล์ที่ตรวจรับ');
+  } else {
+    write('target-review', state.target_id == null ? 'รอวัตถุในภาพ' : 'พบเป้าหมาย #' + state.target_id + ' · ' +
+      translate(state.target_lock) + ' · ระยะจากกลางภาพ ' + numeric(state.pixel_error,'px'));
+    const candidate = state.jacobian_candidate;
+    checklist('calibration-checks', [...values.setup,
+      ['หุ่นยนต์และค่าตำแหน่งพร้อม', values.device[0][1]],
+      ['พบเป้าหมายและวัตถุนิ่ง', state.target_id != null && state.target_stable]]);
+    const progress = {prepare:'เตรียมการวัด',x:'กำลังวัดแกน X',y:'กำลังวัดแกน Y',evaluate:'กำลังประเมินผล'};
+    write('calibration-progress', state.phase === 'FAULT' && state.calibration_progress ?
+      translate(state.reason) : candidate ? 'รอตรวจรับผลการวัด' :
+      state.calibration_progress && (state.motion_active || state.phase === 'START') ? progress[state.calibration_progress] :
+      state.tracking_calibration_verified ? 'บันทึกทิศทางการติดตามแล้ว' : 'รอเริ่มวัด');
+    const visibleMotionBlock = state.motion_active ? '' : permission('motion_operator');
+    showMotionTasks('jacobian-tasks', state.motion_active ? [] : state.jacobian_blockers || [],
+      state.motion_active ? [] : state.tracking_missing.filter(name => name !== 'tracking_axes_verified'),
+      visibleMotionBlock);
+    write('jacobian-review', candidate ? candidate.matrix.map(row => row.map(v => v.toFixed(2)).join(', ')).join(' / ') +
+      ' px/mm · Rank ' + candidate.rank + ' · Condition number ' + candidate.condition_number?.toFixed(2) +
+      ' · คลาดเคลื่อนสูงสุด ' + candidate.max_residual_px.toFixed(2) + ' px · ขอบเขต ' +
+      candidate.radius_mm.toFixed(2) + ' mm' : state.image_jacobian ? JSON.stringify(state.image_jacobian) : 'ยังไม่มีผลการวัด');
+    write('probe-samples', candidate ? JSON.stringify(candidate.samples, null, 2) : '');
+    checklist('tracking-checks', [values.device[0], values.device[1],
+      ['มีโปรไฟล์สีที่บันทึกแล้ว', !!selectedColor(state)], ['ตรวจพบวัตถุ', state.target_id != null],
+      ...values.setup, ['เรียนรู้ทิศทางการติดตามแล้ว', state.tracking_calibration_verified]]);
+    checklist('grasp-checks', values.grasp);
+    const denied = permission('motion_operator');
+    showMotionTasks('tracking-tasks', state.tracking_blockers, state.tracking_missing, denied);
+    showMotionTasks('grab-tasks', state.grab_blockers, state.grasping_missing, denied);
+  }
+}
+function render(state) {
+  if (state.vision_frame_stamp_ns !== latestStatus?.vision_frame_stamp_ns ||
+      state.phase !== latestStatus?.phase || state.reason !== latestStatus?.reason) {
+    targetTrace.push({time:new Date().toISOString(), stamp_ns:state.vision_frame_stamp_ns,
+      phase:state.phase, motion_active:state.motion_active, target_id:state.target_id,
+      target_px:state.target_px, lock:state.target_lock, lost:state.target_lost,
+      stable:state.target_stable, pixel_error:state.pixel_error, pid:state.tracking_preview.output,
+      depth_roi:state.depth_sample, camera_xyz:state.camera_xyz, tcp:state.robot.tcp, reason:state.reason});
+    if (targetTrace.length > 180) targetTrace.shift();
+  }
+  latestStatus = state;
+  if (state.access.direct && page === 'diagnostics') renderMode(state.access);
+  renderHeadline(state);
+  renderModeCard('tracking', state);
+  renderModeCard('grasp', state);
+  const denied = permission('operator');
+  const active = !state.motion_active && ['IDLE', 'FAULT'].includes(state.phase) ? '' : 'หยุดการเคลื่อนที่ก่อน';
+  const idle = !state.motion_active && state.phase === 'IDLE' ? '' : 'สถานีต้องอยู่ในสถานะพัก';
+  const robotMissing = state.arm_connected && state.robot_feedback_fresh !== false ? '' : 'หุ่นยนต์ยังไม่ได้เชื่อมต่อ';
+  const cameraMissing = state.color ? '' : 'กล้องยังไม่ได้เชื่อมต่อ';
+  const motionPermission = permission('motion_operator');
+  const motionReason = blocker => motionPermission || faultMessage(state) || blocker;
+  const camera = state.camera_controls || {};
+  const brightness = state.brightness || {};
+  const diagnosticsDenied = denied || idle;
+  write('connect-state', state.robot.alarm_active ? 'มีสัญญาณเตือน' : robotMissing ? 'รอการเชื่อมต่อ' : 'อ่านข้อมูลแบบสด');
+  write('connect', robotMissing ? page === 'setup' ? 'เชื่อมต่อและตรวจสอบ' : 'เชื่อมต่อหุ่นยนต์' : 'เชื่อมต่อแล้ว');
+  button('connect', denied || active || (!robotMissing ? 'เชื่อมต่อแล้ว' : ''));
+  button('disconnect', denied || active || robotMissing);
+  button('color-choice', denied || active);
+  button('track', motionReason(state.tracking_blocker));
+  button('start', motionReason(state.grab_blocker));
+  button('stop', state.access.direct && !state.access.read_only ? '' : motionPermission);
+  button('release-motion', active);
+  button('track-x', motionReason(state.tracking_blocker));
+  button('track-y', motionReason(state.tracking_blocker));
+  button('approach', motionReason(state.approach_blocker));
+  button('reset', denied || (state.stop_unconfirmed ? 'ให้ตรวจสถานีโดยตรงก่อน' :
+    state.phase !== 'FAULT' ? 'ไม่มีข้อขัดข้องให้รีเซ็ต' : ''));
+  button('test-connection', diagnosticsDenied);
+  for (const id of ['read-tcp','read-joints','read-alarms','red-preview']) button(id, denied || active);
+  button('sample-red', diagnosticsDenied || cameraMissing);
+  button('camera-auto', diagnosticsDenied || cameraMissing || (camera.auto_pending ? 'กำลังรอกล้อง' : ''));
+  button('save-camera', diagnosticsDenied || cameraMissing || brightness.warning || (camera.auto_exposure !== true ||
+    camera.auto_white_balance_readback !== 1 ? 'ยืนยันการตั้งค่าอัตโนมัติของกล้องก่อน' : ''));
+  button('teach-color', diagnosticsDenied || cameraMissing);
+  renderColors(state, diagnosticsDenied || cameraMissing);
+  button('capture-observation', diagnosticsDenied || robotMissing);
+  button('approve-observation', motionPermission || idle || robotMissing ||
+    (!state.station_verified ? 'ยังไม่ได้ตรวจรับสถานี' : '') || (!state.pose_candidate ? 'บันทึกตำแหน่งปัจจุบันก่อน' : ''));
+  button('auto-jacobian', motionReason(state.jacobian_blocker));
+  button('save-jacobian', motionPermission || idle ||
+    (!state.station_verified ? 'ยังไม่ได้ตรวจรับสถานี' : '') || (!state.jacobian_candidate ? 'วัดทิศทางก่อน' : ''));
+  if (page === 'setup' && !draftRequested && session.authenticated && !state.access?.read_only) {
+    draftRequested = true;
+    draftLoading = true;
+    loadDraft();
+  }
+  renderDraftControls(diagnosticsDenied);
+  if (page === 'setup' && !diagnosticsDenied && referenceData && state.robot_feedback_fresh) {
+    const name = state.robot.device_name || '';
+    const samples = state.frame_sample_count ?? 0;
+    if (!referenceLoading && (referenceReading || name !== referenceRobotKey || samples !== referenceSampleCount ||
+        (samples >= 6 && !referenceData.automatic_geometry.coordinate_frame_verified && Date.now() - observedAt > 5000))) {
+      referenceReading = false;
+      referenceRobotKey = name;
+      referenceSampleCount = samples;
+      readReference();
+    }
+  }
+  if (page === 'setup' && referenceData && !draftLoading && !referenceLoading &&
+      (!!referenceData.automatic_geometry.alarm_active !== !!state.robot?.alarm_active && state.robot_feedback_fresh ||
+       (referenceData.datum_save_needed && referenceData.revision === draftRevision && !diagnosticsDenied && state.phase === 'IDLE') ||
+       referenceData.automatic_geometry.model.status === 'READING' ||
+       !!referenceData.detected.tcp !== !!state.robot_feedback_fresh ||
+       !!referenceData.detected.registered_depth_frame !== !!state.rgbd) && Date.now() - observedAt > 2500) readReference();
+  const trials = {track_x:'แกน X', track_y:'แกน Y', track:'สองแกน'};
+  const completed = (state.completed_tracking_trials || []).map(mode => trials[mode]).filter(Boolean);
+  if (state.completed_approach_trial) completed.push('เข้าหาและกลับโดยปิดแรงดูด');
+  write('trial-feedback', completed.length ? 'ผลทดลองในรอบนี้ · ' + completed.join(', ') : '');
+  const pose = state.pose_candidate || state.approved_observation_pose || draftPose;
+  el('setup-pose').classList.toggle('known-setup', !!state.approved_observation_pose && !state.pose_candidate);
+  el('firmware-tool-bias').classList.toggle('known-setup', !!(state.robot_feedback_fresh && state.tool_bias_mm));
+  const caption = state.pose_candidate ? 'ตำแหน่งที่จับไว้' : state.approved_observation_pose ? 'ตำแหน่งที่อนุมัติแล้ว' :
+    'ตำแหน่งในฉบับร่าง · จับตำแหน่งอีกครั้งก่อนอนุมัติ';
+  write('observation-review', pose ? caption + ' · ' + numeric(pose.slice(0,3), 'มม.') + ' · R ' +
+    pose[3].toFixed(1) + '°' + (state.pose_candidate_joints ? ' · J1–J4 ' + numeric(state.pose_candidate_joints, '°') : '') :
+    'ยังไม่มีตำแหน่งที่บันทึก');
+  write('live-target', state.target_id == null ? 'ไม่พบวัตถุ' : 'พบเป้าหมาย #' + state.target_id);
+  write('live-color', selectedColor(state) === 'station-color' ? 'สีจากโปรไฟล์สถานี' :
+    selectedColor(state) || (state.taught_color ? state.taught_color + ' · ตัวอย่าง' : 'ยังไม่ได้เลือก'));
+  write('live-distance', state.depth_mm == null ? '—' : state.depth_mm.toFixed(1) + ' มม.');
+  write('live-tracking', state.target_id == null ? 'รอเป้าหมาย' : state.tracking_preview.centered ? 'อยู่กลางภาพ' :
+    state.motion_active ? 'กำลังติดตาม' : translate(state.target_lock));
+  const canExport = session.authenticated && !state.access.read_only &&
+    (state.access.direct || ['operator','motion_operator'].includes(session.role));
+  button('download-observations', '');
+  button('download-trace', targetTrace.length ? '' : 'รอข้อมูลการติดตาม');
+  for (const id of ['download-draft','download-logs','download-acceptance']) button(id, canExport ? '' : 'รอสิทธิ์ดาวน์โหลด');
+  button('download-profile', !canExport ? 'รอสิทธิ์ดาวน์โหลด' : !state.station_verified ? 'ยังไม่ได้ตรวจรับสถานี' : '');
+  if (page === 'setup') renderSetup(state);
+  if (page === 'diagnostics') renderDiagnostics(state);
+  refreshFeeds();
+}
+let sendingStop = false;
+async function act(command, data={}, feedback='action-result') {
+  if (!command || (command === 'stop' ? sendingStop : sending || !latestStatus)) return false;
+  if (command !== 'stop' && performance.now() - lastStatusAt > 1500) {
+    write(feedback, 'สถานะหมดอายุ รอข้อมูลสดก่อนส่งคำสั่ง');
+    return false;
+  }
+  if (command === 'stop') sendingStop = true;
+  else sending = true;
+  try {
+    const response = await post('/api/command', {command, ...data});
+    if (response.status === 401) restartStatus();
+    const result = await response.json();
+    write(feedback, result.accepted ? command === 'stop' ? 'ส่งคำสั่ง STOP แล้ว รอยืนยันการหยุดจากสถานี' :
+      'ส่งคำสั่งแล้ว' : translate(result.message));
+    return response.ok;
+  } catch {
+    write(feedback, command === 'stop' ? 'ส่ง STOP ไม่สำเร็จ ให้ตรวจที่สถานี' : 'ติดต่อสถานีไม่ได้');
+  } finally {
+    if (command === 'stop') setTimeout(() => { sendingStop = false; }, 750);
+    else sending = false;
+  }
+}
+for (const id of ['connect','disconnect','stop','reset','test-connection','read-tcp','read-joints','read-alarms','camera-auto','save-camera','capture-observation','sample-red']) {
+  el(id).onclick = () => act(id);
+}
+el('red-preview').onclick = () => act('red');
+const approvals = {
+  track:'ยืนยันว่าพื้นที่สถานีปลอดสิ่งกีดขวางและอนุญาตให้ติดตามต่อเนื่อง',
+  'track-x':'ยืนยันว่าพื้นที่สถานีพร้อมสำหรับทดสอบการติดตามแกน X ภายใต้การดูแล',
+  'track-y':'ยืนยันว่าพื้นที่สถานีพร้อมสำหรับทดสอบการติดตามแกน Y ภายใต้การดูแล',
+  approach:'ยืนยันว่าพื้นที่สถานีพร้อมสำหรับทดสอบการเข้าหาโดยปิดแรงดูดภายใต้การดูแล',
+  start:'ยืนยันว่าพื้นที่สถานีปลอดสิ่งกีดขวางและอนุญาตให้ติดตามและหยิบ',
+  'approve-observation':'อนุมัติค่า TCP ที่บันทึกเป็นท่าสังเกตการณ์ที่ตรวจสอบแล้วหรือไม่? จะต้องตรวจสอบการสอบเทียบสำหรับการติดตามอีกครั้ง',
+  'auto-jacobian':() => 'อนุญาตให้ทดสอบขยับแกน X และ Y ทั้งทิศบวกและลบภายใต้การดูแล 2 รอบ ครั้งละ ' +
+    latestStatus.jacobian_probe_mm + ' มม. หรือไม่? ให้เป้าหมายอยู่กับที่และตรวจว่าพื้นที่สถานีปลอดสิ่งกีดขวาง',
+  'save-jacobian':'อนุมัติและบันทึกจาโคเบียนภาพพร้อมทิศทางที่วัดได้หรือไม่?',
+};
+for (const [id, prompt] of Object.entries(approvals)) {
+  el(id).onclick = () => {
+    if (latestStatus && !el(id).disabled && window.confirm(typeof prompt === 'function' ? prompt() : prompt)) act(id, {confirmed:true});
+  };
+}
+let teachUrl, teachStamp, pendingTeach;
+let capturingTeach = false;
+function closeTeach() {
+  if (el('teach-panel').open) el('teach-panel').close();
+  if (teachUrl) URL.revokeObjectURL(teachUrl);
+  teachUrl = teachStamp = null;
+  el('teach-image').removeAttribute('src');
+  refreshFeeds();
+}
+async function beginTeach() {
+  if (capturingTeach || el('teach-color').disabled) return;
+  capturingTeach = true;
+  write('teach-error', '');
+  try {
+    const result = await post('/api/teach-frame');
+    if (result.status === 401) restartStatus();
+    if (!result.ok) throw new Error((await result.json()).message);
+    if (teachUrl) URL.revokeObjectURL(teachUrl);
+    teachUrl = URL.createObjectURL(await result.blob());
+    teachStamp = result.headers.get('X-Frame-Stamp');
+    if (!latestStatus) {
+      closeTeach();
+      return;
+    }
+    el('teach-image').src = teachUrl;
+    if (!el('teach-panel').open) el('teach-panel').showModal();
+    refreshFeeds();
+  } catch (error) {
+    write('action-result', translate(error.message));
+  } finally {
+    capturingTeach = false;
+  }
+}
+el('teach-color').onclick = beginTeach;
+el('reteach').onclick = beginTeach;
+el('close-teach').onclick = closeTeach;
+el('teach-stop').onclick = () => act('stop', {}, 'teach-error');
+el('teach-panel').oncancel = event => { event.preventDefault(); closeTeach(); };
+async function pickColor(x, y) {
+  const name = el('teach-name').value.trim();
+  if (!name) {
+    write('teach-error', 'ป้อนชื่อสีที่สอน');
+    el('teach-name').focus();
+    return;
+  }
+  if (!teachStamp || sending) return;
+  const ok = await act('teach-color', {stamp:teachStamp, name, x, y}, 'teach-error');
+  if (ok) {
+    pendingTeach = {name, expires:performance.now()+2600};
+    closeTeach();
+    if (latestStatus) render(latestStatus);
+  }
+}
+el('teach-image').onclick = event => {
+  const box = event.currentTarget.getBoundingClientRect();
+  pickColor((event.clientX-box.left)/box.width, (event.clientY-box.top)/box.height);
+};
+el('teach-image').onkeydown = event => {
+  if (event.key === 'Enter') pickColor(.5, .5);
+};
+el('save-color').onclick = () => act('save-color');
+el('cancel-teach').onclick = async () => {
+  if (await act('cancel-teach-color')) pendingTeach = null;
+};
+el('color-choice').onchange = event => {
+  const selection = event.target.value;
+  if (selection.startsWith('saved:')) act('select-taught-color', {name:selection.slice(6)});
+  else if (selection) act(selection);
+};
+el('release-motion').onclick = async () => {
+  try {
+    const response = await post('/api/release-motion');
+    write('action-result', translate((await response.json()).message));
+  } catch {
+    write('action-result', 'ติดต่อสถานีไม่ได้');
+  }
+};
+const downloads = {
+  'download-draft':['/commissioning-draft.yaml','station.commissioning.yaml'],
+  'download-profile':['/station-profile.yaml','station.approved.yaml'],
+  'download-logs':['/system-logs.txt','dobot-vision.txt'],
+  'download-acceptance':['/acceptance-report.md','activation-acceptance.md'],
+};
+for (const [id, [path, suggested]] of Object.entries(downloads)) {
+  let downloading = false;
+  el(id).onclick = async () => {
+    if (downloading) return;
+    downloading = true;
+    try {
+      const response = await fetch(path, {signal:AbortSignal.timeout(5000)});
+      if (response.status === 401) restartStatus();
+      if (!response.ok) throw new Error((await response.json()).message);
+      const name = response.headers.get('Content-Disposition')?.match(/filename="([a-zA-Z0-9_.-]+)"/)?.[1];
+      const url = URL.createObjectURL(await response.blob());
+      const link = document.createElement('a');
+      link.href = url;
+      link.download = name || suggested;
+      link.click();
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+      write('export-result', 'ดาวน์โหลดแล้ว');
+    } catch (error) {
+      write('export-result', translate(error.message));
+    } finally {
+      downloading = false;
+    }
+  };
+}
+el('draft-form').onsubmit = async event => {
+  event.preventDefault();
+  if (!latestStatus || savingDraft || el('save-draft').disabled) return;
+  const values = workspaceInputs.map(input => input.value);
+  if (values.some(Boolean) && values.some(value => !value)) {
+    write('draft-result', 'กรอกขอบเขตพื้นที่ทำงานทั้งหกค่า หรือเว้นว่างทั้งหมด');
+    return;
+  }
+  const workspace = values.some(Boolean) ? [0, 2, 4].map(i => values.slice(i, i + 2).map(Number)) : null;
+  let measurements;
+  try { measurements = draftMeasurements(true); }
+  catch (error) { write('draft-result', error.message); return; }
+  const reviews = Object.fromEntries(reviewInputs.map(input => [input.name, input.checked]));
+  savingDraft = true;
+  renderDraftControls('');
+  try {
+    const calibrationFile = el('registration-file').files[0];
+    const calibration = calibrationFile ? {camera_registration:JSON.parse(await calibrationFile.text())} : {};
+    const response = await post('/api/commissioning-draft', {...calibration, workspace, measurements, reviews, revision:draftRevision, station_name:el('station-profile-name').value,
+      use_reference_vision:el('reference-vision').checked, payload_parts:currentPayload(),
+      installation_draft:!!referenceData?.installation, payload_scale_confirmed:el('payload-scale-confirmed').checked});
+    if (response.status === 401) restartStatus();
+    const saved = await response.json();
+    write('draft-result', translate(saved.message));
+    if (response.ok) {
+      draftRevision = saved.revision;
+      await readReference(false);
+      draftExists = true;
+      draftPose = latestStatus?.pose_candidate || draftPose;
+      // A partial kinematics group is omitted from the submitted measurements.
+      for (const input of [...editedSetupInputs]) {
+        if (measurements.kinematics_mm || !measurementInputs.get('kinematics_mm').inputs.includes(input))
+          editedSetupInputs.delete(input);
+      }
+      for (const input of reviewInputs) input.checked = false;
+      filterSetupInputs();
+    }
+  } catch (error) {
+    write('draft-result', translate(error.message));
+  } finally {
+    savingDraft = false;
+    if (latestStatus) render(latestStatus);
+  }
+};
+let ws;
+let pendingReconnect;
+let staleStatusTimer;
+let connectionAttempt = 0;
+let lastStatusAt = 0;
+function offline() {
+  latestStatus = null;
+  pendingTeach = null;
+  closeTeach();
+  renderHeadline(null);
+  renderModeCard('tracking', null);
+  renderModeCard('grasp', null);
+  write('connect-state', 'รอสถานะสด');
+  for (const id of ['live-target','live-color','live-distance','live-tracking','tcp','joints','alarm','rgbd','metrics',
+    'depth-roi','target','target-lock','target-stability','target-id','box','pixel-error','camera-xyz','xyz',
+    'frame-stamp','preview-pid','preview-cartesian','proposed-tcp','actual-tcp','tracking-rate','queue-state',
+    'grab-state','cycles','serial-exchange','calibration-progress','current-pose','target-review','trial-feedback',
+    'observation-review','draft-state','diag-stop','camera-info','camera-intrinsics','exposure','encoding',
+    'brightness','diagnostic-warning','robot-identity','camera-device','firmware']) write(id, '—');
+  el('setup-pose').classList.remove('known-setup');
+  el('firmware-tool-bias').classList.remove('known-setup');
+  write('firmware-tool-bias', 'ค่าเยื้อง TCP · รออ่านจากอุปกรณ์');
+  write('reason', 'ยังไม่มีข้อมูลสด สถานะการหยุดของแขนยังไม่ทราบ');
+  write('safety', 'ยังไม่มีข้อมูลความปลอดภัยสด');
+  el('readiness').dataset.key = '';
+  el('readiness').replaceChildren();
+  show('exchange-hex', false);
+  for (const step of stepButtons) {
+    step.dataset.passed = false;
+    step.querySelector('.step-number').textContent = step.dataset.step;
+  }
+  for (const [id, values] of Object.entries(wizardChecks(null))) {
+    if (id === 'device') checklist('device-checks', values);
+    else if (id === 'safety') checklist('setup-safety-checks', values);
+    else if (id === 'setup') {
+      checklist('tracking-checks', values);
+      checklist('calibration-checks', values);
+    } else checklist('grasp-checks', values);
+  }
+  for (const id of ['jacobian-tasks','tracking-tasks','grab-tasks']) {
+    showMotionTasks(id, ['ยังไม่มีสถานะสดจากสถานี'], [], '');
+  }
+  for (const id of stationControls) button(id, 'การเชื่อมต่อขาดหาย');
+  for (const item of el('color-sample-list').children) item.disabled = true;
+  button('stop', session.direct ? '' : 'ยังไม่มีสิทธิ์ส่งคำสั่งหยุด');
+  renderDraftControls('การเชื่อมต่อขาดหาย');
+  showDisabledReasons();
+  for (const name of feeds.keys()) resetFeed(name);
+}
+function scheduleReconnect(attempt, delay) {
+  if (attempt !== connectionAttempt) return;
+  if (ws) {
+    ws.onmessage = ws.onclose = ws.onerror = null;
+    ws.close();
+    ws = null;
+  }
+  clearTimeout(staleStatusTimer);
+  clearTimeout(pendingReconnect);
+  offline();
+  pendingReconnect = setTimeout(restartStatus, delay);
+}
+function acceptStatus(attempt, state) {
+  if (attempt !== connectionAttempt) return false;
+  if (state.access.authenticated !== session.authenticated || state.access.role !== session.role) {
+    scheduleReconnect(attempt, 400);
+    return false;
+  }
+  clearTimeout(staleStatusTimer);
+  lastStatusAt = performance.now();
+  staleStatusTimer = setTimeout(() => scheduleReconnect(attempt, 400), 1500);
+  if (pendingTeach && (performance.now() >= pendingTeach.expires ||
+      state.taught_color === pendingTeach.name)) pendingTeach = null;
+  render(state);
+  return true;
+}
+async function restartStatus() {
+  const attempt = ++connectionAttempt;
+  clearTimeout(pendingReconnect);
+  clearTimeout(staleStatusTimer);
+  if (ws) {
+    ws.onmessage = ws.onclose = ws.onerror = null;
+    ws.close();
+  }
+  offline();
+  try {
+    const value = await fetchSession();
+    if (attempt !== connectionAttempt) return;
+    applySession(value);
+    const response = await fetch('/api/status', {signal:AbortSignal.timeout(3000)});
+    if (!response.ok) throw new Error((await response.json()).message || 'อ่านสถานะสถานีไม่ได้');
+    if (!acceptStatus(attempt, await response.json())) return;
+    ws = new WebSocket((location.protocol === 'https:' ? 'wss://' : 'ws://') + location.host + '/ws/status');
+    ws.onmessage = event => {
+      try { acceptStatus(attempt, JSON.parse(event.data)); }
+      catch { scheduleReconnect(attempt, 500); }
+    };
+    ws.onerror = ws.onclose = () => scheduleReconnect(attempt, 500);
+  } catch (error) {
+    if (attempt !== connectionAttempt) return;
+    write('action-result', translate(error.message));
+    scheduleReconnect(attempt, 1500);
+  }
+}
+route();
+offline();
+restartStatus();
+</script></body></html>

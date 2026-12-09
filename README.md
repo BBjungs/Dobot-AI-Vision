@@ -122,3 +122,4 @@ cp -p backups/pre-studio-runtime/{dashboard.html,__main__.py,cycle.py} dobot_vis
 
 ถ้า Source SHA เป็นค่าเวอร์ชันเดิมตามข้างต้น ให้ใช้คำสั่ง deploy เดิมหลังยืนยัน IP เครื่องควบคุม จากนั้นเช็ก Runtime SHA, รูปแบบหน้าเดิม และ startup Disarmed อีกครั้ง
 # Dobot-AI-Vision
+# Dobot-AI-Vision

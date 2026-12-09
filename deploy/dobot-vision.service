@@ -1,0 +1,24 @@
+[Unit]
+Description=Dobot AI Vision RGB-D station
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+WorkingDirectory=%h/dobot_vision_ws
+RuntimeDirectory=dobot-vision
+RuntimeDirectoryMode=0700
+ExecCondition=/bin/bash -c '! systemctl --user is-active --quiet dobot-magician.service dobot-eye-center-live.service dobot-eye-center-camera.service'
+ExecStart=%h/dobot_vision_ws/deploy/start.sh
+Environment=ROS_DOMAIN_ID=41
+Environment=ROS_AUTOMATIC_DISCOVERY_RANGE=LOCALHOST
+Environment=PYTHONUNBUFFERED=1
+Environment=DOBOT_VISION_WEB_ACCESS=lan_direct
+EnvironmentFile=-%h/dobot_vision_ws/config/dashboard.env
+Restart=always
+RestartSec=5
+TimeoutStopSec=8
+UMask=0077
+
+[Install]
+WantedBy=default.target

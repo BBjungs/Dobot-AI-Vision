@@ -1,0 +1,36 @@
+[12/04 00:31:51.194347][info][36558][Context.cpp:68] Context created with config: default config!
+[12/04 00:31:51.194350][info][36558][Context.cpp:73] Work directory=/home/jetson/dobot_vision_ws, SDK version=v1.10.37-20260707-3f75820
+[12/04 00:31:51.194365][info][36558][LinuxPal.cpp:60] createObPal: create LinuxPal!
+[12/04 00:31:51.212606][warning][36558][OpenNIDeviceInfo.cpp:192] New openni device matched.
+[12/04 00:31:51.212724][info][36558][LinuxPal.cpp:209] Create PollingDeviceWatcher!
+[12/04 00:31:51.212777][info][36558][DeviceManager.cpp:15] Current found device(s): (1)
+[12/04 00:31:51.212782][info][36558][DeviceManager.cpp:24] 	- Name: SV1301S_U3, PID: 0x0614, SN/ID: , Connection: USB3.0
+[12/04 00:31:51.214493][info][36558][OpenNIHostProtocol.cpp:722] Hardware versions: FW=5.8.23 (14), HW=0, Chip=7, Sensor=0, SYS=12
+[12/04 00:31:51.215688][warning][36558][OpenNIHostProtocol.cpp:739] Get usb core type failed!
+[12/04 00:31:51.222923][info][36558][OpenNISensorFirmware.cpp:1192] Sensor serial number:AY2A760003E
+[12/04 00:31:51.225420][info][36558][OpenNISensorFirmware.cpp:1220] Firmware version RD3013
+[12/04 00:31:51.226677][info][36558][OpenNISensorFirmware.cpp:1226] Device frequency 50
+[12/04 00:31:51.529456][warning][36558][OpenNIHostProtocol.cpp:1112] Host Protocol sub cmd not supported!
+[12/04 00:31:51.529469][warning][36558][OpenNISensorFirmware.cpp:153] OpenNI2 camera don't support Watchdog function!
+[12/04 00:31:51.529788][info][36558][AbstractDevice.cpp:120] 	- Firmware version: RD3013
+[12/04 00:31:51.531438][info][36558][OpenNIDevice.cpp:857] Init depth filter params.
+[12/04 00:31:51.531462][info][36558][OpenNIDevice.cpp:41] OpenNI device created! PID: 0x0614, SN: AY2A760003E
+[12/04 00:31:51.531485][info][36558][DeviceManager.cpp:150] Device created successfully! Name: SV1301S_U3, PID: 0x0614, SN/ID: 
+SV1301S_U3 RD3013
+2001 read=1 write=1[12/04 00:31:51.555157][info][36558][OpenNIDevice.cpp:659] Color sensor has been created!
+ current=157 min=1 max=5000 step=1
+2002 read=1 write=1 current=0 min=0 max=100 step=1
+2004 read=1 write=1 current=4600 min=2800 max=6500 step=1
+2005 read=1 write=1 current=0 min=-64 max=64 step=1
+2010 read=1 write=1 current=100 min=72 max=500 step=1
+2009 read=1 write=1 current=32 min=0 max=64 step=1
+2008 read=1 write=1 current=64 min=0 max=128 step=1
+2015 read=1 write=1 current=1 min=0 max=2 step=1
+2012 read=1 write=1 current=0 min=0 max=1 step=1
+2000 read=1 write=1 current=1
+2003 read=1 write=1 current=1
+[12/04 00:31:51.596633][info][36558][OpenNIDevice.cpp:45] OpenNI device destroyed! PID: 0x0614, SN: AY2A760003E
+[12/04 00:31:51.596971][info][36558][VideoSensor.cpp:304] VideoSensor destroyed, @OB_SENSOR_COLOR
+[12/04 00:31:51.626442][info][36558][ObLibuvcDevicePort.cpp:70] uvc_close done.
+[12/04 00:31:51.626461][info][36558][ObLibuvcDevicePort.cpp:71] ~ObLibuvcDevicePort done
+[12/04 00:31:51.630823][info][36558][Context.cpp:84] Context destroyed

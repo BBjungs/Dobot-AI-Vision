@@ -1,0 +1,28 @@
+# Passive evidence from ROS domain 0 before cutover. The new controller does not
+# load this file. These samples do not establish a safe motion profile.
+source: legacy_ros_topics
+camera:
+  usb_vendor_id: '2bc5'
+  color_usb_product_id: '0511'
+  depth_usb_product_id: '0614'
+  info_topic: /camera/color/camera_info
+  optical_frame: camera_color_optical_frame
+  resolution_px: [640, 480]
+  stamp_ns: 1796317138716280064
+  distortion_model: rational_polynomial
+  k: [453.61322021484375, 0, 326.1068420410156, 0, 453.61322021484375, 244.0741729736328, 0, 0, 1]
+  distortion: [0.04573611542582512, -0.06400442868471146, 0.00006130225665401667, -0.00006260898226173595, 0, 0, 0, 0]
+  registered_depth_observed: false
+robot:
+  usb_vendor_id: '10c4'
+  usb_product_id: ea60
+  serial_device: /dev/ttyUSB0
+  tcp_topic: /dobot/tcp_pose
+  tcp_frame: magician_base_link
+  tcp_stamp_ns: 1796317141319131271
+  tcp_xyz_m: [0.18721343994140624, -5.499039801293293e-11, 0.13724191284179688]
+  tcp_orientation_xyzw: [0, 0, -1.468655080389062e-10, 1]
+  joints_topic: /joint_states
+  joints_stamp_ns: 1796317143918848662
+  joints_rad: [-2.937310160778124e-10, 0.3043533730672531, -0.3618434559600923, 0]
+  new_serial_adapter_confirmed: false

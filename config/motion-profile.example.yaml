@@ -1,0 +1,39 @@
+# Copy config/station.yaml to config/station.local.yaml. Replace its motion field
+# with this mapping only after commissioning the station and confirming all values.
+motion:
+  verified: false
+  stop_verified: false
+  tracking_axes_verified: false
+  hand_eye_verified: false
+  tracking_verified: false
+  approach_verified: false
+  port: null
+  camera_frame: null
+  feedback_path: null
+  feedback_max_age_s: null
+  workspace_mm: null             # [[xmin, xmax], [ymin, ymax], [zmin, zmax]]
+  joint_limits_deg: null         # Four firmware joint [min, max] pairs
+  joint_2_minus_3_limits_deg: null # Measured permissible GetPose J2 minus J3 interval
+  kinematics_mm: null            # [upper arm, forearm, shoulder z, radial offset]
+  joint_map: null                # Four rows [direction (+/-1), zero offset in degrees]
+  elbow_branch: null             # +1 or -1
+  model_tolerance_deg: null
+  tool_from_camera: null         # 4x4, color optical -> reported TCP, mm
+  observe_pose_mm_deg: null      # [x, y, z, r] where START is accepted
+  pick_xy_mm: null               # [[xmin, xmax], [ymin, ymax]]
+  pick_surface_z_mm: null        # [min, max] for the measured surface before cup offset
+  place_pose_mm_deg: null        # [x, y, z, r]
+  cup_z_offset_mm: null
+  clearance_mm: null
+  safe_z_mm: null
+  tracking_axes: null           # 3x2, signed corrections from image x/y to base XYZ
+  pid_gains: null               # [[Kp, Ki, Kd] for image x, [Kp, Ki, Kd] for image y]
+  jacobian_probe_mm: null       # Approved distance in each signed base X and Y direction
+  tracking_step_mm: null
+  max_segment_mm: null
+  velocity_mm_s: null
+  acceleration_mm_s2: null
+  move_timeout_s: null
+  tool_mass_g: null
+  part_mass_g: null
+  payload_limit_g: null

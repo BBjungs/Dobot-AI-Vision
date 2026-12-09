@@ -1,0 +1,38 @@
+● dobot-vision.service - Dobot AI Vision RGB-D station
+     Loaded: loaded (/home/jetson/.config/systemd/user/dobot-vision.service; enabled; preset: enabled)
+     Active: active (running) since Fri 2026-12-04 00:13:07 +07; 4min 59s ago
+    Process: 30960 ExecCondition=/bin/bash -c ! systemctl --user is-active --quiet dobot-magician.service dobot-eye-center-live.service dobot-eye-center-camera.service (code=exited, status=0/SUCCESS)
+   Main PID: 30963 (ros2)
+      Tasks: 54 (limit: 8643)
+     Memory: 176.9M (peak: 182.7M)
+        CPU: 8min 20.634s
+     CGroup: /user.slice/user-2002.slice/user@2002.service/app.slice/dobot-vision.service
+             ├─30963 /usr/bin/python3 /opt/ros/jazzy/bin/ros2 launch /home/jetson/dobot_vision_ws/deploy/stack.launch.py
+             ├─30985 /home/jetson/dobot_vision_ws/install/camera/orbbec_camera/lib/orbbec_camera/orbbec_camera_node --ros-args -r __node:=camera -r __ns:=/camera --params-file /home/jetson/dobot_vision_ws/config/orbbec.yaml
+             └─30986 /usr/bin/python3 -m dobot_vision serve --config /home/jetson/dobot_vision_ws/config/station.yaml --socket /run/user/2002/dobot-vision/control.sock
+
+Dec 04 00:13:09 localhost.localdomain start.sh[30963]: [orbbec_camera_node-1] [INFO] [1796317989.864184308] [camera.camera]: enable depth scale ON
+Dec 04 00:13:09 localhost.localdomain start.sh[30963]: [orbbec_camera_node-1] [INFO] [1796317989.864231253] [camera.camera]: Enable color stream
+Dec 04 00:13:09 localhost.localdomain start.sh[30963]: [orbbec_camera_node-1] [INFO] [1796317989.864281303] [camera.camera]: Stream color width: 640 height: 480 fps: 30 format: MJPG
+Dec 04 00:13:09 localhost.localdomain start.sh[30963]: [orbbec_camera_node-1] [INFO] [1796317989.864325241] [camera.camera]: Enable depth stream
+Dec 04 00:13:09 localhost.localdomain start.sh[30963]: [orbbec_camera_node-1] [INFO] [1796317989.864364635] [camera.camera]: Stream depth width: 640 height: 400 fps: 30 format: Y11
+Dec 04 00:13:10 localhost.localdomain start.sh[30963]: [orbbec_camera_node-1] [INFO] [1796317990.343767168] [camera.camera]: Disable frame sync
+Dec 04 00:13:10 localhost.localdomain start.sh[30963]: [orbbec_camera_node-1] [INFO] [1796317990.344029322] [camera.camera]: Setting LDP to OFF
+Dec 04 00:13:10 localhost.localdomain start.sh[30963]: [orbbec_camera_node-1] [INFO] [1796317990.353182070] [camera.camera]: Device SV1301S_U3 connected
+Dec 04 00:13:10 localhost.localdomain start.sh[30963]: [orbbec_camera_node-1] [INFO] [1796317990.353325852] [camera.camera]: Serial number: AY2A760003E
+Dec 04 00:13:10 localhost.localdomain start.sh[30963]: [orbbec_camera_node-1] [INFO] [1796317990.353366909] [camera.camera]: Firmware version: RD3013
+Dec 04 00:13:10 localhost.localdomain start.sh[30963]: [orbbec_camera_node-1] [INFO] [1796317990.353397791] [camera.camera]: Hardware version:
+Dec 04 00:13:10 localhost.localdomain start.sh[30963]: [orbbec_camera_node-1] [INFO] [1796317990.353410623] [camera.camera]: Wrapper version: 1.5.22
+Dec 04 00:13:10 localhost.localdomain start.sh[30963]: [orbbec_camera_node-1] [INFO] [1796317990.353464993] [camera.camera]: SDK version: 1.10.37
+Dec 04 00:13:10 localhost.localdomain start.sh[30963]: [orbbec_camera_node-1] [INFO] [1796317990.353493858] [camera.camera]: device unique id: 2-1.2.2-8
+Dec 04 00:13:10 localhost.localdomain start.sh[30963]: [orbbec_camera_node-1] [INFO] [1796317990.353517891] [camera.camera]: Current node pid: 30985
+Dec 04 00:13:10 localhost.localdomain start.sh[30963]: [orbbec_camera_node-1] [INFO] [1796317990.353531396] [camera.camera]: usb connect type: USB3.0
+Dec 04 00:13:10 localhost.localdomain start.sh[30963]: [orbbec_camera_node-1] [INFO] [1796317990.353544228] [camera.camera]: Start device cost 1017 ms
+Dec 04 00:13:10 localhost.localdomain start.sh[30963]: [orbbec_camera_node-1] [INFO] [1796317990.353557445] [camera.camera]: Initialize device cost 597 ms
+Dec 04 00:13:10 localhost.localdomain start.sh[30963]: [orbbec_camera_node-1] [INFO] [1796317990.464725093] [camera.camera]: Publishing static transform from color to depth
+Dec 04 00:13:10 localhost.localdomain start.sh[30963]: [orbbec_camera_node-1] [INFO] [1796317990.464915532] [camera.camera]: Translation 9.92595, -0.0900426, 0.543805
+Dec 04 00:13:10 localhost.localdomain start.sh[30963]: [orbbec_camera_node-1] [INFO] [1796317990.464958190] [camera.camera]: Rotation -0.000114598, -0.00225556, 0.00272051, 0.999994
+Dec 04 00:13:10 localhost.localdomain start.sh[30963]: [orbbec_camera_node-1] [INFO] [1796317990.465001872] [camera.camera]: Publishing static transform from depth to depth
+Dec 04 00:13:10 localhost.localdomain start.sh[30963]: [orbbec_camera_node-1] [INFO] [1796317990.465035569] [camera.camera]: Translation 0, 0, 0
+Dec 04 00:13:10 localhost.localdomain start.sh[30963]: [orbbec_camera_node-1] [INFO] [1796317990.465062354] [camera.camera]: Rotation 0, 0, 0, 1
+Dec 04 00:13:10 localhost.localdomain start.sh[30963]: [python3-2] INFO:root:Dashboard listening at ('172.30.10.101', 8080), arm disarmed, source SHA-256 6aaa20a76d5dd2593efe9ee0a7d27a1868d063acb08afc65879c7a420f45575e
