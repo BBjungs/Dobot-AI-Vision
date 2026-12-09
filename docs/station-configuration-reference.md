@@ -1,5 +1,81 @@
 # Dobot Magician AI Vision — ที่มาและการตรวจรับ
 
+<!-- configuration audit -->
+## ผลตรวจโครงสร้างการตั้งค่าสถานี
+
+เทียบซอร์สก่อนแก้ `d8c66a5395facee4d32eb0b30bd3f33342f268481ea06d297ac0af05588d3e88` กับ `712a4e6cf62e7ddcdcfbc5ed93c04d2529958b8038be0e9ffbd964cf0a71506e` โดยส่งร่างสถานีเดียวกันเข้า resolver และไม่มี feedback สด ทั้งสองฝั่งนับคีย์เดียวกันด้วยเกณฑ์เดียวกัน จำนวนรายการขึ้นอยู่กับอุปกรณ์และหลักฐานที่ resolver ได้รับ
+
+| หน่วยที่นับ | ก่อน | หลัง |
+|---|---:|---:|
+| พารามิเตอร์ใน inventory.fields | 138 | 126 |
+| ฟิลด์ฐานที่ approved_candidate ต้องใช้สำหรับ Tracking | 15 | 15 |
+| ฟิลด์ Motion ที่ต้องมีสำหรับสถานีนี้เมื่อยังไม่มี Tool Frame (รวมข้อต่อสัมพันธ์ ระยะต่ำสุด ระยะเผื่อ และ Z โต๊ะ) | 19 | 19 |
+| รายการ Tracking ใน measurements_pending ของร่างเดิม | 14 | 10 |
+| คีย์การวัดใน addMeasurements ของหน้า Setup (หนึ่งเวกเตอร์นับหนึ่งรายการ) | 27 | 15 |
+| รายการเฉพาะ Grasp ที่ยังขาด | 7 | 7 |
+| รายการจาก Manufacturer/Engineering Preset ใน reference.* | 36 | 39 |
+| ข้อมูลสถานีที่ผู้ใช้ให้ไว้ซึ่งมีค่าใน inventory | 19 | 19 |
+| ข้อมูลสดจากอุปกรณ์ในรอบตรวจแบบออฟไลน์ | 0 | 0 |
+| รายการที่คำนวณได้จากหลักฐานรอบนี้ | 5 | 6 |
+
+เอาคีย์ Inventory ออก 15 รายการ และย้ายค่ามาตรฐานทางวิศวกรรมสามค่ามาแสดงที่ต้นทาง จำนวนกล่องกรอกจริงแปรตามสถานะและจำนวนแกน ตัวเลข 27 และ 15 นับกลุ่มข้อมูลวัดที่ประกาศด้วยชื่อใน JavaScript ส่วนช่อง XYZ ของ workspace และน้ำหนักส่วนประกอบอยู่นอกตัวเลขนี้ จำนวน required ในตารางนับคีย์ใน motion ที่ต้องมีค่า การยืนยัน interlock, E-stop, ตัวตนอุปกรณ์, น้ำหนัก และการอนุมัติบนคอนโซลเป็นเงื่อนไขเพิ่มเติม
+
+### การใช้งานในโค้ด
+
+| ส่วน | ใช้ข้อมูลเพื่อ |
+|---|---|
+| config/station.yaml | ตั้งค่า HTTP, ROS topics และการประมวลภาพเบื้องต้น เปิด Preview ได้ด้วย motion ว่าง |
+| config/presets/ และ reference.py | โหลดข้อมูลประจำรุ่น สถานี และ engineering defaults สร้างร่างจากข้อมูลที่ทราบและ feedback |
+| robot_model.py | อ่านโมเดล ตรวจกรอบและข้อต่อก่อนใช้คำนวณ workspace การขาดหลักฐานทำให้ผลคำนวณยังว่าง |
+| commissioning.py และ __main__.py | รวมร่างที่บันทึกกับแหล่งข้อมูล ติดตามที่มา ตรวจเงื่อนไขอนุมัติและ identity |
+| station.py | ตรวจค่าที่ใช้กับเส้นทาง ข้อต่อ โต๊ะ และ payload แยกการโหลด grasp geometry จาก motion พื้นฐาน |
+| cycle.py | ตรวจสภาพสดก่อนเคลื่อนที่ Tracking ใช้ RGB และ Jacobian ส่วน Auto Jacobian ใช้ระยะ probe และเป้านิ่ง การหยิบใช้ registered depth และ tool transform |
+| dashboard.html | แสดงการเชื่อมต่อ รายการค้าง กลุ่มตรวจวัด และการตรวจรับ ค่าอัตโนมัติส่งผ่าน resolver |
+
+### การจำแนกรายคีย์ในร่างที่ตรวจ
+
+จัดตามบทบาทของค่าที่ resolver ส่งออก สถานีที่กำหนดโดยผู้ใช้จัดเป็น FIXED สำหรับการติดตั้งนี้และเก็บ provenance เป็น USER_PROVIDED ค่า REQUIRED_MEASUREMENT อาจเติมอัตโนมัติได้ในภายหลังเมื่อยืนยันโมเดลหรือ registration สำเร็จ รายการ AUTO_DETECTED รวมช่องสำหรับค่าอุปกรณ์และโมเดลที่ยังรอผลอ่านสำเร็จ
+
+**FIXED**
+
+`reference.manufacturer`, `reference.model`, `reference.degrees_of_freedom`, `reference.robot_weight_kg`, `reference.base_width_mm`, `reference.base_length_mm`, `reference.max_reach_mm`, `reference.rated_payload_g`, `reference.repeatability_mm`, `reference.rear_arm_length_mm`, `reference.forearm_length_mm`, `reference.illustrated_angular_range_deg`, `reference.manufacturer_joint_limits_deg`, `reference.joint_limits_deg`, `reference.joint_speed_limits`, `reference.joint_speed_test_load_g`, `reference.voltage_vdc`, `reference.current_a`, `reference.maximum_power_w`, `reference.operating_temperature_c`, `reference.suction_cup_diameter_mm`, `reference.suction_nominal_pressure_kpa`, `reference.shoulder_height_reference_mm`, `reference.end_mount_thread`, `reference.end_mount_width_mm`, `reference.end_mount_length_mm`, `station.name`, `station.configuration_mode`, `station.robot_model`, `station.environment`, `station.external_obstacles_reported`, `station.table_same_plane_as_robot_mount`, `tool.type`, `tool.model`, `camera.manufacturer`, `camera.type`, `camera.mounting`, `controller.platform`, `controller.memory_gb`, `controller.ros_version`, `network.station_ip`, `network.controller_ip`, `network.dashboard_port`, `payload.object_weight_g`, `payload.camera_and_mount_weight_g`, `motion.joint_limits_deg`, `motion.payload_limit_g`
+
+**DEFAULT**
+
+`reference.feedback_max_age_s`, `reference.model_tolerance_deg`, `reference.move_timeout_s`, `reference.velocity_mm_s`, `reference.acceleration_mm_s2`, `reference.tracking_step_mm`, `reference.jacobian_probe_mm`, `reference.center_deadband_ratio`, `reference.stability_s`, `reference.centered_frames`, `reference.depth_roi_size_px`, `reference.depth_valid_fraction`, `reference.max_rgb_depth_skew_ms`, `motion_reference.velocity_ratio_percent`, `motion_reference.acceleration_ratio_percent`, `motion.feedback_max_age_s`, `motion.model_tolerance_deg`, `motion.jacobian_probe_mm`, `motion.tracking_step_mm`, `motion.velocity_mm_s`, `motion.acceleration_mm_s2`, `motion.move_timeout_s`
+
+**AUTO_DETECTED**
+
+`device.robot_name`, `device.robot_serial`, `device.firmware`, `device.tcp`, `device.joints`, `device.alarm_bits`, `device.tool_bias_mm`, `device.camera_model`, `device.camera_serial`, `device.camera_firmware`, `device.rgb_frame`, `device.intrinsics`, `device.distortion`, `device.distortion_model`, `device.resolution`, `device.depth_mm_per_unit`, `device.registered_depth_frame`, `model.model_name`, `model.joint_limits_deg`, `model.base_pose_in_station`, `model.active_reference`, `model.tool_frame`, `model.home_joints_deg`, `model.home_link_frames`, `model.first_mesh_bounds_by_link_mm`
+
+**AUTO_CALCULATED**
+
+`payload.known_additional_load_g`, `payload.tool_mass_g`, `payload.total_load_g`, `payload.remaining_payload_g`, `geometry.table_z_candidate_mm`, `geometry.table_z_mm`, `geometry.assembly_drop_mm`, `geometry.clearance_at_pose_mm`, `effective_draft.velocity_mm_s`, `effective_draft.acceleration_mm_s2`, `motion.max_segment_mm`, `motion.tool_mass_g`, `motion.part_mass_g`
+
+**REQUIRED_MEASUREMENT**
+
+`payload.end_effector_weight_g`, `payload.additional_accessories_weight_g`, `motion.feedback_path`, `motion.workspace_mm`, `motion.joint_2_minus_3_limits_deg`, `motion.kinematics_mm`, `motion.joint_map`, `motion.elbow_branch`, `motion.tool_from_camera`, `motion.pick_xy_mm`, `motion.pick_surface_z_mm`, `motion.place_pose_mm_deg`, `motion.cup_z_offset_mm`, `motion.clearance_mm`, `motion.safe_z_mm`, `motion.assembly_drop_mm`, `motion.measured_table_z_mm`, `motion.shoulder_above_mount_mm`, `motion.table_clearance_mm`
+
+**UNUSED**
+
+`jump_reference.jump_height_mm`, `jump_reference.z_limit_mm`, `motion_reference.approach_mode`, `motion_reference.jacobian_mode`, `motion_reference.jacobian_probe_repeats`, `motion_reference.joint_acceleration_deg_s2`, `motion_reference.joint_velocity_deg_s`, `motion_reference.lift_mode`, `motion_reference.maximum_pending_motion_commands`, `motion_reference.tracking_mode`, `vision_reference.automatic_grasp_retries`, `vision_reference.depth_estimator`, `vision_reference.invalid_depth_policy`, `vision_reference.preferred_height`, `vision_reference.preferred_width`
+
+UNUSED ในตารางนี้หมายถึงช่อง config ที่นำออก ค่าบางรายการเคยเป็นเพียงคำอธิบายพฤติกรรมในโค้ด เช่น การใช้ median สำหรับ depth
+
+**รายการรอหลักฐานจากร่างที่ใช้เทียบ**
+
+- Tracking และ payload: `assembly_drop_mm`, `elbow_branch`, `feedback_path`, `joint_2_minus_3_limits_deg`, `joint_map`, `kinematics_mm`, `table_clearance_mm`, `payload.end_effector_weight_g`, `payload.additional_accessories_weight_g`, `weigh_camera_and_mount`
+- Geometry: workspace และ table datum
+- 3D grasp: `clearance_mm`, `cup_z_offset_mm`, `pick_surface_z_mm`, `pick_xy_mm`, `place_pose_mm_deg`, `safe_z_mm`, `tool_from_camera`
+
+### ผลทดสอบและสถานะบริการ
+
+Python regression ผ่าน 47 จาก 49 รายการ รันครบทุก test case ทั้ง LAN Direct และ HTTPS integration หยุดที่การเปิด AF_INET socket ด้วย PermissionError ก่อนถึงการทดสอบเป้าจำลองและ Dynamic Deadband JavaScriptCore smoke ผ่านทุกชุด รวมการโหลด Draft และ Reference ผ่าน API จำลอง
+
+ต้นฉบับและ unit สำรองอยู่ใน `backups/pre-simplify.OLe0hz/` รอบนี้ sandbox เปิด user systemd bus และ netlink socket ไม่ได้ และ HTTP localhost:8080 เชื่อมต่อไม่ได้ Runtime SHA-256 จึงยังตรวจไม่ได้ สถานะ release รอ integration บน Jetson และการยืนยัน SAFE โดยผู้ปฏิบัติงาน สถานะ Tracking และ Grasp รอตรวจรับสถานีจริง
+
+<!-- end configuration audit -->
+
 เมื่อเริ่มบริการ ระบบโหลดโปรไฟล์ประจำสถานี อ่านสถานะ Dobot ผ่าน serial แบบอ่านอย่างเดียว และรับภาพกับ CameraInfo จาก Orbbec ปุ่ม **ตั้งค่าสถานีอัตโนมัติ** อ่านอุปกรณ์อีกครั้ง ตรวจกรอบพิกัด และบันทึกร่างที่ `config/station.commissioning.local.yaml` ผลที่ผ่านการเทียบโมเดลบันทึกได้อัตโนมัติระหว่างเปิดหน้าตั้งค่า ผู้ปฏิบัติงานตรวจท่าสังเกตการณ์และค่าที่ยังขาดในขั้นที่สอง จากนั้นใช้ Guided Auto Jacobian เมื่อได้รับสิทธิ์ Operation Mode การอนุมัติโปรไฟล์ใช้คอนโซล Jetson
 
 ## หลักฐานรายพารามิเตอร์
@@ -17,7 +93,7 @@
 | กล้องและ depth | Orbbec GetDeviceInfo, registered Images, CameraInfo ตัวขับ OrbbecSDK_ROS2 commit 0ea4ab68f5b8ddf22998b7c45d251dc58ea2779e, ob_camera_node.cpp | ตัวขับแปลง depth ด้วย getValueScale ก่อน publish ค่า mm/unit ที่หน้าเว็บเป็นหน่วยภาพ ROS ชื่อ SDK SV1301S_U3 ตรงตาราง 10, ขนาดตัวกล้อง 65.3 × 22.5 × 12.3 mm ดู [รูป 8A, PDF หน้า 17](https://www.sodavision.com/wp-content/uploads/2023/12/2023.07-astra-stereo-s-u3-datasheet-_v2.0_en.pdf#page=17) |
 | Geometry, FK, IK, ขอบเขต และ collision | Dobot-Magician.robot ใน config/ หรือรากโปรเจกต์, robot_model.py | ยังไม่มีไฟล์จริงและ RoboDK ในสภาพแวดล้อมที่ทดสอบ โปรแกรมแสดงสถานะไฟล์และตรวจ SHA ของโมเดลที่ใช้ |
 | Slow tracking, Jacobian, approach และ lift | MOVL ใน magician.py และ cycle.py, packet 81 และ 83 | ฐาน 10 mm/s, 20 mm/s² และ ratio ร่าง 10% ให้คำขอ 1 mm/s และ 2 mm/s² ค่าความเร็วข้อต่อ 10°/s และความเร่ง 20°/s² เป็นข้อมูลร่างสำหรับทบทวน ตัวขับ MOVL ใช้พารามิเตอร์ Cartesian คำสั่ง JUMP 20/150 mm เก็บเฉพาะตัวอย่าง [โปรโตคอล §1.10](https://download.dobot.cc/product-manual/dobot-magician/pdf/en/Dobot-Communication-Protocol-V1.1.5.pdf#page=33) |
-| Vision | พารามิเตอร์ร่างใน preset ทั้งสอง และ vision.py | 640×480 เป็นความละเอียดที่ต้องการ ใช้ความละเอียดจริงจากกล้อง Deadband 2% ต่อแกน, กลาง 5 เฟรม, นิ่ง 2 s, ROI 10×10, median, valid fraction 0.8, skew สูงสุด 50 ms, ปฏิเสธ grasp เมื่อ depth ใช้ไม่ได้, retry 0 |
+| Vision | dobot_magician_v2.yaml, cycle.py และ vision.py | อ่านความละเอียดจริงจากกล้อง Deadband 2% ต่อแกน, กลาง 5 เฟรม, นิ่ง 2 s, ROI 10×10, median, valid fraction 0.8, skew สูงสุด 50 ms, ปฏิเสธ grasp เมื่อ depth ใช้ไม่ได้, retry 0 |
 
 ## โมเดลและการวัด
 
@@ -49,7 +125,7 @@ curl --noproxy '*' -fsS http://127.0.0.1:8080/api/status | /usr/bin/python3 -m j
 
 ผลทดสอบย้อนหลังวันที่ 8 ธันวาคม 2026: Python ผ่าน 42 จาก 44 รายการ ROS integration ทั้ง lan-direct และ https-accounts ถูก sandbox ปฏิเสธการเปิด AF_INET socket ที่ tests/test_ros_integration.py บรรทัด 56 ทดสอบ JavaScriptCore ผ่านทั้งการโหลดร่างจาก API และการเติมฟอร์ม ระบบ sandbox เข้า systemd user bus และ HTTP บนโฮสต์ไม่ได้ จึงยังไม่มีผล deploy, runtime hash หรือผลทดสอบ Motion จริงสำหรับซอร์ส SHA-256 `e21d363fbb32bf82932dd5fd1694288ce8e1ebce384447627f8a778a9d573361`
 
-## ผลตรวจวันที่ 9 ธันวาคม 2026
+## ผลตรวจก่อนลด Configuration วันที่ 9 ธันวาคม 2026
 
 ซอร์สแอปและ preset ให้ SHA-256 `d8c66a5395facee4d32eb0b30bd3f33342f268481ea06d297ac0af05588d3e88` ร่างที่บันทึกเวลา 22:26 มีสถานะ unverified มี firmware 3.7.0, TCP, มุมข้อต่อทั้งสี่, tool bias [0, 0, 0] mm และกล้อง SV1301S_U3 ผลคำนวณย้อนหลังโดยใช้ข้อมูลที่บันทึกมีค่า 101 จาก 139 ช่อง รวม 17 ช่องจาก Dobot/Orbbec/ROS เมื่อรันตัวสร้างร่างโดยไม่มีอุปกรณ์สด มีค่า 83 จาก 138 ช่อง ความต่างของจำนวนช่องทั้งหมดมาจากการเพิ่มมิติตัวกล้องเมื่อจับคู่รุ่นได้
 

@@ -37,10 +37,11 @@ def test_d240730_and_drawing_provenance():
 
 def test_default_assignment_and_inventory_without_feedback():
     draft, view = resolve()
-    assert draft["station_name"] == "Dobot Magician AI Vision"
+    assert draft["station_name"] == "Dobot Open Table Station"
     assert draft["motion"]["joint_limits_deg"][0] == [-90, 90]
     assert draft["vision"]["center_deadband_ratio"] == [.02, .02]
-    assert draft["motion_draft"]["tracking_mode"] == "MOVL" and not draft["jump_reference"]["approved"]
+    assert set(draft["motion_draft"]) == {"velocity_ratio_percent", "acceleration_ratio_percent"}
+    assert "jump_reference" not in draft and "vision_draft" not in draft
     assert draft["table_geometry"] == {"table_z_candidate_mm": -138, "table_z_mm": None, "coordinate_frame_verified": False}
     assert draft["motion"]["workspace_mm"] is None and not draft["motion"]["verified"]
     inventory = view["inventory"]
@@ -207,7 +208,7 @@ def test_fixed_profile_startup_and_reviewed_settings():
     config = yaml.safe_load((CONFIG / "station.yaml").read_text())
     initial = fixed_station_config(config)
     assert initial["configuration_mode"] == "fixed_station"
-    assert initial["station_name"] == "Dobot Magician AI Vision"
+    assert initial["station_name"] == "Dobot Open Table Station"
     assert initial["motion"] is None and initial["vision"]["depth_roi_size_px"] == 10
     assert initial["vision"]["stability_s"] == 2 and initial["vision"]["depth_valid_fraction"] == .80
     assert "depth_roi_size_px" not in config["vision"]
@@ -235,3 +236,13 @@ def test_camera_readback_without_depth_and_implausible_payload():
     assert not draft["payload_scale_confirmed"] and "weigh_camera_and_mount" in view["inventory"]["measurements_pending"]
     payload["payload_parts"]["camera_and_mount_weight_g"] = 48
     assert resolve(payload=payload, state=state)[0]["payload_scale_confirmed"]
+
+def test_station_defaults_survive_draft_reload_without_grasp_fields():
+    first, _ = resolve()
+    second, details = resolve(previous=first)
+    motion = second["motion"]
+    assert motion["move_timeout_s"] == 4 and motion["feedback_max_age_s"] == .25
+    assert motion["model_tolerance_deg"] == 1 and motion["max_segment_mm"] == motion["tracking_step_mm"]
+    assert motion["tool_from_camera"] is None and motion["workspace_mm"] is None
+    assert not motion["verified"] and "feedback_path" in details["inventory"]["measurements_pending"]
+    assert "jacobian_probe_mm" not in details["inventory"]["measurements_pending"]

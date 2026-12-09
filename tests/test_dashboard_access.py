@@ -542,7 +542,7 @@ def test_station_autofill_before_save_and_stale_browser_protection(dashboard):
     session = direct_session(dashboard)
     endpoint = "/api/commissioning-draft"
     before = json.load(dashboard.call(endpoint, base=HTTP, headers=session))
-    assert before["station_name"] == "Dobot Magician AI Vision" and before["revision"] is None
+    assert before["station_name"] == "Dobot Open Table Station" and before["revision"] is None
     assert before["motion"]["velocity_mm_s"] == 10 and not dashboard.draft.exists()
     assert dashboard.cycle.commands.empty()
     saved = dashboard.call(endpoint, {"revision": None, "station_name": "Open table A"}, base=HTTP, headers=session)

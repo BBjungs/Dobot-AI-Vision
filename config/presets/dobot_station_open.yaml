@@ -1,41 +1,20 @@
 # Operator-confirmed installation context. This file is not an active Station profile.
-geometry:
-  shoulder_height_reference_mm: 138.0
-  table_z_candidate_mm: -138.0
-  rear_arm_length_mm: 135.0
-  forearm_length_mm: 147.0
-  base_width_mm: 158.0
-  base_length_mm: 158.0
-  maximum_reach_mm: 320.0
-  source: MANUFACTURER_SPECIFICATION
-  reference_version: "2.3.1"
-  source_section: §2.3.2 Figure 2.5; §2.4.2 Figures 2.9–2.10; §2.3.1 Figure 2.2; Table 2.2
-  source_url: https://download.dobot.cc/DobotStudio-pro/20230816/Dobot%20Magician%20V2%20User%20Guide%20%28DobotLab-based%29%20V2.3.1.pdf#page=15
-  footprint_source_url: https://www.dobot-robots.com/products/education/magician.html
 station:
-  name: Dobot Magician AI Vision
+  name: Dobot Open Table Station
   configuration_mode: fixed_station
   robot_model: Dobot Magician
   environment: open_workspace
   external_obstacles_reported: false
   table_same_plane_as_robot_mount: true
-  workspace_reference: manufacturer_datasheet
-  joint_limits_reference: manual_v2_3_1_conservative
   source_type: USER_PROVIDED
 tool:
   type: suction_cup
   model: dobot_standard
-  diameter_mm: 20.0
-  nominal_vacuum_pressure_kpa: -35.0
-  offset_source: firmware
-  automatic_offset_detection: true
   weight_g: null
   source_url: https://www.dobot-robots.com/products/education/magician.html
 payload:
-  manufacturer_rated_payload_g: 500.0
   camera_and_mount_weight_g: 2.0
   object_weight_g: 2.0
-  known_additional_load_g: 4.0
   verified: false
 camera:
   type: RGB-D
@@ -60,26 +39,8 @@ mounted_bounds_mm:
   camera_enclosure: null
   camera_mount_and_cables: null
 motion_reference:
-  tracking_mode: MOVL
-  jacobian_mode: MOVL
-  approach_mode: MOVL
-  lift_mode: MOVL
-  velocity_mm_s: 10.0
-  acceleration_mm_s2: 20.0
-  tracking_step_mm: 2.0
-  jacobian_probe_mm: 2.0
-  approved: false
-  joint_velocity_deg_s: 10.0
-  joint_acceleration_deg_s2: 20.0
   velocity_ratio_percent: 10.0
   acceleration_ratio_percent: 10.0
-  jacobian_probe_repeats: 2
-  maximum_pending_motion_commands: 1
-jump_reference:
-  jump_height_mm: 20.0
-  z_limit_mm: 150.0
-  source: MANUFACTURER_DEMO_EXAMPLE
-  approved: false
 controller:
   platform: Jetson Orin Nano
   memory_gb: 8
@@ -88,9 +49,3 @@ network:
   station_ip: 172.30.10.101
   controller_ip: 172.30.10.102
   dashboard_port: 8080
-vision_reference:
-  preferred_width: 640
-  preferred_height: 480
-  depth_estimator: median
-  invalid_depth_policy: reject_grasp
-  automatic_grasp_retries: 0

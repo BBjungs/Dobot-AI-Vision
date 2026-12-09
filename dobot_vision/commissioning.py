@@ -125,12 +125,19 @@ def read_draft(path):
     return draft, hashlib.sha256(contents).hexdigest()
 
 
+TRACKING_PROFILE_FIELDS = frozenset({
+    "workspace_mm", "joint_limits_deg", "kinematics_mm", "joint_map", "elbow_branch",
+    "model_tolerance_deg", "feedback_path", "feedback_max_age_s", "tracking_step_mm",
+    "max_segment_mm", "velocity_mm_s", "acceleration_mm_s2", "move_timeout_s",
+    "tool_mass_g", "payload_limit_g",
+})
+
+
 def approved_candidate(draft, cycle):
     """Validate against current readback and retain approvals only for unchanged measurements."""
     motion = draft["motion"]
     observations = draft.get("observations", {})
-    table_fields = {"shoulder_above_mount_mm", "assembly_drop_mm", "table_clearance_mm", "measured_table_z_mm"}
-    required = MEASUREMENTS - GEOMETRY - {"jacobian_probe_mm", "joint_2_minus_3_limits_deg"} - table_fields
+    required = set(TRACKING_PROFILE_FIELDS)
     if draft.get("commissioning_reference_revision"):
         required |= {"joint_2_minus_3_limits_deg"}
     if draft.get("installation_draft"):
@@ -141,9 +148,10 @@ def approved_candidate(draft, cycle):
             required |= {"shoulder_above_mount_mm"}
         parts = draft.get("payload_parts", {})
         totals = payload_totals(parts, load_preset()["parameters"]["rated_payload_g"]["value"])
-        if (totals["total_load_g"] is None or totals["tool_mass_g"] != motion.get("tool_mass_g")
+        if (totals["tool_mass_g"] is None or totals["tool_mass_g"] != motion.get("tool_mass_g")
                 or totals["part_mass_g"] != motion.get("part_mass_g")
-                or totals["remaining_payload_g"] < 0 or totals["total_load_g"] > (motion.get("payload_limit_g") or 0)):
+                or (totals["total_load_g"] if totals["total_load_g"] is not None else totals["tool_mass_g"])
+                    > (motion.get("payload_limit_g") or 0)):
             raise ValueError("Complete and verify the installed payload including accessories and workpiece")
         if draft.get("payload_scale_confirmed") is not True:
             raise ValueError("Weigh the installed camera with its mount and the suction assembly before approval")
@@ -358,12 +366,8 @@ def station_inventory(draft, details, geometry, state, approved):
         for key in keys:
             value = installation[group][key]
             add(f"{group}.{key}", value, "USER_PROVIDED", INSTALLATION_PATH.name)
-    for group in ("motion_reference", "vision_reference", "jump_reference"):
-        for key, value in installation[group].items():
-            if key in ("source", "approved") or key in MOTION_DRAFT_FIELDS:
-                continue
-            add(f"{group}.{key}", draft["motion_draft"].get(key, value) if group == "motion_reference" else value,
-                "ENGINEERING_DRAFT", installation[group].get("source", group))
+    for key, value in draft["motion_draft"].items():
+        add("motion_reference." + key, value, "ENGINEERING_DRAFT", "PTP common ratios")
     for key in ("robot_name", "robot_serial", "firmware", "tcp", "joints", "alarm_bits", "tool_bias_mm",
                 "camera_model", "camera_serial", "camera_firmware", "rgb_frame", "intrinsics", "distortion",
                 "distortion_model", "resolution", "depth_mm_per_unit", "registered_depth_frame"):
@@ -405,8 +409,8 @@ def station_inventory(draft, details, geometry, state, approved):
             continue
         entry = draft["parameter_metadata"][key]
         fields["motion." + key] = entry
-    measured = MEASUREMENTS - GEOMETRY - {"shoulder_above_mount_mm", "measured_table_z_mm",
-                                          "tool_mass_g", "part_mass_g", "workspace_mm"}
+    measured = (TRACKING_PROFILE_FIELDS | {"assembly_drop_mm", "table_clearance_mm", "joint_2_minus_3_limits_deg"}
+                ) - {"tool_mass_g", "workspace_mm"}
     missing = sorted(key for key in measured if draft["motion"].get(key) is None)
     grasp_missing = sorted(key for key in GEOMETRY if draft["motion"].get(key) is None)
     missing += ["payload." + key for key in ("end_effector_weight_g", "additional_accessories_weight_g")

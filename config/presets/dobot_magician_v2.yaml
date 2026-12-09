@@ -72,6 +72,9 @@ parameters:
   end_mount_thread: {<<: *drawing, value: M4, unit: metric}
   end_mount_width_mm: {<<: *drawing, value: 20, unit: mm}
   end_mount_length_mm: {<<: *drawing, value: 41, unit: mm}
+  feedback_max_age_s: {<<: *draft, value: 0.25, unit: s}
+  model_tolerance_deg: {<<: *draft, value: 1, unit: deg}
+  move_timeout_s: {<<: *draft, value: 4, unit: s}
   velocity_mm_s: {<<: *draft, value: 10, unit: mm/s}
   acceleration_mm_s2: {<<: *draft, value: 20, unit: mm/s²}
   tracking_step_mm: {<<: *draft, value: 2, unit: mm}

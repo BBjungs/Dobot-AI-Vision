@@ -205,8 +205,6 @@ def automatic_station_draft(base_config, template, camera_settings, state, previ
                                 measurements, reviews, previous)
     installation = load_installation()
     name = payload.get("station_name", previous.get("station_name", base_config.get("station_name", installation["station"]["name"])))
-    if name == "Dobot Open Table Station" and "station_name" not in payload:
-        name = installation["station"]["name"]
     if not isinstance(name, str) or not name.strip() or len(name) > 100 or not name.isprintable():
         raise ValueError("Invalid station profile name")
     use_vision = payload.get("use_reference_vision", previous.get("use_reference_vision", not approved.get("verified")))
@@ -225,6 +223,9 @@ def automatic_station_draft(base_config, template, camera_settings, state, previ
             motion[key] = default
     if "joint_limits_deg" not in details["suggestions"] and "joint_limits_deg" not in measurements:
         motion["joint_limits_deg"] = None
+    derive_segment = motion.get("max_segment_mm") is None
+    if derive_segment:
+        motion["max_segment_mm"] = motion["tracking_step_mm"]
     # Component masses take precedence over old scalar totals. A missing part stays unknown.
     defaults = {key: installation["payload"][key] for key in ("object_weight_g", "camera_and_mount_weight_g")}
     saved_parts = previous.get("payload_parts", {})
@@ -264,14 +265,10 @@ def automatic_station_draft(base_config, template, camera_settings, state, previ
     parameters = load_preset()["parameters"]
     if use_vision:
         draft["vision"].update({key: parameters[key]["value"] for key in VISION_FIELDS})
-    draft["vision_draft"] = {**installation["vision_reference"],
-                             **{key: parameters[key]["value"] for key in VISION_FIELDS}}
-    draft["motion_draft"] = {**installation["motion_reference"],
-                             **{key: motion[key] for key in MOTION_DRAFT_FIELDS}}
+    draft["motion_draft"] = installation["motion_reference"].copy()
     for key in ("velocity_ratio_percent", "acceleration_ratio_percent"):
         if approved.get(key) is not None:
             draft["motion_draft"][key] = min(draft["motion_draft"][key], approved[key])
-    draft["jump_reference"] = installation["jump_reference"]
     draft["station_information"] = {key: installation[key] for key in ("station", "controller", "network")}
     draft["station_information"]["station"] = installation["station"].copy()
     draft["station_information"]["camera"] = {key: installation["camera"][key] for key in ("manufacturer", "type", "mounting")}
@@ -319,6 +316,8 @@ def automatic_station_draft(base_config, template, camera_settings, state, previ
         metadata["safe_z_mm"].update(source_type="CALCULATED", source_section="Measured pick, place and observation corridor")
     if draft.get("camera_registration"):
         metadata["tool_from_camera"].update(source_type="CALCULATED", source_section="Measured optical/TCP point registration")
+    if derive_segment:
+        metadata["max_segment_mm"].update(source_type="CALCULATED", source_section="Tracking step before station review")
     draft["parameter_metadata"] = metadata
     inventory = station_inventory(draft, details, geometry, state, approved)
     draft["parameter_metadata"].update({key: entry for key, entry in inventory["fields"].items() if not key.startswith("motion.")})
@@ -694,6 +693,13 @@ def web_server(bind, port, cycle, *, auth=None, tls=None, https_origins=(), view
             elif route == "/api/workspace-preview":
                 try:
                     measurements, _ = measured_values(payload)
+                    try:
+                        previous, _ = read_draft(draft_path)
+                    except FileNotFoundError:
+                        previous = {}
+                    state = {**cycle.status(), "frame_samples": cycle.frame_samples}
+                    resolved, _ = automatic_station_draft(base_config, motion_template, cycle.camera.settings, state, previous)
+                    measurements = {**resolved["motion"], **measurements}
                     active = base_config.get("motion") or {}
                     geometry = automatic_geometry({**cycle.status(), "frame_samples": cycle.frame_samples}, measurements)
                     values, bias = apply_automatic_geometry(measurements, geometry, active)
@@ -1013,7 +1019,7 @@ def main():
     current = config["motion"] or {}
 
     def missing_fields(motion):
-        result = [key for key, value in fields.items()
+        result = [key for key, value in fields.items() if key not in {"pid_gains", "tracking_axes", "jacobian_probe_mm"}
                   if motion.get(key) is None or (value is False and motion.get(key) is not True)]
         if motion.get("image_jacobian_px_per_mm") is not None:
             result = [key for key in result if key != "tracking_axes" and key != "pid_gains"]

@@ -89,6 +89,7 @@ const calls=[];
 function el(id) { if (!elements.has(id)) elements.set(id, field()); return elements.get(id); }
 function write(id,text) {el(id).textContent=text;}
 for (const [key, entry] of Object.entries(fixtures['/api/commissioning-reference'].suggestions)) {
+  if (!['joint_limits_deg','kinematics_mm'].includes(key)) continue;
   const values=Array.isArray(entry)?entry.flat():[entry];
   measurementInputs.set(key, {inputs:values.map(()=>field())});
 }
@@ -115,8 +116,8 @@ checks = """
 let result='';
 loadDraft().then(async ()=>{
   assert(calls.join(',')==='/api/commissioning-draft,/api/commissioning-reference');
-  assert(el('station-profile-name').value==='Dobot Magician AI Vision');
-  assert(measurementInputs.get('velocity_mm_s').inputs[0].value==='10');
+  assert(el('station-profile-name').value==='Dobot Open Table Station');
+  assert(!measurementInputs.has('velocity_mm_s') && fixtures['/api/commissioning-draft'].motion.velocity_mm_s===10);
   assert(measurementInputs.get('joint_limits_deg').inputs[0].value==='-90');
   assert(massInputs.get('camera_and_mount_weight_g').value==='2');
   assert(massInputs.get('end_effector_weight_g').value==='');

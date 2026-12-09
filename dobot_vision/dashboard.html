@@ -1118,7 +1118,7 @@ details[open]>summary {
 <button type="button" id="preset-restore" disabled>คืนค่าอ้างอิง</button>
 <button type="button" id="download-observed-profile" disabled>ดาวน์โหลดค่าที่อ่านจากอุปกรณ์</button>
 <div id="advanced-datum"></div>
-<pre id="preset-details"></pre><pre id="preset-hardware"></pre>
+
 <form id="draft-form" class="workspace">
 <details id="workspace-settings"><summary>พื้นที่ทำงานและขีดจำกัดข้อต่อ</summary><div class="detail-body"><p>ขอบเขตที่ตรวจจริงรอบท่าสังเกตการณ์และเส้นทางทดลอง</p>
 <details class="setup-inputs"><summary>ตรวจตัวเลขขอบเขตฉบับร่างหรือปรับให้แคบลง</summary><div class="detail-body actions" id="workspace-fields">
@@ -1132,10 +1132,10 @@ details[open]>summary {
 <div class="actions"><canvas id="workspace-side" width="300" height="180" aria-label="พื้นที่คำนวณมุมด้านข้าง"></canvas>
 <canvas id="workspace-top" width="300" height="180" aria-label="พื้นที่คำนวณมุมด้านบน"></canvas></div>
 </div></div></details>
-<details class="setup-inputs"><summary>ข้อจำกัดการเคลื่อนที่และระยะทดสอบ</summary><div class="detail-body">
-<p>ตรวจความเร็วและระยะที่ทดลองได้จริงในสถานี ค่าความเร็วข้อต่อจากผู้ผลิตอยู่ในรายละเอียดอ้างอิง</p>
+<details class="setup-inputs"><summary>ค่าเริ่มต้นของ Vision</summary><div class="detail-body">
+
 <label><input id="reference-vision" type="checkbox" disabled> ใช้ค่าเริ่มต้นการติดตามและความลึกเมื่ออนุมัติฉบับร่าง</label>
-<div id="tracking-measurements"></div></div></details>
+</div></details>
 <details id="setup-safety"><summary>ความปลอดภัยและน้ำหนักบรรทุก</summary><div class="detail-body">
 <p>ทดสอบปุ่มหยุดฉุกเฉินจริง อินเตอร์ล็อก และการหยุดก่อนตรวจรับ</p><div id="safety-measurements"></div>
 <details class="setup-inputs"><summary>คำนวณน้ำหนักจากส่วนประกอบจริง</summary><div class="detail-body">
@@ -1794,27 +1794,14 @@ addMeasurements('geometry-measurements', [
   ['kinematics_mm', 'ขนาดกลไกที่ตรวจวัด (มม.)', ['แขนบน','แขนล่าง','ความสูงหัวไหล่','ระยะเยื้องแนวรัศมี']],
   ['joint_map', 'ทิศและค่าศูนย์ข้อต่อ', [1,2,3,4].flatMap(j => ['J' + j + ' ทิศ ±1','J' + j + ' ศูนย์ (°)']), 2],
   ['elbow_branch', 'แขนงมุมศอกของกลไก (±1)', ['']],
-  ['model_tolerance_deg', 'ความคลาดเคลื่อนกลไกสูงสุด (°)', ['']],
 ]);
 addMeasurements('safety-measurements', [
   ['assembly_drop_mm', 'ระยะจาก TCP ถึงส่วนต่ำสุดของหัวดูด กล้อง หรือขายึด (มม.)', ['']],
   ['table_clearance_mm', 'ระยะเผื่อพื้นโต๊ะที่ต้องรักษา (มม.)', ['']],
   ['feedback_path', 'พาธข้อมูลอินเตอร์ล็อกและสุญญากาศจริง', ['']],
-  ['feedback_max_age_s', 'อายุสูงสุดของข้อมูลอินเตอร์ล็อก (วินาที)', ['']],
-  ['tool_mass_g', 'มวลเครื่องมือ (กรัม)', ['']],
-  ['payload_limit_g', 'ขีดจำกัดมวลบรรทุก (กรัม)', ['']],
 ]);
 addMeasurements('advanced-datum', [
-  ['shoulder_above_mount_mm', 'ความสูงหัวไหล่เหนือฐาน (มม. · ระบบเติมเมื่อยืนยันกรอบได้)', ['']],
   ['measured_table_z_mm', 'Z โต๊ะที่วัดในกรอบ GetPose (มม. · ใช้เมื่อยืนยันกรอบอัตโนมัติไม่ได้)', ['']],
-]);
-addMeasurements('tracking-measurements', [
-  ['jacobian_probe_mm', 'ระยะทดสอบที่อนุมัติรอบท่าสังเกตการณ์ตาม ±X และ ±Y (มม.)', ['']],
-  ['tracking_step_mm', 'ระยะชดเชยสูงสุดต่อรอบ (มม.)', ['']],
-  ['max_segment_mm', 'ระยะสูงสุดต่อช่วงการเคลื่อนที่ (มม.)', ['']],
-  ['velocity_mm_s', 'ความเร็วที่อนุมัติ (มม./วินาที)', ['']],
-  ['acceleration_mm_s2', 'ความเร่งที่อนุมัติ (มม./วินาที²)', ['']],
-  ['move_timeout_s', 'เวลาสูงสุดต่อช่วง (วินาที)', ['']],
 ]);
 addMeasurements('grasp-measurements', [
   ['pick_xy_mm', 'ขอบเขตพื้นที่หยิบ (มม.)', rangeLabels(['X','Y']), 2],
@@ -1823,10 +1810,7 @@ addMeasurements('grasp-measurements', [
   ['cup_z_offset_mm', 'ระยะเยื้องหัวดูดตามแกน Z (มม.)', ['']],
   ['clearance_mm', 'ระยะยกให้พ้นสิ่งกีดขวาง (มม.)', ['']],
   ['safe_z_mm', 'ระดับ Z ที่ใช้ผ่านพื้นที่หยิบและวาง (มม.)', ['']],
-  ['part_mass_g', 'มวลชิ้นงาน (กรัม)', ['']],
 ]);
-// Mass is resolved from measured components by the server.
-for (const key of ['tool_mass_g','part_mass_g']) measurementInputs.get(key).inputs[0].closest('fieldset').hidden = true;
 const reviewInputs = [...el('grasp-setup').querySelectorAll('input[type=checkbox]')];
 const draftInputs = [...workspaceInputs, ...reviewInputs,
   ...[...measurementInputs.values()].flatMap(({inputs}) => inputs)];
@@ -1909,10 +1893,6 @@ function updatePresetSummary() {
     (total == null ? ' · ยังสรุปน้ำหนักพร้อมชิ้นงานไม่ได้' :
       ' · รวม ' + total.toFixed(1) + ' กรัม · ' +
       (total > rated ? 'เกินพิกัด ' + (total-rated).toFixed(1) : 'เหลือตามพิกัด ' + (rated-total).toFixed(1)) + ' กรัม'));
-  const toolInput = measurementInputs.get('tool_mass_g').inputs[0];
-  const objectInput = measurementInputs.get('part_mass_g').inputs[0];
-  toolInput.value = mountTotal == null ? '' : mountTotal.toFixed(3);
-  if (parts.object_weight_g != null) objectInput.value = parts.object_weight_g;
   const inventory = referenceData.inventory;
   write('preset-count', 'โปรไฟล์ที่โหลด · มีข้อมูล ' + inventory.assigned +
     ' รายการ · ยังขาด ' + inventory.missing + ' รายการ');
@@ -1932,7 +1912,8 @@ function updatePresetSummary() {
 function fillReference(overwrite = false) {
   if (!referenceData) return;
   for (const [key, value] of Object.entries(referenceData.suggestions)) {
-    const inputs = measurementInputs.get(key).inputs;
+    const inputs = measurementInputs.get(key)?.inputs;
+    if (!inputs) continue;
     const previous = inputs.map(input => input.value);
     fillInputs(inputs, value, overwrite);
     inputs.forEach((input, index) => {
@@ -1946,9 +1927,7 @@ function fillReference(overwrite = false) {
 function renderAutomaticGeometry(geometry) {
   if (!geometry) return;
   const frame = geometry.frame;
-  const shoulderInput = measurementInputs.get('shoulder_above_mount_mm').inputs[0];
   const tableInput = measurementInputs.get('measured_table_z_mm').inputs[0];
-  shoulderInput.placeholder = 'ค่าอ้างอิง ' + geometry.shoulder_height_reference_mm + ' มม.';
   tableInput.placeholder = frame && !geometry.draft_frame_conflict && geometry.table_z_mm != null ?
     'คำนวณแล้ว ' + geometry.table_z_mm.toFixed(2) + ' มม.' : 'กรอกค่าที่วัดจริง';
   const measured = tableInput.value;
@@ -1963,7 +1942,7 @@ function renderAutomaticGeometry(geometry) {
     ' มม. · ' + (geometry.assembly_drop_mm == null ? 'ยังขาดขนาดและตำแหน่งติดตั้งครบชุด ให้กรอกระยะต่ำสุดที่วัดจริง' :
       'ส่วนต่ำสุดอยู่ใต้ TCP ' + geometry.assembly_drop_mm.toFixed(1) + ' มม.') +
     (geometry.clearance_at_pose_mm == null ? '' : ' · ระยะถึงโต๊ะ ' + geometry.clearance_at_pose_mm.toFixed(1) + ' มม.'));
-  for (const key of ['kinematics_mm','joint_map','elbow_branch','shoulder_above_mount_mm','assembly_drop_mm']) {
+  for (const key of ['kinematics_mm','joint_map','elbow_branch','assembly_drop_mm']) {
     const {inputs} = measurementInputs.get(key);
     const before = inputs.map(input => input.value);
     fillInputs(inputs, key === 'assembly_drop_mm' ? geometry[key] : frame[key]);
@@ -1997,16 +1976,8 @@ async function readReference(autofill = true) {
     const installation = referenceData.installation;
     if (installation) {
       write('installation-reference', 'ข้อมูลจากผู้ใช้ · ' + installation.station.robot_model + ' · โต๊ะระนาบเดียวกับฐาน · ' +
-        'Orbbec ติดปลายแขน · หัวดูด Dobot มาตรฐาน ' + installation.tool.diameter_mm + ' มม.');
+        'Orbbec ติดปลายแขน · หัวดูด Dobot มาตรฐาน ' + referenceData.parameters.suction_cup_diameter_mm.value + ' มม.');
     }
-    write('preset-details', Object.entries(referenceData.parameters).map(([key, item]) =>
-      key + ' · ' + JSON.stringify(item.value) + ' ' + item.unit + ' · ' + labelledSource(item.source_type) +
-      '\n' + item.source_section).join('\n') +
-      (existingTransform ? '\nมีค่าพิกัดกล้องถึง TCP ที่บันทึกไว้ ช่องว่างจะเก็บค่าเดิม' : ''));
-    write('preset-hardware', JSON.stringify({detected:referenceData.detected,
-      resolved_parameters:referenceData.inventory.fields, saved_field_sources:referenceData.draft_metadata, camera_mass_reference:referenceData.camera_mass_reference,
-      installation_reference:referenceData.installation,
-      automatic_geometry:referenceData.automatic_geometry}, null, 2));
     const parts = referenceData.payload_parts;
     const separateWeights = parts.camera_weight_g != null && parts.camera_mount_weight_g != null;
     const componentDefaults = {
@@ -2014,7 +1985,7 @@ async function readReference(autofill = true) {
         installation?.payload.camera_and_mount_weight_g,
       end_effector_weight_g:installation?.tool.weight_g,
       additional_accessories_weight_g:installation?.payload.additional_accessories_weight_g,
-      object_weight_g:measurementInputs.get('part_mass_g').inputs[0].value || installation?.payload.object_weight_g,
+      object_weight_g:installation?.payload.object_weight_g,
     };
     for (const [key, input] of massInputs) {
       fillInputs([input], Object.hasOwn(parts, key) ? parts[key] : componentDefaults[key]);
@@ -2158,11 +2129,6 @@ async function calculateWorkspace(expand) {
 }
 for (const input of setupInputs) input.addEventListener('input', () => {
   editedSetupInputs.add(input);
-  if (input === measurementInputs.get('part_mass_g').inputs[0]) {
-    const objectWeight = massInputs.get('object_weight_g');
-    objectWeight.value = input.value;
-    editedSetupInputs.add(objectWeight);
-  }
   updatePresetSummary();
 });
 el('capture-place').onclick = () => {

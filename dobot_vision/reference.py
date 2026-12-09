@@ -12,7 +12,8 @@ from .robot_model import model_reference
 
 PRESET_PATH = Path(__file__).resolve().parents[1] / "config/presets/dobot_magician_v2.yaml"
 INSTALLATION_PATH = PRESET_PATH.with_name("dobot_station_open.yaml")
-MOTION_DRAFT_FIELDS = ("velocity_mm_s", "acceleration_mm_s2", "tracking_step_mm", "jacobian_probe_mm")
+MOTION_DRAFT_FIELDS = ("velocity_mm_s", "acceleration_mm_s2", "tracking_step_mm", "jacobian_probe_mm",
+                       "feedback_max_age_s", "model_tolerance_deg", "move_timeout_s")
 VISION_FIELDS = ("center_deadband_ratio", "stability_s", "centered_frames",
                  "depth_roi_size_px", "depth_valid_fraction", "max_rgb_depth_skew_ms")
 PAYLOAD_FIELDS = ("camera_weight_g", "camera_mount_weight_g", "end_effector_weight_g",
@@ -35,7 +36,7 @@ def fixed_station_config(config):
     vision = config["vision"].copy()
     if not (config.get("motion") or {}).get("verified"):
         vision.update({key: parameters[key]["value"] for key in VISION_FIELDS})
-    return {**config, "station_name": station["name"], "configuration_mode": station["configuration_mode"],
+    return {**config, "station_name": config.get("station_name") or station["name"], "configuration_mode": station["configuration_mode"],
             "vision": vision}
 
 
@@ -107,7 +108,7 @@ def reference_details(state, approved, draft):
     matched = bool(fresh and explicit_model_match(robot.get("device_name")))
     lengths = [values["rear_arm_length_mm"], values["forearm_length_mm"]]
     installation = load_installation()
-    suggestions = {field: installation["motion_reference"][field] for field in MOTION_DRAFT_FIELDS}
+    suggestions = {field: values[field] for field in MOTION_DRAFT_FIELDS}
     if installation["station"]["robot_model"] == "Dobot Magician" or matched:
         suggestions.update(joint_limits_deg=values["joint_limits_deg"],
                            kinematics_mm=[*lengths, None, None])
@@ -219,7 +220,12 @@ def estimate_plane(frame):
 
 @lru_cache(maxsize=1)
 def load_installation():
-    return yaml.safe_load(INSTALLATION_PATH.read_text())
+    installation = yaml.safe_load(INSTALLATION_PATH.read_text())
+    parameters = load_preset()["parameters"]
+    geometry = {key: parameters[key]["value"] for key in
+                ("shoulder_height_reference_mm", "rear_arm_length_mm", "forearm_length_mm")}
+    geometry["table_z_candidate_mm"] = -geometry["shoulder_height_reference_mm"]
+    return {**installation, "geometry": geometry}
 
 
 def commissioning_envelope(measurements, pose, tool_bias=None):

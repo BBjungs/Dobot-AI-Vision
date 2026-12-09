@@ -163,7 +163,7 @@ def test_ros_camera_to_web_idle_and_start_rejected(tmp_path, monkeypatch, direct
         wait_for(lambda: all(pub.get_subscription_count() > 0 for pub in (rgb, depth, camera_info)))
         bridge = CvBridge()
         bgr = np.zeros((120, 160, 3), np.uint8)
-        bgr[40:75, 65:95] = (0, 0, 255)
+        bgr[45:76, 65:96] = (0, 0, 255)
 
         def publish(depth_frame, offset=0, present=True):
             stamp = publisher.get_clock().now().to_msg()
