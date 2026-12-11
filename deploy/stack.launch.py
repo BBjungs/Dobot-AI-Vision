@@ -19,8 +19,12 @@ def generate_launch_description():
     app = ExecuteProcess(cmd=["/usr/bin/python3", "-m", "dobot_vision", "serve", "--config", str(profile),
                               "--socket", os.environ["RUNTIME_DIRECTORY"] + "/control.sock"],
                          cwd=str(root), output="screen")
+    providers = []
+    if os.environ.get("DOBOT_VISION_INTERLOCK_GPIO"):
+        providers.append(ExecuteProcess(cmd=["/usr/bin/python3", "-m", "dobot_vision.interlock"],
+                                        cwd=str(root), output="screen", respawn=True, respawn_delay=2))
     return LaunchDescription([
         RegisterEventHandler(OnProcessExit(target_action=app, on_exit=[
             EmitEvent(event=Shutdown(reason="Dashboard exited"))])),
-        camera, app,
+        *providers, camera, app,
     ])

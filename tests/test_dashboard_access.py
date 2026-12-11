@@ -12,6 +12,7 @@ from wsproto import ConnectionType, WSConnection
 from wsproto.events import AcceptConnection, CloseConnection, Request, TextMessage
 import yaml
 
+from deploy import lan_direct
 from deploy.lan_direct import controller_entry
 from dobot_vision import __main__ as web
 from dobot_vision.auth import DashboardAuth, password_hash
@@ -328,6 +329,40 @@ def test_all_ipv4_clients_can_send_commands(dashboard):
         assert dashboard.cycle.commands.get_nowait() == ("connect", None)
 
 
+def test_release_checks_software_without_requiring_vision_or_motion(monkeypatch, capsys):
+    state = {"source_sha256": "deployed", "software_ready": True, "phase": "IDLE",
+             "motion_active": False, "operating_mode": "commissioning", "access": {"direct": True},
+             "configuration_mode": "fixed_station", "monitor_only": False, "stop_unconfirmed": False,
+             "vision_ready": False, "station_verified": False, "tracking_ready": False, "grasp_ready": False}
+    inventory = {"counts": {}, "datasheet": 1, "pending": {}}
+    routes = {
+        "/api/status": state,
+        "/api/session": {"direct": True, "authenticated": True},
+        "/api/commissioning-reference": {"name": "preset", "installation": {"station": {"robot_model": "Dobot"}},
+                                        "parameters": {"max_reach_mm": {"source_version": "D240730"}},
+                                        "inventory": inventory, "station_name": "Dobot"},
+        "/api/commissioning-draft": {"motion": {"verified": False}},
+    }
+    base = "http://127.0.0.1:8080"
+
+    def open_url(url, timeout):
+        path = url.removeprefix(base)
+        if path == "/":
+            return BytesIO((lan_direct.ROOT / "dobot_vision/dashboard.html").read_bytes())
+        return BytesIO(json.dumps(routes[path]).encode())
+
+    ticks = iter(range(30))
+    monkeypatch.setattr(lan_direct, "build_opener", lambda *args: SimpleNamespace(open=open_url))
+    monkeypatch.setattr(lan_direct, "time", SimpleNamespace(monotonic=lambda: next(ticks), sleep=lambda _: None))
+    monkeypatch.setattr(lan_direct, "source_version", lambda: "deployed")
+    assert lan_direct.verify(8080) == 0
+    output = capsys.readouterr().out
+    assert '"software_ready": true' in output and '"tracking_ready": false' in output
+    state["motion_active"] = True
+    with pytest.raises(RuntimeError, match="Unexpected startup state"):
+        lan_direct.verify(8080)
+
+
 def test_enroll_only_the_private_lan_controller():
     bind = "172.30.10.101"
     assert controller_entry(bind, None, "172.30.10.123 42000 172.30.10.101 22") == "172.30.10.123/32"
@@ -442,6 +477,8 @@ def test_direct_lan_commissioning(dashboard, monkeypatch):
     assert saved["motion"]["verified"] is False and cycle.station is None
     assert call("/api/commissioning-draft", {"measurements": {"stop_verified": True}},
                 base=HTTP, headers=session).status == 400
+    assert call("/api/commissioning-draft", {"measurements": {"feedback_path": "/tmp/browser-feedback.json"}},
+                base=HTTP, headers=session).status == 400
     assert call("/api/command", {"command": "operation"}, base=HTTP, headers=session).status == 400
     assert call("/api/command", {"command": "track", "confirmed": True}, base=HTTP, headers=session).status == 409
     assert websocket(dashboard, base=HTTP, origin=HTTP) == 401
@@ -486,6 +523,17 @@ def test_direct_local_authorization_controllers_and_ownership(dashboard, tmp_pat
         direct.select_mode("operation", cycle)
     cycle.monitor_only = False
     station.feedback = lambda: False
+
+    cycle.pose_candidate = station.observe.tolist()
+    result = call("/api/command", {"command": "approve-observation", "confirmed": True},
+                  base=HTTP, headers=first)
+    assert result.status == 200
+    assert cycle.commands.get_nowait() == ("approve-observation", ("review", direct.revision))
+    assert direct.mode == "commissioning" and direct.owner is None
+    blocked = call("/api/command", {"command": "auto-jacobian", "confirmed": True},
+                   base=HTTP, headers=first)
+    assert blocked.status == 409 and cycle.commands.empty()
+    cycle.pose_candidate = None
 
     # Test the production Unix command dispatcher with the console check stubbed.
     monkeypatch.setattr(web, "LocalConsole", lambda: SimpleNamespace(permitted=lambda conn: conn.local))
@@ -542,14 +590,14 @@ def test_station_autofill_before_save_and_stale_browser_protection(dashboard):
     session = direct_session(dashboard)
     endpoint = "/api/commissioning-draft"
     before = json.load(dashboard.call(endpoint, base=HTTP, headers=session))
-    assert before["station_name"] == "Dobot Open Table Station" and before["revision"] is None
+    assert before["station_name"] == "Dobot Magician AI Vision" and before["revision"] is None
     assert before["motion"]["velocity_mm_s"] == 10 and not dashboard.draft.exists()
     assert dashboard.cycle.commands.empty()
     saved = dashboard.call(endpoint, {"revision": None, "station_name": "Open table A"}, base=HTTP, headers=session)
     assert saved.status == 200
     snapshot = dashboard.draft.read_bytes()
     draft = yaml.safe_load(snapshot)
-    assert draft["station_name"] == "Open table A" and draft["payload"]["known_additional_load_g"] == 4
+    assert draft["station_name"] == "Open table A" and draft["payload"]["known_additional_load_g"] is None
     assert draft["station_information"]["network"]["dashboard_port"] == 8080
     assert draft["motion"]["verified"] is False and draft["motion"]["workspace_mm"] is None
     assert dashboard.call(endpoint, {"revision": None, "station_name": "stale"}, base=HTTP, headers=session).status == 409
@@ -633,7 +681,7 @@ def test_automatic_setup_reads_on_worker_and_only_saves_draft(dashboard, monkeyp
         first = setup({"revision": None})
         assert first.status == 200
         result = json.load(first)
-        assert "feedback_path" in result["measurements_pending"]
+        assert "feedback_path" in result["pending"]["device"] and "feedback_path" not in result["measurements_pending"]
         draft = yaml.safe_load(dashboard.draft.read_bytes())
         assert draft["observations"]["current_tcp_mm_deg"] == pose
         assert draft["observations"]["current_joints_deg"] == joints
@@ -643,7 +691,13 @@ def test_automatic_setup_reads_on_worker_and_only_saves_draft(dashboard, monkeyp
         assert draft["motion"]["verified"] is False and cycle.station is None
         assert not draft["table_geometry"]["coordinate_frame_verified"]
         assert setup({"revision": None}).status == 409
-        assert setup({"revision": result["revision"]}).status == 200
+        captured = dashboard.call("/api/commissioning-draft", {"revision":result["revision"], "capture_observation":True},
+                                  base=HTTP, headers=headers)
+        assert captured.status == 200
+        draft = yaml.safe_load(dashboard.draft.read_bytes())
+        assert draft["motion"]["observe_pose_mm_deg"] == pose and not draft["motion"]["verified"]
+        assert draft["observations"]["observation_candidate_joints_deg"] == joints
+        assert setup({"revision": json.load(captured)["revision"]}).status == 200
         assert ports == ["/dev/serial/by-id/test"] and cycle.phase == "IDLE" and cycle.arm is None
     finally:
         cycle.shutdown.set()

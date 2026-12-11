@@ -13,7 +13,7 @@ from .robot_model import model_reference
 PRESET_PATH = Path(__file__).resolve().parents[1] / "config/presets/dobot_magician_v2.yaml"
 INSTALLATION_PATH = PRESET_PATH.with_name("dobot_station_open.yaml")
 MOTION_DRAFT_FIELDS = ("velocity_mm_s", "acceleration_mm_s2", "tracking_step_mm", "jacobian_probe_mm",
-                       "feedback_max_age_s", "model_tolerance_deg", "move_timeout_s")
+                       "feedback_max_age_s", "model_tolerance_deg", "move_timeout_s", "max_segment_mm", "table_clearance_mm")
 VISION_FIELDS = ("center_deadband_ratio", "stability_s", "centered_frames",
                  "depth_roi_size_px", "depth_valid_fraction", "max_rgb_depth_skew_ms")
 PAYLOAD_FIELDS = ("camera_weight_g", "camera_mount_weight_g", "end_effector_weight_g",
@@ -51,6 +51,8 @@ def payload_totals(parts, rated):
         combined = camera + mount
     items = (combined, effector, accessories)
     tool = sum(items) if all(value is not None for value in items) else None
+    if parts.get("tool_mass_g") is not None:
+        tool = parts["tool_mass_g"]
     total = tool + part if tool is not None and part is not None else None
     return {"tool_mass_g": tool, "part_mass_g": part, "total_load_g": total,
             "remaining_payload_g": rated - total if total is not None else None}
@@ -125,8 +127,8 @@ def reference_details(state, approved, draft):
     detected = {}
     rgb_info = (state.get("camera_info") or {}) if state.get("color") else {}
     metrics = (state.get("camera_metrics") or {}) if state.get("rgbd") else {}
-    camera = state.get("camera_controls", {}).get("device") or {}
-    camera_name = camera.get("model") if state.get("color") else None
+    camera = (state.get("camera_controls") or {}).get("device") or {}
+    camera_name = (camera.get("model") if state.get("color") else None) or installation["camera"].get("model")
     camera_mass = preset["camera_mass_references"].get("Astra Stereo S U3" if camera_name == "SV1301S_U3" else camera_name)
     for field, value, unit, section in (
         ("robot_name", robot.get("device_name") if fresh else None, None, "Dobot GetDeviceName"),
@@ -279,42 +281,72 @@ def commissioning_envelope(measurements, pose, tool_bias=None):
             "verification_status": "CALCULATED"}
 
 
-def manufacturer_frame(samples, bias, geometry=None):
-    """Check the manufacturer's zero-shoulder frame without fitting a free translation."""
-    geometry = geometry or load_installation()["geometry"]
-    if bias is None or len(samples) < 3:
-        return None
+def manufacturer_frame_evidence(samples, bias, geometry):
+    """Compare stationary GetPose readings with the documented arm geometry."""
+    evidence = {"count": len(samples), "status": "NEED_TOOL_OFFSET"}
+    if bias is None:
+        return evidence
     bias = np.asarray(bias, dtype=float)
     if bias.shape != (3,) or not np.isfinite(bias).all() or abs(bias[1]) > .001:
-        return None  # The existing Cartesian IK has no tangential-offset term.
+        return {**evidence, "status": "UNSUPPORTED_TOOL_OFFSET"}
     offsets = []
-    joints_seen = []
-    upper = geometry["rear_arm_length_mm"]
-    lower = geometry["forearm_length_mm"]
+    angles = []
+    xy_errors, yaw_errors = [], []
     for pose, joints in samples:
         pose, joints = np.asarray(pose, dtype=float), np.asarray(joints, dtype=float)
         if pose.shape != (4,) or joints.shape != (4,) or not np.isfinite([pose, joints]).all():
-            return None
+            return {**evidence, "status": "INVALID_FEEDBACK"}
         yaw, shoulder, forearm, _ = np.radians(joints)
-        # J2 from vertical; J3 absolute from horizontal in the Magician references.
+        upper, lower = geometry["rear_arm_length_mm"], geometry["forearm_length_mm"]
         radial = upper * math.sin(shoulder) + lower * math.cos(forearm) + bias[0]
+        if radial <= 0:
+            return {**evidence, "status": "FRAME_MISMATCH"}
         expected_z = upper * math.cos(shoulder) - lower * math.sin(forearm) + bias[2]
-        if (radial <= 0 or math.hypot(pose[0] - radial * math.cos(yaw),
-                                     pose[1] - radial * math.sin(yaw)) > 1
-                or abs(math.remainder(pose[3] - joints[0] - joints[3], 360)) > 1):
-            return None
+        xy_errors.append(math.hypot(pose[0] - radial * math.cos(yaw), pose[1] - radial * math.sin(yaw)))
+        yaw_errors.append(abs(math.remainder(pose[3] - joints[0] - joints[3], 360)))
         offsets.append(pose[2] - expected_z)
-        joints_seen.append(joints[1:3])
-    if (np.any(np.ptp(joints_seen, axis=0) < 5) or np.linalg.matrix_rank(joints_seen - np.mean(joints_seen, axis=0)) < 2
-            or max(map(abs, offsets)) > 1
-            or np.ptp(offsets) > .5):
-        return None
+        angles.append(joints[1:3])
+    if not angles:
+        return {**evidence, "status": "NEED_STATIONARY_POSES"}
+    spread = np.ptp(angles, axis=0)
+    evidence.update(joint_span_deg=spread.tolist(), max_xy_error_mm=max(xy_errors),
+                    max_yaw_error_deg=max(yaw_errors), max_z_error_mm=max(map(abs, offsets)),
+                    z_error_span_mm=float(np.ptp(offsets)))
+    if (max(xy_errors) > 1 or max(yaw_errors) > 1 or max(map(abs, offsets)) > 1 or np.ptp(offsets) > .5):
+        return {**evidence, "status": "FRAME_MISMATCH"}
+    if len(angles) < 3:
+        return {**evidence, "status": "NEED_STATIONARY_POSES"}
+    if np.any(spread < 5) or np.linalg.matrix_rank(angles - np.mean(angles, axis=0)) < 2:
+        return {**evidence, "status": "NEED_INDEPENDENT_JOINT_POSES"}
     shoulder_z = float(np.median(offsets))
+    link = [upper, lower, shoulder_z + bias[2], bias[0]]
+    joint_map = [[1, 0], [-1, 90], [-1, 0], [1, 0]]
+    elbow_branch = -1
+    try:
+        joint_error = max(
+            float(np.max(np.abs(inverse_kinematics(pose, link, np.asarray(joint_map), elbow_branch) - joints)))
+            for pose, joints in samples
+        )
+    except RuntimeError:
+        return {**evidence, "status": "FRAME_MISMATCH"}
+    if joint_error > load_preset()["parameters"]["model_tolerance_deg"]["value"]:
+        return {**evidence, "status": "FRAME_MISMATCH", "max_joint_error_deg": joint_error}
+    return {**evidence, "status": "MATCHED", "shoulder_z_mm": shoulder_z,
+            "kinematics_mm": [float(value) for value in link], "joint_map": joint_map,
+            "elbow_branch": elbow_branch, "max_joint_error_deg": joint_error}
+
+
+def manufacturer_frame(samples, bias, geometry=None, *, evidence=None):
+    """Resolve the documented convention only after matching independent poses."""
+    geometry = geometry or load_installation()["geometry"]
+    if evidence is None:
+        evidence = manufacturer_frame_evidence(samples, bias, geometry)
+    if evidence["status"] != "MATCHED":
+        return None
+    shoulder_z = evidence["shoulder_z_mm"]
     return {"shoulder_z_mm": shoulder_z,
             "shoulder_above_mount_mm": geometry["shoulder_height_reference_mm"],
-            "kinematics_mm": [upper, lower, float(shoulder_z + bias[2]), float(bias[0])],
-            "joint_map": [[1, 0], [-1, 90], [-1, 0], [1, 0]],
-            "elbow_branch": -1, "tool_bias_mm": bias.tolist(), "samples": len(samples)}
+            **{key: evidence[key] for key in ("kinematics_mm", "joint_map", "elbow_branch")}, "tool_bias_mm": [float(value) for value in bias], "samples": len(samples)}
 
 
 def mounted_assembly_drop(bounds, bias):
@@ -330,10 +362,12 @@ def mounted_assembly_drop(bounds, bias):
 
 def automatic_geometry(state, measurements=None):
     installation = load_installation()
-    camera = state.get("camera_controls", {}).get("device") or {}
+    camera = (state.get("camera_controls") or {}).get("device") or {}
     dimensions = installation["camera"]["dimensions_mm_by_sdk_name"].get(camera.get("model")) if state.get("color") else None
     samples = state.get("frame_samples", ()) if state.get("robot_feedback_fresh") else ()
-    frame = manufacturer_frame(samples, state.get("tool_bias_mm"), installation["geometry"])
+    bias = state.get("tool_bias_mm")
+    evidence = manufacturer_frame_evidence(samples, bias, installation["geometry"])
+    frame = manufacturer_frame(samples, bias, installation["geometry"], evidence=evidence)
     measurements = measurements or {}
     candidate = state.get("pose_candidate")
     joints = state.get("pose_candidate_joints")
@@ -356,7 +390,7 @@ def automatic_geometry(state, measurements=None):
         frame = None
     result = {"model": model, "alarm_active": alarm_active, "shoulder_height_reference_mm": installation["geometry"]["shoulder_height_reference_mm"],
               "table_z_candidate_mm": installation["geometry"]["table_z_candidate_mm"],
-              "coordinate_frame_verified": frame is not None, "frame": frame, "camera_dimensions": dimensions, "assembly_drop_mm": None}
+              "coordinate_frame_verified": frame is not None, "frame_evidence": evidence, "frame": frame, "camera_dimensions": dimensions, "assembly_drop_mm": None}
     if frame:
         result["table_z_mm"] = (frame["shoulder_z_mm"] - frame["shoulder_above_mount_mm"]
                                 if installation["station"]["table_same_plane_as_robot_mount"] else None)

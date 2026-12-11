@@ -1,4 +1,4 @@
-"""Install LAN Direct on the Jetson and check startup and read-only hardware feedback."""
+"""Install LAN Direct on the Jetson and verify disarmed startup and dashboard readiness."""
 import argparse
 from http.cookiejar import CookieJar
 from ipaddress import IPv4Address
@@ -8,8 +8,8 @@ from pathlib import Path
 import socket
 import subprocess
 import time
-from urllib.error import HTTPError, URLError
-from urllib.request import HTTPCookieProcessor, ProxyHandler, Request, build_opener
+from urllib.error import URLError
+from urllib.request import HTTPCookieProcessor, ProxyHandler, build_opener
 
 import yaml
 
@@ -44,13 +44,8 @@ def verify(port):
     base = f"http://127.0.0.1:{port}"
     opener = build_opener(ProxyHandler({}), HTTPCookieProcessor(CookieJar()))
 
-    def request(path, command=None, csrf=None):
-        if command is None:
-            query = Request(base + path)
-        else:
-            query = Request(base + path, json.dumps({"command": command}).encode(), {
-                "Content-Type": "application/json", "Origin": base, "X-CSRF-Token": csrf})
-        with opener.open(query, timeout=2) as response:
+    def request(path):
+        with opener.open(base + path, timeout=2) as response:
             return json.load(response)
 
     expected = source_version()
@@ -67,8 +62,9 @@ def verify(port):
     else:
         raise RuntimeError("The dashboard did not report the deployed source SHA-256.")
 
-    if (not state["access"].get("direct") or state["operating_mode"] != "commissioning"
-            or state["phase"] != "IDLE" or state["motion_active"] or state["arm_connected"]
+    if (state.get("software_ready") is not True or not state["access"].get("direct")
+            or state["operating_mode"] != "commissioning"
+            or state["phase"] != "IDLE" or state["motion_active"] or state.get("configuration_mode") != "fixed_station"
             or state["monitor_only"] or state["stop_unconfirmed"]):
         raise RuntimeError("Unexpected startup state. Check the effective unit, drop-ins, and dashboard.env.")
     print(f"Runtime SHA-256 {expected}, LAN Direct in Commissioning / IDLE / disarmed", flush=True)
@@ -84,57 +80,46 @@ def verify(port):
     def idle_status():
         state = request("/api/status")
         if (state["phase"] != "IDLE" or state["motion_active"]
-                or state["operating_mode"] != "commissioning"):
+                or state["operating_mode"] != "commissioning" or state["stop_unconfirmed"]):
             raise RuntimeError("Station left disarmed Commissioning during verification.")
         return state
 
-    tcp_error = ""
-    try:
-        request("/api/command", "read-tcp", session["csrf"])
-    except HTTPError as error:
-        with error:
-            tcp_error = json.load(error).get("message", str(error))
-
-    deadline = time.monotonic() + 20
-    while time.monotonic() < deadline:
+    # The release checks the running service in Commissioning Mode. Device
+    # readback and motion approval are separate operator workflows.
+    deadline = time.monotonic() + 5
+    while not state["vision_ready"] and time.monotonic() < deadline:
+        time.sleep(.25)
         state = idle_status()
-        if state["rgbd"] and (tcp_error or (state["robot"].get("tcp") is not None
-                                            and state.get("tool_bias_mm") is not None)):
-            break
-        time.sleep(.5)
 
-    if state["rgbd"]:
-        camera = state["camera_metrics"]
-        print(f"Registered RGB-D {camera['optical_frame']} {camera['resolution']}")
-    else:
-        print("RGB-D unavailable:", state["camera_error"])
     live_reference = request("/api/commissioning-reference")
     inventory = live_reference["inventory"]
     if (live_reference["parameters"]["max_reach_mm"]["source_version"] != "D240730"
             or inventory["datasheet"] <= 0 or request("/api/commissioning-draft")["motion"]["verified"]):
         raise RuntimeError("Runtime does not serve the source-tagged unverified commissioning preset")
     print("Station configuration:", live_reference["station_name"],
-          json.dumps({k: inventory[k] for k in ("counts", "datasheet", "measurements_pending", "acceptance_pending")}),
+          json.dumps({k: inventory[k] for k in ("counts", "datasheet", "pending")}),
           flush=True)
-    tcp = state["robot"].get("tcp")
-    print("TCP:", tcp if tcp is not None else tcp_error or state["robot_error"])
-    joints = state["robot"].get("joints")
-    bias = state.get("tool_bias_mm")
-    print("Joint feedback:", joints)
-    print("Firmware TCP offset:", bias if bias is not None else "unavailable")
-    hardware_ready = state["rgbd"] and tcp is not None and joints is not None and bias is not None
-    if not tcp_error:
-        # Release the serial reader opened by this test, including a read still
-        # pending when verification timed out.
-        request("/api/command", "disconnect", session["csrf"])
-        deadline = time.monotonic() + 5
-        while time.monotonic() < deadline:
-            if not idle_status()["arm_connected"]:
-                break
-            time.sleep(.2)
-        else:
-            raise RuntimeError("Dobot readback did not disconnect after verification.")
-    return int(not hardware_ready)
+    with opener.open(base + "/", timeout=3) as response:
+        if response.read() != (ROOT / "dobot_vision/dashboard.html").read_bytes():
+            raise RuntimeError("Runtime dashboard differs from the workspace.")
+    vision_ready = False
+    if state["vision_ready"]:
+        try:
+            with opener.open(base + "/frame.jpg", timeout=3) as response:
+                vision_ready = (response.headers.get_content_type() == "image/jpeg"
+                                and response.read(2) == b"\xff\xd8")
+        except (URLError, OSError):
+            pass
+    state = idle_status()
+    readiness = {
+        "software_ready": state["software_ready"],
+        "vision_ready": vision_ready and state["vision_ready"],
+        "station_verified": state["station_verified"],
+        "tracking_ready": state["tracking_ready"],
+        "grasp_ready": state["grasp_ready"],
+    }
+    print("Runtime readiness:", json.dumps(readiness), flush=True)
+    return 0
 
 
 def main():

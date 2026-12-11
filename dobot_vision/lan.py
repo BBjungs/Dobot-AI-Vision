@@ -126,10 +126,10 @@ class DirectAccess:
                     raise RuntimeError("Station must be idle and disarmed before selecting Operation Mode")
                 if cycle.station is None:
                     raise RuntimeError(cycle.station_error or "Station Not Verified")
-                if cycle.station.values.get("stop_verified") is not True:
+                if not cycle.station.stop_is_verified:
                     raise RuntimeError("Verify the physical stop and motion stop behavior")
                 try:
-                    if cycle.station.feedback():
+                    if cycle.station.motion_feedback():
                         raise RuntimeError("Vacuum feedback is active")
                 except (OSError, ValueError, RuntimeError) as error:
                     raise RuntimeError(f"Safety Interlock Not Ready: {error}") from error

@@ -1,4 +1,5 @@
 import argparse
+from datetime import datetime, timezone
 from concurrent.futures import Future, TimeoutError as ApprovalTimeout
 import hashlib
 import hmac
@@ -25,7 +26,8 @@ from wsproto.events import AcceptConnection, BytesMessage, CloseConnection, Ping
 from wsproto.utilities import RemoteProtocolError
 
 from .auth import DashboardAuth, ROLES, atomic_write, read_accounts
-from .commissioning import MEASUREMENTS, approved_candidate, draft_parameter_metadata, draft_payload, measured_values, read_draft, station_inventory, calibrated_camera_transform
+from .commissioning import MEASUREMENTS, approved_candidate, draft_parameter_metadata, draft_payload, measured_values, read_draft, reusable_operator_safety, saved_observation, station_inventory, calibrated_camera_transform
+from .interlock import live_feedback_path
 from .lan import DirectAccess, LocalConsole, MODES, PRIVATE_RANGES, TAILSCALE_RANGE
 from .reference import (INSTALLATION_PATH, PRESET_PATH, VISION_FIELDS, apply_automatic_geometry,
                         automatic_geometry, commissioning_envelope, estimate_plane, fixed_station_config, load_installation, load_preset, payload_totals, MOTION_DRAFT_FIELDS,
@@ -124,7 +126,7 @@ def configured_motion(base_config, draft):
 
 def commissioning_draft(base_config, motion_template, camera_settings, state, workspace=None,
                         measurements=None, reviews=None, previous=None):
-    metrics = state["camera_metrics"]
+    metrics = state.get("camera_metrics") or {}
     robot = state["robot"] if state.get("robot_feedback_fresh", state["arm_connected"]) else {}
     camera_info = state.get("camera_info") or {}
     motion = {**motion_template, "camera_frame": metrics.get("optical_frame") or camera_info.get("optical_frame")}
@@ -150,7 +152,7 @@ def commissioning_draft(base_config, motion_template, camera_settings, state, wo
         "rgbd_synchronized": state["rgbd"],
         "camera_metrics": metrics,
         "camera_info": camera_info,
-        "camera_controls": state.get("camera_controls", {}),
+        "camera_controls": state.get("camera_controls") or {},
         "robot_usb_identity": robot.get("port"),
         "robot_name": robot.get("device_name"),
         "tool_bias_mm": state.get("tool_bias_mm") if robot else None,
@@ -162,6 +164,8 @@ def commissioning_draft(base_config, motion_template, camera_settings, state, wo
         "robot_firmware": robot.get("firmware"),
         "current_tcp_mm_deg": robot.get("tcp"),
         "current_joints_deg": robot.get("joints"),
+        "observation_candidate_joints_deg": (state.get("pose_candidate_joints") if state.get("pose_candidate")
+            else (previous or {}).get("observations", {}).get("observation_candidate_joints_deg")),
         "target_px": state.get("target_px"),
         "target_id": state.get("target_id"),
         "target_lock": state.get("target_lock"),
@@ -216,6 +220,9 @@ def automatic_station_draft(base_config, template, camera_settings, state, previ
     motion = draft["motion"]
     for key in sorted(MEASUREMENTS):
         motion.setdefault(key, None)
+    if motion.get("feedback_path") is None:
+        motion["feedback_path"] = live_feedback_path(
+            motion.get("feedback_max_age_s") or details["suggestions"].get("feedback_max_age_s"))
     if motion.get("payload_limit_g") is None:
         motion["payload_limit_g"] = load_preset()["parameters"]["rated_payload_g"]["value"]
     for key, default in details["suggestions"].items():
@@ -223,12 +230,15 @@ def automatic_station_draft(base_config, template, camera_settings, state, previ
             motion[key] = default
     if "joint_limits_deg" not in details["suggestions"] and "joint_limits_deg" not in measurements:
         motion["joint_limits_deg"] = None
-    derive_segment = motion.get("max_segment_mm") is None
-    if derive_segment:
-        motion["max_segment_mm"] = motion["tracking_step_mm"]
-    # Component masses take precedence over old scalar totals. A missing part stays unknown.
     defaults = {key: installation["payload"][key] for key in ("object_weight_g", "camera_and_mount_weight_g")}
-    saved_parts = previous.get("payload_parts", {})
+    saved_parts = dict(previous.get("payload_parts", {}))
+    # Discard the superseded, unweighed 2 g estimate when loading legacy drafts.
+    if saved_parts.get("camera_and_mount_weight_g") == 2 and not previous.get("payload_scale_confirmed"):
+        saved_parts["camera_and_mount_weight_g"] = None
+    reuse_approved_mass = (not saved_parts and approved.get("verified") is True
+                          and approved.get("tool_mass_g") is not None)
+    if reuse_approved_mass:
+        defaults["tool_mass_g"] = approved["tool_mass_g"]
     if saved_parts.get("camera_weight_g") is not None and saved_parts.get("camera_mount_weight_g") is not None:
         defaults["camera_and_mount_weight_g"] = saved_parts["camera_weight_g"] + saved_parts["camera_mount_weight_g"]
     if motion.get("part_mass_g") is not None:
@@ -238,13 +248,30 @@ def automatic_station_draft(base_config, template, camera_settings, state, previ
         parts.setdefault(key, None)
     totals = payload_totals(parts, load_preset()["parameters"]["rated_payload_g"]["value"])
     motion.update(tool_mass_g=totals["tool_mass_g"], part_mass_g=totals["part_mass_g"])
-    confirmed = payload.get("payload_scale_confirmed", previous.get("payload_scale_confirmed") and parts == saved_parts)
+    same_weighing = all(parts.get(key) == saved_parts.get(key) for key in parts)
+    confirmed = payload.get("payload_scale_confirmed",
+                            (previous.get("payload_scale_confirmed") and same_weighing) or
+                            (reuse_approved_mass and not payload.get("payload_parts")))
     minimum_mass = (details["camera_mass_reference"] or {}).get("minimum_camera_weight_g", 0)
-    if (parts.get("camera_and_mount_weight_g") or 0) < minimum_mass:
-        confirmed = False
+    whole = parts.get("tool_mass_g")
+    camera = parts.get("camera_and_mount_weight_g")
+    if camera is None and all(parts.get(k) is not None for k in ("camera_weight_g", "camera_mount_weight_g")):
+        camera = parts["camera_weight_g"] + parts["camera_mount_weight_g"]
+    weighed = whole if whole is not None else camera
+    complete = whole is not None or (parts.get("end_effector_weight_g") or 0) > 0
     draft.update(payload_parts=parts, calculated_payload_fields=["tool_mass_g", "part_mass_g"],
-                 payload_scale_confirmed=(confirmed is True and (parts.get("camera_and_mount_weight_g") or 0) > 0
-                                          and (parts.get("end_effector_weight_g") or 0) > 0))
+                 payload_scale_confirmed=(confirmed is True and complete and (weighed or 0) > 0
+                                          and weighed >= minimum_mass and totals["total_load_g"] is not None))
+    if state.get("pose_candidate") is None and state.get("robot_feedback_fresh"):
+        observation = saved_observation(previous, state["robot"], state.get("tool_bias_mm"))
+        state = {**state, **observation}
+        if not observation:
+            draft["observations"]["observation_candidate_joints_deg"] = None
+    elif state.get("pose_candidate") is None:
+        stored = previous.get("observations", {})
+        if stored.get("observation_candidate_joints_deg") is not None:
+            for key in ("robot_serial", "robot_firmware", "tool_bias_mm"):
+                draft["observations"][key] = stored.get(key)
     geometry = automatic_geometry(state, motion)
     draft["motion"], bias = apply_automatic_geometry(motion, geometry, approved)
     motion = draft["motion"]
@@ -316,8 +343,6 @@ def automatic_station_draft(base_config, template, camera_settings, state, previ
         metadata["safe_z_mm"].update(source_type="CALCULATED", source_section="Measured pick, place and observation corridor")
     if draft.get("camera_registration"):
         metadata["tool_from_camera"].update(source_type="CALCULATED", source_section="Measured optical/TCP point registration")
-    if derive_segment:
-        metadata["max_segment_mm"].update(source_type="CALCULATED", source_section="Tracking step before station review")
     draft["parameter_metadata"] = metadata
     inventory = station_inventory(draft, details, geometry, state, approved)
     draft["parameter_metadata"].update({key: entry for key, entry in inventory["fields"].items() if not key.startswith("motion.")})
@@ -346,7 +371,9 @@ def automatic_station_draft(base_config, template, camera_settings, state, previ
                     if key in details["automatic_values"] and previous.get("motion", {}).get(key) is None]
     details["datum_save_needed"] = datum_ready and (draft["verified_table_datum"] != saved or bool(new_geometry))
     details["new_geometry_fields"] = new_geometry
-    details.update(automatic_geometry=geometry, payload_parts=parts, inventory=inventory, station_name=draft["station_name"])
+    details.update(automatic_geometry=geometry, payload_parts=parts, inventory=inventory, station_name=draft["station_name"],
+                   table_clearance_mm=motion.get("table_clearance_mm"),
+                   measured_component_sum_g=payload_totals({**parts, "tool_mass_g": None}, parameters["rated_payload_g"]["value"])["tool_mass_g"])
     return draft, details
 
 
@@ -688,6 +715,19 @@ def web_server(bind, port, cycle, *, auth=None, tls=None, https_origins=(), view
                     self.reject("Station must be idle and disarmed in commissioning mode", 409)
                     return
                 self.save_draft(session, payload, automatic=True)
+            elif route == "/api/commissioning-draft" and payload.get("capture_observation") is True:
+                if set(payload) != {"revision", "capture_observation"}:
+                    self.reject("Capture requires only the draft revision", 400)
+                    return
+                captured = Future()
+                try:
+                    cycle.request("capture-observation", captured)
+                    pose, joints = captured.result(timeout=8)
+                except (RuntimeError, ApprovalTimeout) as error:
+                    captured.cancel()
+                    self.reject(str(error) or "Observation capture timed out", 409)
+                    return
+                self.save_draft(session, payload, capture=(pose, joints))
             elif route == "/api/teach-frame":
                 self.capture_frame(session)
             elif route == "/api/workspace-preview":
@@ -701,11 +741,13 @@ def web_server(bind, port, cycle, *, auth=None, tls=None, https_origins=(), view
                     resolved, _ = automatic_station_draft(base_config, motion_template, cycle.camera.settings, state, previous)
                     measurements = {**resolved["motion"], **measurements}
                     active = base_config.get("motion") or {}
-                    geometry = automatic_geometry({**cycle.status(), "frame_samples": cycle.frame_samples}, measurements)
+                    if state.get("pose_candidate") is None and state.get("robot_feedback_fresh"):
+                        state.update(saved_observation(resolved, state["robot"], state.get("tool_bias_mm")))
+                    geometry = automatic_geometry(state, measurements)
                     values, bias = apply_automatic_geometry(measurements, geometry, active)
                     result = workspace_preview(values, active)
                     result["automatic_geometry"] = geometry
-                    envelope = commissioning_envelope(values, cycle.pose_candidate, bias)
+                    envelope = commissioning_envelope(values, state.get("pose_candidate"), bias)
                     if envelope["bounds"] and not (geometry["coordinate_frame_verified"]
                             and geometry["model"].get("workspace", {}).get("probe_paths_checked")):
                         envelope = {"bounds": None, "missing": ["verified_model_probe_paths"]}
@@ -738,7 +780,7 @@ def web_server(bind, port, cycle, *, auth=None, tls=None, https_origins=(), view
             self.audit(session, "capture-teach-frame", "ok")
             self.respond("image/jpeg", jpg.tobytes(), frame_stamp=str(frame.stamp))
 
-        def save_draft(self, session, payload, automatic=False):
+        def save_draft(self, session, payload, automatic=False, capture=None):
             try:
                 with DRAFT_LOCK:
                     try:
@@ -751,8 +793,14 @@ def web_server(bind, port, cycle, *, auth=None, tls=None, https_origins=(), view
                     datum_only = payload.get("save_verified_datum") is True
                     if datum_only and set(payload) != {"revision", "save_verified_datum"}:
                         raise ValueError("Datum save requires only the draft revision")
+                    state = {**cycle.status(), "frame_samples": cycle.frame_samples}
+                    if capture and (cycle.phase != "IDLE" or cycle.arm or
+                                    (direct and direct.status(session)["mode"] == "monitor") or
+                                    capture != (state["pose_candidate"], state["pose_candidate_joints"])):
+                        self.reject("Station changed during observation capture", 409)
+                        return
                     draft, details = automatic_station_draft(base_config, motion_template, cycle.camera.settings,
-                        {**cycle.status(), "frame_samples": cycle.frame_samples}, previous, payload)
+                                                            state, previous, payload)
                     if datum_only:
                         if not details["datum_save_needed"]:
                             self.reject("No new verified table datum", 409)
@@ -781,7 +829,7 @@ def web_server(bind, port, cycle, *, auth=None, tls=None, https_origins=(), view
             self.audit(session, "automatic-setup" if automatic else "save-draft", "ok")
             reply = {"accepted": True, "message": "Unverified station draft saved", "revision": revision}
             if automatic:
-                reply["measurements_pending"] = details["inventory"]["measurements_pending"]
+                reply.update(pending=details["inventory"]["pending"], measurements_pending=details["inventory"]["measurements_pending"])
             self.json_response(reply)
 
         def handle_command(self, session, payload):
@@ -812,7 +860,14 @@ def web_server(bind, port, cycle, *, auth=None, tls=None, https_origins=(), view
                                      teach_owner=session.csrf, grant=grant)
 
             try:
-                result = direct.submit_motion(session, submit) if direct and command in MOTION_ROLE_COMMANDS else submit()
+                if direct and command == "approve-observation":
+                    with direct.lock:
+                        if not cycle.station or cycle.pose_candidate is None:
+                            raise RuntimeError("Capture TCP and load the verified station safety profile first")
+                        result = (submit(("review", direct.revision)) if direct.mode == "commissioning"
+                                  else direct.submit_motion(session, submit))
+                else:
+                    result = direct.submit_motion(session, submit) if direct and command in MOTION_ROLE_COMMANDS else submit()
             except RuntimeError as error:
                 result = {"accepted": False, "message": str(error)}
             self.audit(session, command, "accepted" if result.get("accepted", True) else "rejected")
@@ -821,7 +876,8 @@ def web_server(bind, port, cycle, *, auth=None, tls=None, https_origins=(), view
         def web_status(self, session):
             access = self.session_status(session)
             access.pop("csrf")
-            return {**cycle.status(), "access": access, "source_sha256": version}
+            return {**cycle.status(), "access": access, "source_sha256": version,
+                    "configuration_mode": base_config.get("configuration_mode"), "station_name": base_config.get("station_name")}
 
         def websocket(self):
             if self.headers.get("Upgrade", "").lower() != "websocket":
@@ -904,6 +960,7 @@ def web_server(bind, port, cycle, *, auth=None, tls=None, https_origins=(), view
 
 
 def control_server(path, cycle, *, draft_path=None, activate=None):
+    version = source_version()
     console = LocalConsole() if cycle.direct else None
 
     class Handler(StreamRequestHandler):
@@ -918,8 +975,12 @@ def control_server(path, cycle, *, draft_path=None, activate=None):
                         raise RuntimeError("Station draft approval is unavailable")
                     draft, digest = read_draft(draft_path)
                     if command == "review-profile":
-                        reply = {"accepted": True, "revision": digest, "draft": draft}
+                        reply = {"accepted": True, "revision": digest, "draft": draft,
+                                 "existing_safety_review": reusable_operator_safety(draft, cycle.station)}
                     else:
+                        revision, _, assessment = revision.partition(" ")
+                        if assessment not in {"reuse", "with-vacuum", "without-vacuum"}:
+                            raise RuntimeError("Confirm the stop record and the applicable vacuum assessment from approve-profile")
                         if cycle.direct.status(None)["mode"] != "commissioning":
                             raise RuntimeError("Select Commissioning Mode before approving the station profile")
                         if revision != digest:
@@ -929,7 +990,11 @@ def control_server(path, cycle, *, draft_path=None, activate=None):
                         def apply():
                             if read_draft(draft_path)[1] != digest:
                                 raise RuntimeError("The station draft changed. Review its current contents again")
-                            return activate(draft)
+                            review = None
+                            if assessment != "reuse":
+                                review = {"source": "station_operator", "reviewed_at": datetime.now(timezone.utc).isoformat(),
+                                          "draft_sha256": digest, "tracking_without_vacuum": assessment == "without-vacuum"}
+                            return activate(draft, review)
 
                         cycle.request("approve-station-profile", (apply, result))
                         try:
@@ -951,6 +1016,8 @@ def control_server(path, cycle, *, draft_path=None, activate=None):
                     raise RuntimeError("Switch to Commissioning Mode before sending commands")
                 else:
                     reply = command_reply(cycle, command)
+                    if command == "status":
+                        reply["source_sha256"] = version
             except (RuntimeError, OSError, ValueError, KeyError, TypeError, yaml.YAMLError) as error:
                 reply = {"accepted": False, "message": str(error)}
             self.wfile.write(json.dumps(reply).encode() + b"\n")
@@ -984,14 +1051,29 @@ def main():
             if result.get("accepted"):
                 print(yaml.safe_dump(result["draft"], sort_keys=False, allow_unicode=True))
                 print("Confirm hardware revision, firmware joint conventions, coupled limits and collision-free paths.")
-                print("Verify installed mass, centre of gravity, torque, cable clearance, MOVL speed and probe distance.")
+                print("Verify installed mass, centre of gravity, torque, table clearance, cable clearance, MOVL speed and probe distance.")
                 print("Review base and effective packet 81/83 settings, installed assemblies and stop/feedback timeouts.")
-                print("Confirm the physical interlock, emergency stop and stop behavior were tested.")
                 print("Confirm any requested tracking/grasp/approach reviews were completed on this station.")
-                if input('Type APPROVE to save the reviewed profile while disarmed: ').strip() != "APPROVE":
+                existing_review = result.get("existing_safety_review")
+                if existing_review:
+                    print(f"Existing station operator safety acceptance: {existing_review['reviewed_at']}.")
+                    print("Use APPROVE to keep this record when the station safety hardware is unchanged.")
+                    print("If the circuit or equipment changed, obtain the applicable review before renewing the record.")
+                else:
+                    print("Confirm the station operator's existing emergency-stop and physical interlock acceptance applies to this hardware.")
+                print("Use APPROVE WITH VACUUM to record safety acceptance with vacuum monitoring.")
+                print("Use APPROVE WITHOUT VACUUM only after assessing RGB tracking with suction off and an empty cup.")
+                confirmation = input("Enter the applicable approval: ").strip()
+                choices = {"APPROVE WITH VACUUM": "with-vacuum", "APPROVE WITHOUT VACUUM": "without-vacuum"}
+                if existing_review:
+                    choices["APPROVE"] = "reuse"
+                else:
+                    choices["APPROVE"] = "with-vacuum"
+                assessment = choices.get(confirmation)
+                if assessment is None:
                     print("Station profile unchanged")
                     return 1
-                result = send(f"approve-profile {result['revision']}", 30)
+                result = send(f"approve-profile {result['revision']} {assessment}", 30)
         else:
             result = send(args.command)
         print(json.dumps(result, indent=2))
@@ -1037,7 +1119,7 @@ def main():
         config["motion"] = motion
         return missing_fields(motion)
 
-    def activate(draft):
+    def activate(draft, safety_review):
         nonlocal profile, loaded
         with direct.lock:
             cycle.require_idle()
@@ -1045,7 +1127,7 @@ def main():
                 raise RuntimeError("Approve a profile only in disarmed Commissioning Mode with stop confirmed")
             if not draft.get("installation_draft") or draft.get("commissioning_reference_revision", 0) < 2:
                 raise ValueError("Load and save the existing draft in Station Setup to review installed payload and motion settings")
-            station, lab = approved_candidate(draft, cycle)
+            station, lab = approved_candidate(draft, cycle, safety_review=safety_review)
             if cycle.cancel.is_set() or cycle.shutdown.is_set():
                 raise RuntimeError("Station stopped during profile approval")
             if profile.read_text() != loaded:

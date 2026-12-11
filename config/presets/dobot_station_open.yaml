@@ -1,10 +1,11 @@
 # Operator-confirmed installation context. This file is not an active Station profile.
 station:
-  name: Dobot Open Table Station
+  name: Dobot Magician AI Vision
   configuration_mode: fixed_station
   robot_model: Dobot Magician
   environment: open_workspace
   external_obstacles_reported: false
+  external_safety_installed: true
   table_same_plane_as_robot_mount: true
   source_type: USER_PROVIDED
 tool:
@@ -13,13 +14,15 @@ tool:
   weight_g: null
   source_url: https://www.dobot-robots.com/products/education/magician.html
 payload:
-  camera_and_mount_weight_g: 2.0
+  camera_and_mount_weight_g: null
   object_weight_g: 2.0
   verified: false
 camera:
   type: RGB-D
   manufacturer: Orbbec
   mounting: eye_in_hand
+  # Last SDK identification, used only for the draft camera-body estimate.
+  model: SV1301S_U3
   dimensions_mm_by_sdk_name:
     Astra Stereo S U3: &astra_geometry
       size_whd_mm: [65.3, 22.5, 12.3]

@@ -9,7 +9,7 @@ from dobot_vision.cycle import Cycle
 from dobot_vision.commissioning import approved_candidate, GEOMETRY
 from dobot_vision.magician import Magician, packet
 from dobot_vision.reference import (apply_automatic_geometry, commissioning_envelope, estimate_plane, load_preset,
-                                   manufacturer_frame, mounted_assembly_drop, payload_totals, reference_details,
+                                   load_installation, manufacturer_frame, manufacturer_frame_evidence, mounted_assembly_drop, payload_totals, reference_details,
                                    workspace_preview)
 from dobot_vision.station import Station
 from dobot_vision.vision import Stability, Tracker, deproject, fit_image_jacobian, measure_depth, sample_depth, to_robot
@@ -66,19 +66,49 @@ def test_commissioning_approval_requires_real_feedback_and_preserves_separate_po
         poll_robot=lambda: None,
         robot={"tcp": model.observe.tolist(), "joints": model.inverse(model.observe).tolist(),
                "device_serial": "magician-test", "firmware": "3.7.0", "port": values["port"]})
+    evidence = {"source": "station_operator", "reviewed_at": "2026-12-11T14:00:00+00:00",
+                "draft_sha256": "a" * 64, "tracking_without_vacuum": False}
     feedback = tmp_path / "feedback.json"
     feedback.write_text('{"permit": false, "vacuum": false}')
     with pytest.raises(RuntimeError, match="interlock is open"):
-        approved_candidate(draft, cycle)
+        approved_candidate(draft, cycle, safety_review=evidence)
     feedback.write_text('{"permit": true, "vacuum": false}')
-    approved, lab = approved_candidate(draft, cycle)
+    with pytest.raises(ValueError, match="Local station operator acceptance"):
+        approved_candidate(draft, cycle)
+    approved, lab = approved_candidate(draft, cycle, safety_review=evidence)
     assert approved.values["verified"] and approved.values["stop_verified"]
     assert approved.observe is None and approved.image_jacobian is None
     assert approved.grasp_error and lab is None
     assert draft["motion"]["verified"] is False
+
+    cycle.station = approved
+    feedback.write_text('{"permit": true, "vacuum": false}')
+    reused, _ = approved_candidate(draft, cycle)
+    assert reused.operator_safety == approved.operator_safety
+    feedback.write_text('{"permit": false, "vacuum": false}')
+    with pytest.raises(RuntimeError, match="interlock is open"):
+        approved_candidate(draft, cycle)
+    feedback.write_text('{"permit": true, "vacuum": false}')
+    changed = {**draft, "motion": {**draft["motion"], "feedback_path": str(tmp_path / "replacement.json")}}
+    with pytest.raises(ValueError, match="Local station operator acceptance"):
+        approved_candidate(changed, cycle)
+
+    # With recorded joints and a matching tool offset, the local review can reuse the pose.
+    draft["observations"]["observation_candidate_joints_deg"] = cycle.robot["joints"]
+    draft["observations"]["tool_bias_mm"] = [60, 0, -7]
+    cycle.serial_reader = SimpleNamespace(tool_bias=lambda: [60, 0, -7])
+    approved, _ = approved_candidate(draft, cycle, safety_review=evidence)
+    assert approved.observe.tolist() == tracking_only["observe_pose_mm_deg"]
+    assert approved.image_jacobian is None
+    cycle.robot["tcp"] = [180.5, 0, 110, 0]
+    with pytest.raises(RuntimeError, match="Return the arm to the saved observation pose"):
+        approved_candidate(draft, cycle, safety_review=evidence)
+    cycle.robot["tcp"] = model.observe.tolist()
+    cycle.serial_reader = SimpleNamespace(tool_bias=lambda: [60, 0, 0])
+    assert approved_candidate(draft, cycle, safety_review=evidence)[0].observe is None
     cycle.robot["device_serial"] = "different-dobot"
     with pytest.raises(RuntimeError, match="matching Dobot identity"):
-        approved_candidate(draft, cycle)
+        approved_candidate(draft, cycle, safety_review=evidence)
 
 
 def test_tracking_continues_at_center_and_requires_contour_depth():
@@ -123,6 +153,35 @@ def test_verified_reference_requires_identity_and_keeps_workspace_separate(tmp_p
     assert preview["approved_workspace"] == values["workspace_mm"]
 
 
+def test_stationary_frame_collection_retries_offset_and_skips_yaw_duplicates():
+    from dobot_vision.magician import ProtocolError
+
+    cycle = Cycle(SimpleNamespace(settings={"max_age_s": .4}), vision_settings(), None, "")
+    pose = [180, 0, 110, 0]
+    joints = [0, 20, 15, 0]
+
+    def read_offset():
+        if cycle.serial_diagnostics.get("tool_bias_error") is None and cycle.tool_bias_mm is None:
+            raise ProtocolError("Transient firmware read failure")
+        return [0, 0, 0]
+
+    cycle.serial_reader = SimpleNamespace(tool_bias=read_offset, sample=lambda: (np.array(pose), np.array(joints)))
+    cycle.robot = {"connected": True, "tcp": pose, "joints": joints}
+    cycle.robot_still_since = time.monotonic() - 1
+    cycle.collect_stationary_frame()
+    assert cycle.frame_samples == () and cycle.phase == "IDLE"
+    assert "Transient" in cycle.serial_diagnostics["tool_bias_error"]
+    cycle.collect_stationary_frame()
+    assert len(cycle.frame_samples) == 1 and cycle.tool_bias_mm == [0, 0, 0]
+    joints[0] += 8
+    cycle.collect_stationary_frame()
+    assert len(cycle.frame_samples) == 1
+    assert "different stationary J2/J3" in cycle.frame_sampling_state()
+    joints[1] += 6
+    cycle.collect_stationary_frame()
+    assert len(cycle.frame_samples) == 2
+
+
 def test_open_station_envelope_uses_table_datum_and_assembly_clearance(tmp_path):
     values = station_settings(tmp_path)
     values.update(kinematics_mm=[140, 140, 20, 0], joint_2_minus_3_limits_deg=[-120, 120],
@@ -147,6 +206,11 @@ def test_manufacturer_datum_requires_matching_pose_samples_and_keeps_tcp_bias_se
         radial = 135*np.sin(shoulder) + 147*np.cos(forearm) + bias[0]
         z = 135*np.cos(shoulder) - 147*np.sin(forearm) + bias[2] + .25
         samples.append(([radial*np.cos(yaw), radial*np.sin(yaw), z, j1+j4], [j1,j2,j3,j4]))
+    geometry = load_installation()["geometry"]
+    single = manufacturer_frame_evidence(samples[:1], bias, geometry)
+    assert single["status"] == "NEED_STATIONARY_POSES" and single["max_xy_error_mm"] < .001
+    assert manufacturer_frame_evidence(samples[:1] * 3, bias, geometry)["status"] == "NEED_INDEPENDENT_JOINT_POSES"
+    assert manufacturer_frame_evidence(samples, [0., 0., 0.], geometry)["status"] == "FRAME_MISMATCH"
     assert manufacturer_frame(samples[:2], bias) is None
     assert manufacturer_frame(samples, [60., 3., -7.]) is None
     assert manufacturer_frame(samples, [60., 0., 0.]) is None
@@ -282,6 +346,58 @@ def test_color_tracking_profile_does_not_require_grasp_geometry(tmp_path):
     assert proposed["cartesian_mm"] == [5.0, 0.0, 0.0]
     assert cycle.arm is None
     assert cycle.preview_correction(displaced, None)["cartesian_mm"] is None
+
+
+def test_first_jacobian_uses_rgb_and_approved_probe_without_a_tracking_map(tmp_path):
+    values = {key: value for key, value in station_settings(tmp_path).items() if key not in GEOMETRY}
+    values.update(tracking_axes=None, stop_verified=True, jacobian_probe_mm=2,
+                  tracking_step_mm=2, max_segment_mm=2)
+    station = Station(values)
+    rgb = frame()
+    camera = SimpleNamespace(settings={"max_age_s": .4}, rgb=rgb, rgbd=None, fresh=lambda f: f is rgb)
+    cycle = Cycle(camera, vision_settings(), station, "", write_station=lambda _: [])
+    cycle.taught_colors = {"target": vision_settings()["lab"]}
+    cycle.select_color("target", saved=True)
+    cycle.observer_reset.clear()
+    start = station.observe + np.array([.4, 0, 0, 0])
+    cycle.robot = {"connected": True, "tcp": start.tolist()}
+    cycle.robot_updated = time.monotonic()
+    cycle.serial_reader = object()
+    cycle.vision_snapshot = rgb, {"target_id": 1, "color_stable": True}
+    station.feedback = lambda: False
+    assert not cycle.start_blockers("jacobian")
+    assert len(station.jacobian_waypoints(start, start + np.array([-2.4, 0, 0, 0]))) >= 2
+    assert "Jacobian" in cycle.start_blocker("track")
+    assert cycle.start_blockers("grab")
+    station.feedback = lambda: True
+    assert "Vacuum feedback is active" in cycle.start_blockers("jacobian")
+
+
+def test_tracking_without_vacuum_requires_accepted_live_permit(tmp_path):
+    values = station_settings(tmp_path)
+    values.update(robot_serial="robot", robot_firmware="3.7", stop_verified=True)
+    values["operator_safety"] = {
+        "source": "station_operator", "reviewed_at": "2026-12-11T14:00:00+00:00",
+        "draft_sha256": "a" * 64, "tracking_without_vacuum": True,
+        "robot_serial": "robot", "robot_firmware": "3.7", "feedback_path": values["feedback_path"],
+    }
+    station = Station(values)
+    station.feedback_path.write_text('{"permit": true}')
+    assert station.stop_is_verified and station.motion_feedback() is None
+    with pytest.raises(RuntimeError, match="vacuum feedback"):
+        station.motion_feedback(require_vacuum=True)
+    station.feedback_path.write_text('{"permit": true, "vacuum": null}')
+    with pytest.raises(RuntimeError, match="vacuum feedback"):
+        station.motion_feedback()
+    station.feedback_path.write_text('{"permit": false}')
+    with pytest.raises(RuntimeError, match="interlock is open"):
+        station.motion_feedback()
+    station.feedback_path.write_text('{"permit": true}')
+    station.feedback_age = 0
+    with pytest.raises(RuntimeError, match="stale"):
+        station.motion_feedback()
+    values["robot_firmware"] = "3.8"
+    assert not Station(values).stop_is_verified
 
 
 def test_feedback_fails_closed(tmp_path):

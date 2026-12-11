@@ -91,6 +91,8 @@ import json,sys
 s=json.load(sys.stdin)
 if s.get("source_sha256") != sys.argv[1] or not s.get("access", {}).get("direct"):
     sys.exit("Runtime SHA or LAN Direct verification failed.")
+if s.get("software_ready") is not True:
+    sys.exit("Runtime did not report software readiness.")
 print(json.dumps(s, indent=2, ensure_ascii=False))
 ' "$source_sha" <<< "$runtime"
 printf 'Verify HTTP/no-login and the Guided Commissioning view from %s at http://%s:8080\n' "$controller" "$station_ip"

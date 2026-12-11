@@ -125,8 +125,6 @@ class Station:
             raise ValueError("Tracking, kinematic or feedback limit out of range")
         if self.probe is not None and not 1.6 < self.probe <= self.step:
             raise ValueError("Probe distance must exceed two TCP arrival tolerances and stay within the tracking step")
-        if self.probe is not None and not 1 <= self.probe <= self.step:
-            raise ValueError("Jacobian probe must be at least 1 mm and within the approved tracking step")
         self.feedback_path = Path(values["feedback_path"])
         self.port = values["port"]
         if not self.feedback_path.is_absolute() or not self.port.startswith("/dev/serial/by-id/"):
@@ -184,27 +182,70 @@ class Station:
                 or abs(pose[3] - self.observe[3]) > .2):
             raise RuntimeError("TCP is outside the measured image Jacobian envelope")
 
+    def jacobian_waypoints(self, start, end):
+        # Each command reserves the driver's 0.8 mm arrival tolerance.
+        distance = float(np.linalg.norm(end[:3] - start[:3]))
+        count = max(1, math.ceil(distance / (self.max_segment - .8)))
+        waypoints = np.linspace(start, end, count + 1)
+        for previous, target in zip(waypoints, waypoints[1:]):
+            self.check_segment(previous, target)
+        return waypoints[1:]
+
     def jacobian_destinations(self, start):
         destinations = []
         for axis, sign in ((0, 1), (0, -1), (1, 1), (1, -1)):
             offset = self.observe.copy()
             offset[axis] += self.probe * sign
-            self.check_segment(self.observe, offset)
-            self.check_segment(start, offset)
+            self.jacobian_waypoints(start, offset)
+            self.jacobian_waypoints(offset, self.observe)
             destinations.append((axis, sign, offset))
         return destinations
 
     def feedback(self):
+        return self.read_safety_feedback(require_vacuum=True)
+
+    @property
+    def operator_safety(self):
+        evidence = self.values.get("operator_safety")
+        if (isinstance(evidence, dict) and evidence.get("source") == "station_operator"
+                and evidence.get("reviewed_at") and evidence.get("draft_sha256")
+                and evidence.get("feedback_path") == str(self.feedback_path)
+                and evidence.get("robot_serial") and evidence["robot_serial"] == self.values.get("robot_serial")
+                and evidence.get("robot_firmware") == self.values.get("robot_firmware")):
+            return evidence
+        return {}
+
+    @property
+    def stop_is_verified(self):
+        return self.values.get("stop_verified") is True and (
+            "operator_safety" not in self.values or bool(self.operator_safety))
+
+    def motion_feedback(self, require_vacuum=False):
+        if require_vacuum or self.operator_safety.get("tracking_without_vacuum") is not True:
+            return self.feedback()
+        return self.read_safety_feedback(require_vacuum=False)
+
+    def read_safety_feedback(self, require_vacuum):
+        state = self.check_interlock()
+        if "vacuum" not in state and not require_vacuum:
+            return None
+        if type(state.get("vacuum")) is not bool:
+            raise RuntimeError("Live vacuum feedback is required or invalid")
+        return state["vacuum"]
+
+    def check_interlock(self):
         with os.fdopen(os.open(self.feedback_path, os.O_RDONLY | os.O_NONBLOCK)) as source:
             metadata = os.fstat(source.fileno())
             age = time.time() - metadata.st_mtime
             if not stat.S_ISREG(metadata.st_mode) or not 0 <= age <= self.feedback_age:
                 raise RuntimeError("Station feedback is stale")
-            state = json.loads(source.read(1024))
-        if (not isinstance(state, dict) or state.get("permit") is not True
-                or type(state.get("vacuum")) is not bool):
+            raw = source.read(1025)
+        if len(raw) > 1024:
+            raise RuntimeError("Station feedback exceeds the size limit")
+        state = json.loads(raw)
+        if not isinstance(state, dict) or state.get("permit") is not True or "error" in state:
             raise RuntimeError("Station interlock is open or feedback is invalid")
-        return state["vacuum"]
+        return state
 
     def check_joints(self, joints, margin=0):
         joints = np.asarray(joints)

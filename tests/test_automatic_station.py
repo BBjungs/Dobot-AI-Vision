@@ -37,7 +37,7 @@ def test_d240730_and_drawing_provenance():
 
 def test_default_assignment_and_inventory_without_feedback():
     draft, view = resolve()
-    assert draft["station_name"] == "Dobot Open Table Station"
+    assert draft["station_name"] == "Dobot Magician AI Vision"
     assert draft["motion"]["joint_limits_deg"][0] == [-90, 90]
     assert draft["vision"]["center_deadband_ratio"] == [.02, .02]
     assert set(draft["motion_draft"]) == {"velocity_ratio_percent", "acceleration_ratio_percent"}
@@ -67,10 +67,10 @@ def test_prior_approval_and_narrower_limits_survive_autofill():
 
 def test_component_recalculation_and_scale_confirmation():
     first, _ = resolve()
-    assert first["payload"]["known_additional_load_g"] == 4 and first["motion"]["tool_mass_g"] is None
-    second, _ = resolve(first, {"payload_parts": {"end_effector_weight_g": 25, "additional_accessories_weight_g": 0},
+    assert first["payload"]["known_additional_load_g"] is None and first["motion"]["tool_mass_g"] is None
+    second, _ = resolve(first, {"payload_parts": {"camera_and_mount_weight_g": 45, "end_effector_weight_g": 25, "additional_accessories_weight_g": 0},
                                  "payload_scale_confirmed": True})
-    assert second["motion"]["tool_mass_g"] == 27 and second["payload"]["total_load_g"] == 29
+    assert second["motion"]["tool_mass_g"] == 70 and second["payload"]["total_load_g"] == 72
     third, _ = resolve(second, {"payload_parts": {"additional_accessories_weight_g": None}})
     assert third["motion"]["tool_mass_g"] is None and not third["payload_scale_confirmed"]
     third["motion"]["tool_mass_g"] = 27
@@ -208,7 +208,7 @@ def test_fixed_profile_startup_and_reviewed_settings():
     config = yaml.safe_load((CONFIG / "station.yaml").read_text())
     initial = fixed_station_config(config)
     assert initial["configuration_mode"] == "fixed_station"
-    assert initial["station_name"] == "Dobot Open Table Station"
+    assert initial["station_name"] == "Dobot Magician AI Vision"
     assert initial["motion"] is None and initial["vision"]["depth_roi_size_px"] == 10
     assert initial["vision"]["stability_s"] == 2 and initial["vision"]["depth_valid_fraction"] == .80
     assert "depth_roi_size_px" not in config["vision"]
@@ -217,7 +217,7 @@ def test_fixed_profile_startup_and_reviewed_settings():
     draft, details = resolve()
     assert draft["motion"]["payload_limit_g"] == 500 and not draft["payload_scale_confirmed"]
     assert details["inventory"]["fields"]["station.configuration_mode"]["value"] == "fixed_station"
-    assert "feedback_path" in details["inventory"]["measurements_pending"]
+    assert "feedback_path" in details["inventory"]["pending"]["device"]
     assert "tool_from_camera" in details["inventory"]["grasp_measurements_pending"]
     assert "tool_from_camera" not in details["inventory"]["measurements_pending"]
 
@@ -233,7 +233,7 @@ def test_camera_readback_without_depth_and_implausible_payload():
     draft, view = resolve(payload=payload, state=state)
     assert view["detected"]["intrinsics"]["value"] == state["camera_info"]["intrinsics"]
     assert "depth_mm_per_unit" not in view["detected"] and "registered_depth_frame" not in view["detected"]
-    assert not draft["payload_scale_confirmed"] and "weigh_camera_and_mount" in view["inventory"]["measurements_pending"]
+    assert not draft["payload_scale_confirmed"] and "tool_mass_g" in view["inventory"]["pending"]["measurement"]
     payload["payload_parts"]["camera_and_mount_weight_g"] = 48
     assert resolve(payload=payload, state=state)[0]["payload_scale_confirmed"]
 
@@ -244,5 +244,50 @@ def test_station_defaults_survive_draft_reload_without_grasp_fields():
     assert motion["move_timeout_s"] == 4 and motion["feedback_max_age_s"] == .25
     assert motion["model_tolerance_deg"] == 1 and motion["max_segment_mm"] == motion["tracking_step_mm"]
     assert motion["tool_from_camera"] is None and motion["workspace_mm"] is None
-    assert not motion["verified"] and "feedback_path" in details["inventory"]["measurements_pending"]
+    assert not motion["verified"] and "feedback_path" in details["inventory"]["pending"]["device"]
     assert "jacobian_probe_mm" not in details["inventory"]["measurements_pending"]
+
+def test_single_weighing_replaces_component_requirements_and_reloads():
+    state = {**offline_state(), "camera_controls": {"device": {"model": "SV1301S_U3", "serial": "astra"}}}
+    previous, _ = resolve(payload={"payload_parts": {"camera_and_mount_weight_g": 2}})
+    draft, view = resolve(previous, {"payload_parts": {"tool_mass_g": 86}, "payload_scale_confirmed": True}, state)
+    assert draft["payload_scale_confirmed"] and draft["payload"]["total_load_g"] == 88
+    assert draft["payload_parts"]["end_effector_weight_g"] is None
+    assert draft["payload_parts"]["camera_and_mount_weight_g"] is None
+    assert view["inventory"]["pending"]["measurement"] == ["assembly_drop_mm", "measured_table_z_mm"]
+    assert "feedback_path" in view["inventory"]["pending"]["device"]
+    assert "tool_from_camera" in view["inventory"]["pending"]["deferred_grasp"]
+    assert resolve(draft, state=state)[0]["payload_scale_confirmed"]
+    low, _ = resolve(draft, {"payload_parts": {"tool_mass_g": 10}, "payload_scale_confirmed": True}, state)
+    assert not low["payload_scale_confirmed"]
+    cleared, _ = resolve(draft, {"payload_parts": {"tool_mass_g": None}}, state)
+    assert not cleared["payload_scale_confirmed"] and cleared["motion"]["tool_mass_g"] is None
+    heavy, _ = resolve(draft, {"payload_parts": {"tool_mass_g": 499}, "payload_scale_confirmed": True}, state)
+    with pytest.raises(ValueError, match="installed payload"):
+        approved_candidate(heavy, None)
+
+
+def test_fixed_station_reuses_accepted_mass_and_separate_segment_limit():
+    approved = {"verified": True, "tool_mass_g": 85, "part_mass_g": 2,
+                "max_segment_mm": 1.5, "tracking_step_mm": 1, "table_clearance_mm": 19}
+    draft, view = resolve(active=approved, state={**offline_state(), "camera_controls": None, "camera_info": None})
+    assert draft["payload_scale_confirmed"] and draft["payload"]["total_load_g"] == 87
+    assert draft["motion"]["max_segment_mm"] == 1.5 and draft["motion"]["table_clearance_mm"] == 19
+    assert "tool_mass_g" not in view["inventory"]["pending"]["measurement"]
+
+
+def test_hardware_feedback_autofills_only_from_current_gpio_publication(tmp_path, monkeypatch):
+    from dobot_vision.interlock import SETTING, configured_input, publish_once
+
+    monkeypatch.setenv(SETTING, "/dev/gpiochip1:12:high")
+    monkeypatch.setenv("RUNTIME_DIRECTORY", str(tmp_path))
+    assert resolve()[0]["motion"]["feedback_path"] is None
+
+    chip, offset, active, path = configured_input()
+    assert publish_once(path, (chip, offset, active), lambda: 0)
+    draft, _ = resolve()
+    # A real open input identifies the source without allowing motion.
+    assert draft["motion"]["feedback_path"] == str(path)
+    legacy = "/run/station-feedback.json"
+    draft, _ = resolve(active={"verified": True, "feedback_path": legacy})
+    assert draft["motion"]["feedback_path"] == legacy

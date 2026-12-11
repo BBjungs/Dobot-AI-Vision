@@ -13,6 +13,7 @@ import cv2
 import numpy as np
 
 from .magician import Magician, ProtocolError, serial_device
+from .reference import load_installation
 from .station import GRASP_FIELDS, Station
 from .vision import (PID, Stability, Tracker, deproject, fit_image_jacobian,
                      measure_depth, sample_depth, teach_lab, to_robot, tracking_step)
@@ -142,7 +143,7 @@ class Cycle:
         values = self.station.values
         if serial := values.get("camera_serial"):
             controls = getattr(self.camera, "controls", None)
-            camera = controls.status().get("device", {}) if controls else {}
+            camera = (controls.status().get("device") or {}) if controls else {}
             if camera.get("serial") != serial:
                 return "Camera identity differs from the commissioned camera"
         if robot is not None:
@@ -224,7 +225,7 @@ class Cycle:
                 self.station.jacobian_destinations(np.asarray(robot["tcp"]))
             except RuntimeError as error:
                 blockers.append(f"Signed XY probe exceeds the approved workspace or limits ({error})")
-        if self.station.values.get("stop_verified") is not True:
+        if not self.station.stop_is_verified:
             blockers.append("Verify the physical stop and motion stop behavior")
         if mode in ("grab", "approach") and (self.station.grasp_error or
                 self.station.values.get("hand_eye_verified") is not True):
@@ -236,7 +237,7 @@ class Cycle:
         if mode == "grab" and self.station.values.get("approach_verified") is not True:
             blockers.append("Complete the supervised approach trial without suction first")
         try:
-            if self.station.feedback():
+            if self.station.motion_feedback(require_vacuum=grasp):
                 blockers.append("Vacuum feedback is active")
         except (OSError, ValueError, RuntimeError) as error:
             blockers.append(str(error))
@@ -284,10 +285,16 @@ class Cycle:
             "output": None, "cartesian_mm": None, "reason": "Waiting for fresh vision data"}
         robot = self.robot
         robot_fresh = robot["connected"] and time.monotonic() - self.robot_updated <= 1
-        safety = self.station_error or "Physical interlock closed"
+        safety = self.station_error or "Station safety profile unavailable"
+        interlock_closed = False
         if self.station:
             try:
-                self.station.feedback()
+                self.station.check_interlock()
+                interlock_closed = True
+            except (OSError, ValueError, RuntimeError):
+                pass
+            try:
+                safety = "Vacuum feedback is active" if self.station.motion_feedback() else "Physical interlock closed"
             except (OSError, ValueError, RuntimeError) as error:
                 safety = str(error)
         tracking = self.start_blockers("track")
@@ -298,7 +305,7 @@ class Cycle:
                          ("No target detected" if current.get("target_id") is None else ""))
         safety_reason = (safety if not self.station or safety != "Physical interlock closed" else
                          ("Verify physical stop and controller stop behavior"
-                          if self.station.values.get("stop_verified") is not True else ""))
+                          if not self.station.stop_is_verified else ""))
         readiness = {
             "robot": self.robot_error or ("Robot alarm active" if robot.get("alarm_active") else
                                           "" if robot["connected"] else "Connect to read robot feedback"),
@@ -313,8 +320,8 @@ class Cycle:
         grasp_ready = bool(station and not station.grasp_error and station.values.get("hand_eye_verified") is True)
         checks = {
             "workspace": station is not None, "motion_limits": station is not None,
-            "interlock": station is not None and safety == "Physical interlock closed",
-            "stop_verified": bool(station and station.values.get("stop_verified") is True
+            "interlock": interlock_closed,
+            "stop_verified": bool(station and station.stop_is_verified
                                   and not self.stop_unconfirmed),
             "grasp_transform": grasp_ready, "grasp_offset": grasp_ready, "grasp_region": grasp_ready,
             "place_position": grasp_ready,
@@ -323,10 +330,18 @@ class Cycle:
                                       and station.values.get("approach_verified") is True),
         }
         rgb_preview, depth_preview = self.preview, self.depth_preview
+        frame_samples = self.frame_samples
         return {"phase": self.phase, "reason": self.reason, "cycles": self.completed,
                 "color": color, "rgbd": rgbd, "camera_error": "" if rgbd else self.camera.error,
                 "station": self.station_error or "Verified profile loaded",
+                "software_ready": True,
+                "vision_ready": bool(color and rgb_preview and self.camera.fresh(rgb_preview[0])),
+                "tracking_ready": not tracking,
+                "grasp_ready": not grasping,
                 "station_verified": self.station is not None,
+                "operator_stop_verified": bool(checks["stop_verified"] and station.operator_safety),
+                "external_safety_installed": load_installation()["station"].get("external_safety_installed") is True,
+                "tracking_without_vacuum_accepted": bool(station and station.operator_safety.get("tracking_without_vacuum") is True),
                 "station_checks": checks, "robot_feedback_fresh": robot_fresh,
                 "pending_commands": self.commands.qsize(),
                 "calibration_progress": self.calibration_progress,
@@ -385,7 +400,10 @@ class Cycle:
                 "pose_candidate": self.pose_candidate, "jacobian_candidate": self.jacobian_candidate,
                 "pose_candidate_joints": self.pose_joints,
                 "tool_bias_mm": self.tool_bias_mm,
-                "frame_sample_count": len(self.frame_samples),
+                "frame_sample_count": len(frame_samples),
+                "frame_sampling": self.frame_sampling_state(),
+                "frame_joint_span_deg": (np.ptp([joints[1:3] for _, joints in frame_samples], axis=0).tolist()
+                                         if frame_samples else [0.0, 0.0]),
                 "completed_tracking_trials": sorted(self.tracking_trials),
                 "completed_approach_trial": self.approach_passed,
                 "approved_observation_pose": (self.station.observe.tolist() if self.station is not None
@@ -419,6 +437,25 @@ class Cycle:
                 # TCP/joint monitoring remains available on firmware without this read.
                 self.serial_diagnostics["tool_bias_error"] = str(error)
 
+    def frame_sampling_state(self):
+        if self.phase != "IDLE" or self.arm is not None:
+            return "Waiting for disarmed IDLE"
+        if self.serial_reader is None or self.robot.get("tcp") is None:
+            return "Waiting for read-only TCP and joint feedback"
+        if self.robot.get("alarm_active") or self.robot.get("suction"):
+            return "Waiting for clear alarms and suction off"
+        if self.tool_bias_mm is None:
+            return "Waiting for firmware tool offset"
+        if time.monotonic() - self.robot_still_since < .5:
+            return "Waiting for the arm to settle"
+        if not self.new_frame_angles(self.robot.get("joints", ())):
+            return "Waiting for a different stationary J2/J3 combination"
+        return "Collecting stationary TCP and joints"
+
+    def new_frame_angles(self, joints):
+        return len(joints) == 4 and all(math.dist(joints[1:3], saved[1][1:3]) >= 1
+                                       for saved in self.frame_samples)
+
     def read_tool_reference(self):
         if self.serial_reader is None or self.robot.get("tcp") is None:
             return
@@ -428,6 +465,7 @@ class Cycle:
             self.tool_bias_mm = None
             self.frame_samples = ()
             raise
+        self.serial_diagnostics.pop("tool_bias_error", None)
         if self.tool_bias_mm != bias:
             self.frame_samples = ()
         self.tool_bias_mm = bias
@@ -437,9 +475,16 @@ class Cycle:
         if (time.monotonic() - self.robot_still_since < .5 or math.dist(pose, self.robot["tcp"]) > .15
                 or math.dist(joints, self.robot["joints"]) > .2):
             return
-        observation = (pose.tolist(), joints.tolist())
-        if not any(math.dist(observation[1], saved[1]) < 1 for saved in self.frame_samples):
-            self.frame_samples = (*self.frame_samples[-5:], observation)
+        if self.new_frame_angles(joints):
+            self.frame_samples = (*self.frame_samples[-5:], (pose.tolist(), joints.tolist()))
+
+    def collect_stationary_frame(self):
+        if self.frame_sampling_state() not in ("Waiting for firmware tool offset", "Collecting stationary TCP and joints"):
+            return
+        try:
+            self.read_tool_reference()
+        except (OSError, ProtocolError) as error:
+            self.serial_diagnostics["tool_bias_error"] = str(error)
 
     def open_readback(self):
         if self.serial_reader is not None:
@@ -477,9 +522,11 @@ class Cycle:
     def poll_robot(self):
         try:
             previous = self.robot.get("tcp")
+            previous_joints = self.robot.get("joints")
             current = self.serial_reader.status()
             now = time.monotonic()
-            if previous is None or math.dist(previous, current["tcp"]) > 0.15:
+            if (previous is None or previous_joints is None or math.dist(previous, current["tcp"]) > .15
+                    or math.dist(previous_joints, current["joints"]) > .2):
                 self.robot_still_since = now
             self.robot = current
             self.robot_updated = now
@@ -499,6 +546,7 @@ class Cycle:
         self.robot = {"connected": False}
         self.tool_bias_mm = None
         self.frame_samples = ()
+        self.pose_candidate = self.pose_joints = None
 
     def check(self):
         if self.cancel.is_set() or self.shutdown.is_set():
@@ -507,7 +555,9 @@ class Cycle:
             raise RuntimeError(reason)
         if reason := self.identity_blocker():
             raise RuntimeError(reason)
-        vacuum = self.station.feedback()
+        vacuum = self.station.motion_feedback(require_vacuum=self.needs_depth(self.mode))
+        if vacuum is None and self.arm is not None:
+            self.arm.require_suction_off()
         if self.carrying and not vacuum:
             raise RuntimeError("Vacuum lost while carrying a part")
         if vacuum and not self.needs_depth(self.mode):
@@ -684,8 +734,10 @@ class Cycle:
         self.poll_robot()
         if self.robot.get("tcp") is None or self.robot.get("alarm_active") or self.robot.get("suction"):
             raise RuntimeError("Capture requires valid TCP, clear alarms and suction off")
-        self.pose_candidate = self.robot["tcp"]
-        self.pose_joints = self.robot["joints"]
+        vectors = [np.asarray(self.robot.get(key), dtype=float) for key in ("tcp", "joints")]
+        if any(v.shape != (4,) or not np.isfinite(v).all() for v in vectors):
+            raise RuntimeError("Capture requires four finite TCP coordinates and four joint angles")
+        self.pose_candidate, self.pose_joints = (v.tolist() for v in vectors)
         self.reason = "Review the captured TCP and approve the physical observation pose"
 
     def approve_observation(self):
@@ -700,8 +752,11 @@ class Cycle:
                 or math.dist(current, self.pose_candidate) > .2
                 or (self.pose_joints is not None and math.dist(self.robot["joints"], self.pose_joints) > .2)):
             raise RuntimeError("TCP changed after capture. Capture the observation pose again")
-        if self.station.feedback():
+        if reason := self.identity_blocker(self.robot):
+            raise RuntimeError(reason)
+        if self.station.motion_feedback():
             raise RuntimeError("Vacuum feedback must be off")
+        self.station.check_pose(current)
         self.station.check_joints(self.robot["joints"])
         if np.max(np.abs(self.station.inverse(current) - self.robot["joints"])) > self.station.kinematic_tolerance:
             raise RuntimeError("Dobot actual joints disagree with the commissioned model")
@@ -722,7 +777,7 @@ class Cycle:
         result = self.jacobian_candidate
         if not result or not self.station or self.write_station is None:
             raise RuntimeError("Complete a successful supervised Jacobian trial first")
-        if self.station.feedback():
+        if self.station.motion_feedback():
             raise RuntimeError("Vacuum feedback must be off")
         self.update_station({
             "image_jacobian_px_per_mm": result["matrix"],
@@ -782,7 +837,8 @@ class Cycle:
                 raise RuntimeError("TCP drifted from the approved observation pose")
             if reference_pixel is None:
                 reference_pixel = pixel_before
-            self.move(offset, follow=True)
+            for waypoint in self.station.jacobian_waypoints(before, offset):
+                self.move(waypoint, follow=True)
             end, pixel_end = self.probe_sample()
             if abs(end[3] - before[3]) > .15:
                 raise RuntimeError("TCP yaw changed during a translation probe")
@@ -793,7 +849,8 @@ class Cycle:
             self.log_motion("jacobian_probe", **sample)
             samples.append(sample)
             actual_excursions.append(sign * (end[axis] - center[axis]))
-            self.move(center, follow=True)
+            for waypoint in self.station.jacobian_waypoints(end, center):
+                self.move(waypoint, follow=True)
             _, returned_pixel = self.probe_sample()
             if math.dist(reference_pixel, returned_pixel) > 2:
                 raise RuntimeError("Pixel baseline drifted after returning to the observation pose")
@@ -1002,7 +1059,14 @@ class Cycle:
                         elif command == "save-color":
                             self.save_color()
                         elif command == "capture-observation":
-                            self.capture_observation()
+                            if value is None:
+                                self.capture_observation()
+                            elif value.set_running_or_notify_cancel():
+                                try:
+                                    self.capture_observation()
+                                    value.set_result((self.pose_candidate, self.pose_joints))
+                                except Exception as error:
+                                    value.set_exception(RuntimeError(str(error)))
                         elif command == "approve-station-profile":
                             activate, result = value
                             if result.set_running_or_notify_cancel():
@@ -1011,11 +1075,15 @@ class Cycle:
                                 except Exception as error:
                                     result.set_exception(error)
                         elif command in ("approve-observation", "save-jacobian"):
-                            if self.direct and (self.monitor_only or self.cancel.is_set()
-                                                or not self.direct.allows_grant(value)):
-                                raise RuntimeError("Station authorization changed before approval")
-                            (self.approve_observation if command == "approve-observation"
-                             else self.approve_jacobian)()
+                            with self.direct.lock if self.direct else nullcontext():
+                                if self.direct:
+                                    review = (command == "approve-observation" and self.direct.mode == "commissioning"
+                                              and value == ("review", self.direct.revision))
+                                    if (self.monitor_only or self.cancel.is_set() or self.stop_unconfirmed or
+                                            not (review or self.direct.allows_grant(value))):
+                                        raise RuntimeError("Station authorization changed before approval")
+                                (self.approve_observation if command == "approve-observation"
+                                 else self.approve_jacobian)()
                         elif command == "motion":
                             if self.direct:
                                 self.start(*value)
@@ -1038,11 +1106,8 @@ class Cycle:
                         self.reason = str(error)
                 if self.serial_reader and time.monotonic() - self.robot_updated >= 0.5:
                     self.poll_robot()
-                    if (self.phase == "IDLE" and self.serial_reader and self.tool_bias_mm is not None
-                            and not self.robot.get("alarm_active") and not self.robot.get("suction")
-                            and time.monotonic() - self.robot_still_since >= .5
-                            and not any(math.dist(self.robot["joints"], joints) < 1 for _, joints in self.frame_samples)):
-                        self.read_tool_reference()
+                    if not self.direct or self.direct.status(None)["mode"] == "commissioning":
+                        self.collect_stationary_frame()
                 if self.arm is not None:
                     self.check()
                     if time.monotonic() - self.robot_updated >= .5:

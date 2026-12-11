@@ -7,7 +7,8 @@ sources:
     corroborating_url: https://www.dobot-robots.com/products/education/magician.html
     source_file: be96e575-cdb6-4a4f-b5a7-b62ed6dafe8f.pdf
     source_section: Page 2, Product Specifications
-    verification_status: USER_TRANSCRIPTION_ORIGINAL_PENDING
+    source_sha256: 4f41ac80ca40033bfef3c213ac5e495c6f62f58ac67ed4eb91b4a2ba2665b364
+    verification_status: DOCUMENT_REFERENCE
   workspace_diagram: &diagram
     <<: *sheet
     source_section: Page 2, Workspace Diagram
@@ -77,6 +78,8 @@ parameters:
   move_timeout_s: {<<: *draft, value: 4, unit: s}
   velocity_mm_s: {<<: *draft, value: 10, unit: mm/s}
   acceleration_mm_s2: {<<: *draft, value: 20, unit: mm/s²}
+  max_segment_mm: {<<: *draft, value: 2, unit: mm, source_section: Maximum Cartesian segment for all MOVL paths}
+  table_clearance_mm: {<<: *draft, value: 10, unit: mm, source_section: Proposed installed assembly clearance for local console review}
   tracking_step_mm: {<<: *draft, value: 2, unit: mm}
   jacobian_probe_mm: {<<: *draft, value: 2, unit: mm}
   center_deadband_ratio: {<<: *jetarm, value: [0.02, 0.02], unit: fraction of image width and height}

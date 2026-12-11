@@ -1,7 +1,6 @@
 """Operator measurements staged in a draft before local-console approval."""
 import hashlib
 import math
-from pathlib import Path
 
 import numpy as np
 import yaml
@@ -93,16 +92,12 @@ def calibrated_camera_transform(record, state):
 
 def measured_values(payload):
     values = payload.get("measurements", {})
-    if not isinstance(values, dict) or values.keys() - ((MEASUREMENTS - {"tool_from_camera"}) | {GRASP_TRANSFORM}):
+    if not isinstance(values, dict) or values.keys() - ((MEASUREMENTS - {"tool_from_camera", "feedback_path"}) | {GRASP_TRANSFORM}):
         raise ValueError("Unknown commissioning measurement")
     measurements = {}
     for field, value in values.items():
         if value is None:
             measurements["tool_from_camera" if field == GRASP_TRANSFORM else field] = None
-        elif field == "feedback_path":
-            if not isinstance(value, str) or len(value) > 512 or "\0" in value or not Path(value).is_absolute():
-                raise ValueError("Enter the absolute path of the station interlock feedback")
-            measurements[field] = value
         elif field == GRASP_TRANSFORM:
             measurements["tool_from_camera"] = camera_transform(value)
         elif numeric_shape(value, SHAPES.get(field, ())):
@@ -133,7 +128,39 @@ TRACKING_PROFILE_FIELDS = frozenset({
 })
 
 
-def approved_candidate(draft, cycle):
+def saved_observation(draft, robot, tool_bias):
+    """Use the stored pose only with matching live readback identity and TCP offset."""
+    motion = draft.get("motion", {})
+    observations = draft.get("observations", {})
+    pose = motion.get("observe_pose_mm_deg")
+    joints = observations.get("observation_candidate_joints_deg")
+    actual_bias = observations.get("tool_bias_mm")
+    if (not numeric_shape(pose, (4,)) or not numeric_shape(joints, (4,))
+            or not robot.get("device_serial") or robot["device_serial"] != observations.get("robot_serial")
+            or not robot.get("firmware") or robot["firmware"] != observations.get("robot_firmware")
+            or not robot.get("port") or robot["port"] != motion.get("port")
+            or not numeric_shape(actual_bias, (3,)) or not numeric_shape(tool_bias, (3,))
+            or math.dist(actual_bias, tool_bias) > .01):
+        return {}
+    return {"pose_candidate": pose, "pose_candidate_joints": joints}
+
+
+def reusable_operator_safety(draft, station):
+    """Retain only recorded acceptance of the same hardware and feedback source."""
+    if station is None or not station.stop_is_verified:
+        return None
+    motion = draft["motion"]
+    observations = draft.get("observations", {})
+    evidence = station.operator_safety
+    if (evidence and evidence["feedback_path"] == motion.get("feedback_path")
+            and station.port == motion.get("port")
+            and evidence["robot_serial"] == observations.get("robot_serial")
+            and evidence["robot_firmware"] == observations.get("robot_firmware")):
+        return evidence
+    return None
+
+
+def approved_candidate(draft, cycle, *, safety_review=None):
     """Validate against current readback and retain approvals only for unchanged measurements."""
     motion = draft["motion"]
     observations = draft.get("observations", {})
@@ -149,12 +176,13 @@ def approved_candidate(draft, cycle):
         parts = draft.get("payload_parts", {})
         totals = payload_totals(parts, load_preset()["parameters"]["rated_payload_g"]["value"])
         if (totals["tool_mass_g"] is None or totals["tool_mass_g"] != motion.get("tool_mass_g")
-                or totals["part_mass_g"] != motion.get("part_mass_g")
-                or (totals["total_load_g"] if totals["total_load_g"] is not None else totals["tool_mass_g"])
-                    > (motion.get("payload_limit_g") or 0)):
+                or totals["total_load_g"] is None or totals["part_mass_g"] != motion.get("part_mass_g")
+                or totals["total_load_g"] > (motion.get("payload_limit_g") or 0)):
             raise ValueError("Complete and verify the installed payload including accessories and workpiece")
         if draft.get("payload_scale_confirmed") is not True:
             raise ValueError("Weigh the installed camera with its mount and the suction assembly before approval")
+    if draft.get("installation_draft") and not motion.get("feedback_path"):
+        raise ValueError("Hardware blocker: commission the physical interlock feedback source before motion approval")
     missing = sorted(field for field in required if motion.get(field) is None)
     if missing:
         raise ValueError("Complete the measured station fields: " + ", ".join(missing))
@@ -169,9 +197,9 @@ def approved_candidate(draft, cycle):
         raise RuntimeError("Draft requires matching Dobot identity and firmware, fresh TCP, clear alarms and suction off")
     rgb = cycle.camera.rgb
     if (not cycle.camera.fresh(rgb) or motion.get("camera_frame") != rgb.optical_frame
-            or observations.get("camera_info", {}).get("resolution") != list(reversed(rgb.bgr.shape[:2]))):
+            or (observations.get("camera_info") or {}).get("resolution") != list(reversed(rgb.bgr.shape[:2]))):
         raise RuntimeError("Draft requires live RGB with the captured camera frame and resolution")
-    observed_camera = observations.get("camera_controls", {}).get("device")
+    observed_camera = (observations.get("camera_controls") or {}).get("device")
     camera_now = cycle.camera.controls.status().get("device") if hasattr(cycle.camera, "controls") else None
     if not observed_camera or not observed_camera.get("serial") or camera_now != observed_camera:
         raise RuntimeError("Draft requires the camera serial read from Orbbec device information")
@@ -183,7 +211,8 @@ def approved_candidate(draft, cycle):
         combined = parts.get("camera_and_mount_weight_g")
         if combined is None and parts.get("camera_weight_g") is not None and parts.get("camera_mount_weight_g") is not None:
             combined = parts["camera_weight_g"] + parts["camera_mount_weight_g"]
-        if minimum is not None and (combined is None or combined < minimum):
+        weighed = parts.get("tool_mass_g") if parts.get("tool_mass_g") is not None else combined
+        if minimum is not None and (weighed is None or weighed < minimum):
             raise ValueError("Reweigh the installed camera and mount: recorded mass is below the camera specification")
     previous = cycle.station.values if cycle.station else {}
     current = {field: motion.get(field) for field in MEASUREMENTS}
@@ -194,10 +223,19 @@ def approved_candidate(draft, cycle):
         for key in ("velocity_ratio_percent", "acceleration_ratio_percent"):
             if key in previous:
                 current[key] = previous[key]
+    observation = {}
+    if numeric_shape(observations.get("observation_candidate_joints_deg"), (4,)):
+        observation = saved_observation(draft, robot, cycle.serial_reader.tool_bias())
+    observed_pose = observation.get("pose_candidate")
+    if observed_pose is not None:
+        if (math.dist(observed_pose, robot["tcp"]) > .2
+                or math.dist(observation["pose_candidate_joints"], robot["joints"]) > .2):
+            raise RuntimeError("Return the arm to the saved observation pose for local approval")
+        current["observe_pose_mm_deg"] = observed_pose
     datum = draft.get("tool_frame_reference") or {}
     bias = datum.get("verified_tool_bias_mm")
     if datum.get("model_sha256") is not None:
-        geometry = automatic_geometry({**cycle.status(), "frame_samples": cycle.frame_samples}, motion)
+        geometry = automatic_geometry({**cycle.status(), **observation, "frame_samples": cycle.frame_samples}, motion)
         if (not geometry["coordinate_frame_verified"] or geometry["model"].get("sha256") != datum["model_sha256"]
                 or any(not np.allclose(motion[key], geometry["frame"][key], atol=.001, rtol=0)
                        for key in ("kinematics_mm", "joint_map", "elbow_branch", "shoulder_above_mount_mm"))):
@@ -218,13 +256,21 @@ def approved_candidate(draft, cycle):
             raise ValueError("Approved joint limits exceed the Magician V2 reference")
     if draft.get("installation_draft"):
         current["manufacturer_reach_mm"] = load_preset()["parameters"]["max_reach_mm"]["value"]
+    if safety_review is None:
+        safety_review = reusable_operator_safety(draft, cycle.station)
+    if not safety_review:
+        raise ValueError("Local station operator acceptance is required for the emergency stop and stop behavior")
+    current.update(operator_safety={**safety_review, "feedback_path": motion["feedback_path"],
+                                   "robot_serial": robot["device_serial"], "robot_firmware": robot["firmware"]})
     current.update(port=robot["port"], camera_frame=rgb.optical_frame, camera_serial=observed_camera["serial"],
                    robot_serial=robot["device_serial"], robot_firmware=robot["firmware"],
                    verified=True, stop_verified=True)
     same_tracking = bool(previous) and all(previous.get(field) == value for field, value in current.items()
-                                         if field not in GEOMETRY)
+                                         if field not in GEOMETRY and field != "operator_safety")
+    if same_tracking and "observe_pose_mm_deg" not in current:
+        current["observe_pose_mm_deg"] = previous.get("observe_pose_mm_deg")
     if same_tracking:
-        for field in ("observe_pose_mm_deg", "tracking_axes", "pid_gains", "tracking_axes_verified",
+        for field in ("tracking_axes", "pid_gains", "tracking_axes_verified",
                       "image_jacobian_px_per_mm", "image_jacobian_resolution", "image_jacobian_radius_mm"):
             current[field] = previous.get(field)
 
@@ -273,8 +319,17 @@ def approved_candidate(draft, cycle):
     if max(abs(expected - measured) for expected, measured in
            zip(station.inverse(robot["tcp"]), robot["joints"])) > station.kinematic_tolerance:
         raise RuntimeError("Measured kinematic model disagrees with current joint feedback")
-    if station.feedback():
+    if observed_pose is not None:
+        station.check_joints(observation["pose_candidate_joints"])
+        if np.max(np.abs(station.inverse(observed_pose) - observation["pose_candidate_joints"])) > station.kinematic_tolerance:
+            raise RuntimeError("Saved observation joints disagree with the commissioned model")
+        if station.probe is not None:
+            station.jacobian_destinations(np.asarray(robot["tcp"]))
+    vacuum = station.motion_feedback()
+    if vacuum:
         raise RuntimeError("Vacuum feedback must be off before approving the station")
+    if safety_review.get("tracking_without_vacuum") and vacuum is not None:
+        raise ValueError("Approve with vacuum monitoring because the installed provider reports a vacuum sensor")
     if current.get("hand_eye_verified") and (station.grasp_error or station.safe_z is None):
         raise ValueError(station.grasp_error or "Enter the measured safe lift height")
     return station, approved_lab
@@ -284,10 +339,12 @@ def draft_payload(payload, previous):
     stored = (previous or {}).get("payload_parts", {})
     parts = dict(stored)
     incoming = payload.get("payload_parts", {})
-    if not isinstance(incoming, dict) or incoming.keys() - set(PAYLOAD_FIELDS):
+    if not isinstance(incoming, dict) or incoming.keys() - (set(PAYLOAD_FIELDS) | {"tool_mass_g"}):
         raise ValueError("Invalid payload components")
     if any(value is not None and (not numeric_shape(value) or value < 0) for value in incoming.values()):
         raise ValueError("Enter a measured mass in grams or leave it empty")
+    if any(k in incoming and incoming[k] != stored.get(k) for k in PAYLOAD_FIELDS if k != "object_weight_g"):
+        parts.pop("tool_mass_g", None)
     parts.update(incoming)
     rated = load_preset()["parameters"]["rated_payload_g"]["value"]
     totals = payload_totals(parts, rated)
@@ -341,7 +398,7 @@ def draft_parameter_metadata(draft, parameters):
                                     "source_url": None, "source_version": None, "source_section": "Payload calculator",
                                     "hardware_model": model,
                                     "verification_status": "MISSING" if value is None else source}
-    camera = observed.get("camera_controls", {}).get("device") or {}
+    camera = (observed.get("camera_controls") or {}).get("device") or {}
     ref = load_preset()["camera_mass_references"].get(camera.get("model")) if camera.get("serial") else None
     if ref and draft.get("payload_parts", {}).get("camera_weight_g") == ref["value"]:
         fields["payload.camera_weight_g"] = ref
@@ -409,16 +466,9 @@ def station_inventory(draft, details, geometry, state, approved):
             continue
         entry = draft["parameter_metadata"][key]
         fields["motion." + key] = entry
-    measured = (TRACKING_PROFILE_FIELDS | {"assembly_drop_mm", "table_clearance_mm", "joint_2_minus_3_limits_deg"}
-                ) - {"tool_mass_g", "workspace_mm"}
-    missing = sorted(key for key in measured if draft["motion"].get(key) is None)
     grasp_missing = sorted(key for key in GEOMETRY if draft["motion"].get(key) is None)
-    missing += ["payload." + key for key in ("end_effector_weight_g", "additional_accessories_weight_g")
-                if draft["payload_parts"].get(key) is None]
-    if not draft["payload_scale_confirmed"]:
-        missing.append("weigh_camera_and_mount")
     dependencies = []
-    if not geometry["coordinate_frame_verified"] and draft["motion"].get("measured_table_z_mm") is None:
+    if not (draft.get("tool_frame_reference") and draft["motion"].get("shoulder_above_mount_mm") is not None) and draft["motion"].get("measured_table_z_mm") is None:
         dependencies.append("table_frame_or_measured_z")
     if draft["motion"].get("workspace_mm") is None:
         dependencies.append("workspace_or_verified_model")
@@ -429,12 +479,28 @@ def station_inventory(draft, details, geometry, state, approved):
                    tracking_trial=approved.get("tracking_verified") is True)
     if approved.get("verified") and any(draft["motion"].get(key) != approved.get(key) for key in MEASUREMENTS):
         reviews["station_profile"] = False
+    manual = [] if draft["payload_scale_confirmed"] else ["tool_mass_g"]
+    if draft["motion"].get("assembly_drop_mm") is None:
+        manual.append("assembly_drop_mm")
+    if "table_frame_or_measured_z" in dependencies:
+        manual.append("measured_table_z_mm")
+    pending = {
+        "device": [key for key, ready in (("robot_feedback", state.get("robot_feedback_fresh")),
+                   ("rgb", state.get("color")), ("feedback_path", draft["motion"].get("feedback_path"))) if not ready],
+        "calculation": [key for key in ("kinematics_mm", "joint_map", "elbow_branch", "joint_2_minus_3_limits_deg",
+                                        "workspace_mm") if draft["motion"].get(key) is None],
+        "measurement": manual,
+        "acceptance": [key for key, passed in reviews.items() if not passed and key not in
+                       ("grasp_transform", "approach_verified")],
+        "deferred_grasp": grasp_missing,
+    }
     counts = {}
     for entry in fields.values():
         if entry.get("value") is not None:
             source = entry["source_type"]
             counts[source] = counts.get(source, 0) + 1
-    return {"fields": fields, "counts": counts, "assigned": sum(counts.values()),
+    return {"pending": pending, "fields": fields, "counts": counts, "assigned": sum(counts.values()),
             "missing": sum(entry.get("value") is None for entry in fields.values()),
             "datasheet": sum(entry.get("source_version") == "D240730" for entry in parameters.values()),
-            "grasp_measurements_pending": grasp_missing, "measurements_pending": missing, "geometry_pending": dependencies, "acceptance_pending": [key for key, passed in reviews.items() if not passed]}
+            "grasp_measurements_pending": grasp_missing, "measurements_pending": manual,
+            "geometry_pending": dependencies, "acceptance_pending": pending["acceptance"]}

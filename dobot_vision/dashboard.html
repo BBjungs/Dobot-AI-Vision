@@ -77,7 +77,7 @@ svg {
   display:none;
 }
 #page-setup.missing-only .checklist:has(li):not(:has(li[data-passed="false"]))::after {
-  content:"ผ่านครบแล้ว";
+  content:attr(aria-label);
 }
 #page-setup {
   --unset-color:#ff9595;
@@ -1075,6 +1075,7 @@ details[open]>summary {
 </div>
 <div class="mode-row">
 <div><details><summary>ตรวจรับเพิ่มเติมสำหรับการหยิบ 3 มิติ</summary><small>ตรวจจับ หยิบ และวางวัตถุอัตโนมัติ</small><span class="mode-state" id="grasp-state">ยังไม่พร้อม</span></div>
+<a href="#setup/2/grasp">ตั้งค่าการหยิบ 3 มิติ</a>
 <button class="secondary button" id="start" type="button" disabled>ติดตามและหยิบ</button>
 <div class="mode-footer"><p id="grasp-reason"></p><a id="grasp-fix" href="#setup">แก้ไข ›</a></div>
 </div>
@@ -1093,7 +1094,8 @@ details[open]>summary {
 <section class="panel step-content" id="setup-1">
 <h2 tabindex="-1">Dobot Magician AI Vision</h2>
 <button class="primary" type="button" id="preset-calculate" disabled>ตั้งค่าสถานีอัตโนมัติ</button>
-<ul class="checklist" id="device-checks"></ul><p id="setup-device-message"></p>
+<ul class="checklist" id="device-checks" aria-label="ข้อมูลอุปกรณ์สำหรับติดตามครบ"></ul><p id="setup-device-message"></p>
+<div class="setup-vision"><div id="device-vision"></div><div id="device-color"></div></div>
 <p id="preset-result" role="status"></p>
 <p id="setup-pending"></p><p id="setup-acceptance"></p>
 <p id="geometry-datum" role="status"></p>
@@ -1102,22 +1104,26 @@ details[open]>summary {
 <h2 tabindex="-1">บันทึกท่าสังเกตการณ์และตรวจรับ</h2>
 <details id="setup-pose" open><summary>ตำแหน่งสังเกตการณ์</summary><div class="detail-body">
 <p id="current-pose"></p><button id="capture-observation" type="button" disabled>บันทึกตำแหน่งปัจจุบัน</button><button id="approve-observation" type="button" disabled>อนุมัติตำแหน่งสังเกตการณ์</button><p id="observation-review"></p><p>ตรวจว่ามองเห็นพื้นที่และแขนอยู่ห่างสิ่งกีดขวาง ก่อนอนุมัติที่ขั้นคาลิเบรต</p>
+<p id="firmware-tool-bias">ค่าเยื้อง TCP · รออ่านจากอุปกรณ์</p>
+<button type="button" id="preset-read" disabled>อ่านค่าเยื้อง TCP และท่านิ่ง</button>
+<p>ระบบเก็บตัวอย่างเองเมื่อแขนหยุดนิ่งในโหมดตั้งค่า ใช้ท่าที่ผู้ปฏิบัติงานจัดตามวิธีของสถานีอย่างน้อย 3 ท่า ให้ J2 และ J3 มีช่วงต่างอย่างละ 5° ขึ้นไปและเปลี่ยนอย่างอิสระ แล้วเลือกท่าสังเกตการณ์ที่จะใช้จริง</p>
+<p id="frame-evidence" role="status"></p>
 </div></details>
-<ul class="checklist" id="setup-safety-checks"></ul>
+<ul class="checklist" id="setup-safety-checks" aria-label="เฉพาะอินเตอร์ล็อก การหยุด และ Alarm ผ่านแล้ว"></ul>
 <p>ตรวจพื้นที่ เส้นทาง ระยะพ้นโต๊ะ น้ำหนัก อินเตอร์ล็อก และการหยุดฉุกเฉินที่สถานี</p>
+<p id="motion-hardware-blocker" role="status"></p>
 <div id="measurement-links" class="actions"></div>
 <details id="advanced-settings"><summary>การตั้งค่าขั้นสูง (Advanced Settings)</summary><div class="detail-body">
 <label><input type="checkbox" id="show-known-setup"> แสดงรายการที่มีข้อมูลแล้ว</label>
-<label>ชื่อฉบับร่าง <input id="station-profile-name" maxlength="100" form="draft-form" required disabled></label>
+<p>โปรไฟล์สถานี <output id="station-profile-name"></output></p>
 <p id="setup-device-status" role="status"></p>
 <p id="preset-count" role="status"></p><p id="preset-reference" role="status">กำลังอ่านข้อมูลอ้างอิง</p>
-<p id="firmware-tool-bias">ค่าเยื้อง TCP · รออ่านจากอุปกรณ์</p>
 <p id="setup-speed"></p>
-<button type="button" id="preset-read" disabled>อ่านค่าเยื้อง TCP</button>
 <p id="installation-reference"></p>
-<button type="button" id="preset-restore" disabled>คืนค่าอ้างอิง</button>
+
 <button type="button" id="download-observed-profile" disabled>ดาวน์โหลดค่าที่อ่านจากอุปกรณ์</button>
 <div id="advanced-datum"></div>
+<p>เมื่อยืนยันกรอบอัตโนมัติไม่ได้ ให้หยุดแขนที่ท่าปลอดภัย อ่าน Z ของ TCP จาก GetPose แล้ววัดความสูงแนวดิ่งของจุด TCP เหนือผิวโต๊ะ ณ ท่าเดียวกัน กรอก Z โต๊ะ = Z ของ TCP − ความสูงที่วัด (มม.) หากวัดจากจุดอื่นบนหัวดูด ต้องทราบระยะต่างระดับกับ TCP ก่อน ค่า −138 มม. เป็นเพียงค่าเสนอ</p>
 
 <form id="draft-form" class="workspace">
 <details id="workspace-settings"><summary>พื้นที่ทำงานและขีดจำกัดข้อต่อ</summary><div class="detail-body"><p>ขอบเขตที่ตรวจจริงรอบท่าสังเกตการณ์และเส้นทางทดลอง</p>
@@ -1125,8 +1131,7 @@ details[open]>summary {
 <label>X ต่ำสุด (มม.)<input type="number" step="any"></label><label>X สูงสุด (มม.)<input type="number" step="any"></label>
 <label>Y ต่ำสุด (มม.)<input type="number" step="any"></label><label>Y สูงสุด (มม.)<input type="number" step="any"></label>
 <label>Z ต่ำสุด (มม.)<input type="number" step="any"></label><label>Z สูงสุด (มม.)<input type="number" step="any"></label>
-</div></details><details class="setup-inputs"><summary>ช่วงมุมผู้ผลิตและข้อจำกัดร่วมของข้อต่อ</summary><div class="detail-body" id="joint-measurements"></div></details>
-<details class="setup-inputs"><summary>รายละเอียดโมเดลแขนและกรอบพิกัด TCP</summary><div class="detail-body" id="geometry-measurements"></div></details>
+</div></details><p id="joint-measurements"></p>
 <div id="workspace-view" hidden>
 <p id="workspace-caption"></p><p id="envelope-result" role="status"></p>
 <div class="actions"><canvas id="workspace-side" width="300" height="180" aria-label="พื้นที่คำนวณมุมด้านข้าง"></canvas>
@@ -1137,14 +1142,13 @@ details[open]>summary {
 <label><input id="reference-vision" type="checkbox" disabled> ใช้ค่าเริ่มต้นการติดตามและความลึกเมื่ออนุมัติฉบับร่าง</label>
 </div></details>
 <details id="setup-safety"><summary>ความปลอดภัยและน้ำหนักบรรทุก</summary><div class="detail-body">
-<p>ทดสอบปุ่มหยุดฉุกเฉินจริง อินเตอร์ล็อก และการหยุดก่อนตรวจรับ</p><div id="safety-measurements"></div>
-<details class="setup-inputs"><summary>คำนวณน้ำหนักจากส่วนประกอบจริง</summary><div class="detail-body">
-<p>น้ำหนักกล้องพร้อมขายึดที่แจ้งไว้ 2 กรัมต่ำผิดปกติ ชั่งทั้งชุดพร้อมสายและขายึด แล้วบันทึกน้ำหนักที่ชั่งได้ก่อนตรวจรับ</p>
-<div id="payload-measurements" class="actions"></div><p id="payload-total" role="status"></p>
-<label><input id="payload-scale-confirmed" type="checkbox" disabled> ชั่งชุดกล้องพร้อมขายึดและชุดหัวดูดจริงแล้ว</label>
-<p>เว้นว่างเมื่อน้ำหนักยังไม่ทราบ กรอก 0 เฉพาะรายการที่ตรวจแล้วว่าไม่มี ตรวจจุดศูนย์ถ่วงและแรงบิดก่อนอนุมัติ</p>
+<p>บันทึกผลตรวจรับปุ่มหยุดฉุกเฉินที่ผู้ควบคุมทำไว้แล้วผ่านคอนโซล</p><p id="tracking-vacuum-assessment"></p><div id="safety-measurements"></div>
+<details class="setup-inputs" open><summary>น้ำหนักอุปกรณ์ที่ติดตั้ง</summary><div class="detail-body">
+<div id="payload-measurements"></div><p id="payload-total" role="status"></p>
+<label><input id="payload-scale-confirmed" type="checkbox" disabled> ยืนยันน้ำหนักที่ชั่งจริง ตรวจจุดศูนย์ถ่วงและแรงบิดของชุดติดตั้งแล้ว</label>
 </div></details>
 </div></details>
+<label><input name="tracking_tested" type="checkbox"> ยืนยันผลทดสอบการติดตามที่ผ่านแล้ว</label>
 <details id="grasp-setup"><summary>การตั้งค่าเพิ่มเติมสำหรับการหยิบ 3 มิติ</summary><div class="detail-body">
 <label>ผลวัดจุดสอบเทียบกล้องและเครื่องมือ (JSON)
 <input type="file" id="registration-file" accept=".json,application/json"></label>
@@ -1152,9 +1156,11 @@ details[open]>summary {
 <div class="actions"><button id="capture-place" type="button" disabled>ใช้ TCP ปัจจุบันเป็นท่าวางฉบับร่าง</button>
 <button id="measure-plane" type="button" disabled>ประเมินระนาบที่กลางภาพ</button></div>
 <p id="plane-result" role="status"></p>
-<label><input name="tracking_tested" type="checkbox"> ยืนยันผลทดสอบการติดตามที่ผ่านแล้ว</label>
 <label><input name="grasp_calibrated" type="checkbox"> ยืนยันการสอบเทียบและเส้นทางหยิบวางที่ตรวจจริง</label>
 <label><input name="approach_tested" type="checkbox"> ยืนยันผลเข้าหาและกลับโดยปิดแรงดูด</label>
+<ul class="checklist" id="grasp-checks" aria-label="รายการตรวจสำหรับหยิบผ่านแล้ว"></ul>
+<details><summary>เงื่อนไขที่ยังขาดสำหรับการหยิบ</summary><div class="detail-body"><ul id="grab-tasks"></ul></div></details>
+<button id="approach" type="button" disabled>ทดสอบเข้าหาโดยปิดแรงดูด</button>
 <p id="trial-feedback"></p></div></details>
 </form>
 </div></details>
@@ -1169,19 +1175,17 @@ details[open]>summary {
 <section id="setup-4">
 <p>ระบบจะวัดความสัมพันธ์ระหว่างการเคลื่อนแขนและตำแหน่งวัตถุในภาพ</p>
 <p>ก่อนวัด ให้ผู้ควบคุมยืนยันพื้นที่ปลอดภัยและเปิดโหมดปฏิบัติงานจากคอนโซลด้วย <code>/usr/bin/python3 -m dobot_vision operation</code></p>
-<ul class="checklist" id="calibration-checks"></ul>
+<ul class="checklist" id="calibration-checks" aria-label="เงื่อนไขก่อนวัด Jacobian ผ่านแล้ว"></ul>
 <div class="actions"><button id="auto-jacobian" class="primary" type="button" disabled>วัดทิศทางอัตโนมัติ</button><button id="save-jacobian" type="button" disabled>ตรวจรับและบันทึกผล</button></div>
 <p id="calibration-progress" role="status"></p><ul class="checklist" id="jacobian-tasks"></ul>
 <details><summary>รายละเอียดการวัดและเมทริกซ์</summary><div class="detail-body"><p id="jacobian-review"></p><pre id="probe-samples"></pre></div></details>
 </section>
 <section id="setup-5">
 <h2 tabindex="-1">ตรวจสอบความพร้อม</h2><p>ระบบแสดงผลจากสถานะปัจจุบันและโปรไฟล์ที่ผ่านการตรวจรับ</p>
-<h3>ติดตามวัตถุ</h3><ul class="checklist" id="tracking-checks"></ul>
+<h3>ติดตามวัตถุ</h3><ul class="checklist" id="tracking-checks" aria-label="เงื่อนไขเริ่มติดตามผ่านแล้ว"></ul>
 <details><summary>เงื่อนไขที่ยังขาดสำหรับการติดตาม</summary><div class="detail-body"><ul id="tracking-tasks"></ul></div></details>
-<details><summary>ตรวจรับเพิ่มเติมสำหรับการหยิบ 3 มิติ</summary><ul class="checklist" id="grasp-checks"></ul>
-<details><summary>เงื่อนไขที่ยังขาดสำหรับการหยิบ</summary><div class="detail-body"><ul id="grab-tasks"></ul></div></details>
-</details><details><summary>ทดสอบภายใต้การดูแล</summary><div class="detail-body"><div class="actions">
-<button id="track-x" type="button" disabled>ทดสอบแกน X</button><button id="track-y" type="button" disabled>ทดสอบแกน Y</button><button id="approach" type="button" disabled>ทดสอบเข้าหาโดยปิดแรงดูด</button>
+<details><summary>ทดสอบภายใต้การดูแล</summary><div class="detail-body"><div class="actions">
+<button id="track-x" type="button" disabled>ทดสอบแกน X</button><button id="track-y" type="button" disabled>ทดสอบแกน Y</button>
 </div></div></details>
 </section>
 </section>
@@ -1463,8 +1467,7 @@ const fields = {
   velocity_mm_s:'กำหนดความเร็วในพิกัดคาร์ทีเซียนตามที่อนุมัติ',
   acceleration_mm_s2:'กำหนดความเร่งในพิกัดคาร์ทีเซียนตามที่อนุมัติ',
   move_timeout_s:'กำหนดเวลาสูงสุดต่อช่วงการเคลื่อนที่ตามที่อนุมัติ',
-  feedback_path:'เชื่อมต่อและตรวจสอบแหล่งสัญญาณอินเตอร์ล็อกและสัญญาณตอบกลับจากระบบสุญญากาศ',
-  feedback_max_age_s:'กำหนดอายุสูงสุดของข้อมูลอินเตอร์ล็อกที่ยอมรับได้',
+  feedback_path:'รอแหล่งสัญญาณอินเตอร์ล็อกจากระบบความปลอดภัยภายนอก',
   tool_mass_g:'บันทึกมวลเครื่องมือที่วัดได้',
   part_mass_g:'บันทึกมวลชิ้นงานที่วัดได้',
   payload_limit_g:'บันทึกขีดจำกัดมวลบรรทุกของสถานีที่อนุมัติแล้ว',
@@ -1477,7 +1480,7 @@ const fields = {
   jacobian_probe_mm:'บันทึกระยะทดสอบที่อนุมัติสำหรับการขยับตามแกน X และ Y ในทิศบวกและลบเพื่อวัดจาโคเบียนอัตโนมัติ',
   tracking_axes_verified:'ตรวจสอบแนวกล้องและจาโคเบียนภาพที่ระบุทิศทางภายในพื้นที่ติดตาม',
   hand_eye_verified:'ตรวจสอบการแปลงพิกัดจากกล้องไปยังเครื่องมือก่อนเปิดใช้การระบุตำแหน่งเทียบกับฐานหุ่นยนต์',
-  stop_verified:'ทดสอบการหยุดด้วยปุ่มจริงและการสั่งหยุดผ่านตัวควบคุมภายใต้การดูแล',
+  stop_verified:'รอหลักฐานตรวจรับการหยุดจากผู้ควบคุมที่คอนโซล',
   tracking_verified:'ทดสอบการติดตามภายใต้การดูแลให้เสร็จ',
   approach_verified:'ทดสอบการเข้าหาชิ้นงานโดยปิดแรงดูดให้เสร็จ',
   verified:'อนุมัติโปรไฟล์สถานีที่ได้จากการวัด',
@@ -1519,12 +1522,13 @@ function nextAction(state) {
   }
   if (!state.color) return namedState('ตรวจสอบกล้อง', '#diagnostics/camera', 'ตรวจกล้อง');
   if (state.brightness?.warning) return namedState('เพิ่มแสงบริเวณชิ้นงาน', '#diagnostics/camera', 'ตั้งค่ากล้อง');
-  if (!state.station_verified) return namedState('ตั้งค่าสถานีครั้งแรก', '#setup/1');
   if (!selectedColor(state)) return namedState('เลือกหรือสอนสีของวัตถุ', colorRoute, 'เลือกสี');
-  if (state.target_id == null) return namedState('วางวัตถุให้อยู่ในภาพ', colorRoute, 'ดูภาพเป้าหมาย');
+  if (!state.approved_observation_pose && !state.pose_candidate && !draftPose)
+    return namedState('บันทึกตำแหน่งสังเกตการณ์', draftRoute);
+  if (!state.station_verified) return namedState('ตรวจรับโปรไฟล์ Motion ที่คอนโซล', draftRoute);
   if (!state.approved_observation_pose) return namedState(
-    state.pose_candidate ? 'ตรวจรับตำแหน่งสังเกตการณ์' : 'บันทึกตำแหน่งสังเกตการณ์',
-    draftRoute);
+    state.pose_candidate ? 'ตรวจรับตำแหน่งสังเกตการณ์' : 'ตรวจท่าสังเกตการณ์ในฉบับร่างที่คอนโซล', draftRoute);
+  if (state.target_id == null) return namedState('วางวัตถุให้อยู่ในภาพ', colorRoute, 'ดูภาพเป้าหมาย');
   if (!state.tracking_calibration_verified) return namedState('เรียนรู้ทิศทางการติดตาม', '#setup/3');
   if (state.monitor_only) return namedState('สถานีตั้งค่าให้เฝ้าดูอย่างเดียว', controllerRoute, 'ดูสิทธิ์');
   if (permission('motion_operator')) return state.access.owner === 'other' ?
@@ -1559,15 +1563,18 @@ function show(id, visible) {
 }
 function wizardChecks(state) {
   const station = state?.station_checks || {};
-  const feedback = state?.arm_connected && state.robot_feedback_fresh !== false;
+  const feedback = state?.arm_connected && state.robot_feedback_fresh === true;
   return {
     device:[['Dobot Magician', feedback], ['Orbbec RGB', state?.color],
-      ['Orbbec Depth · สำหรับระบบหยิบ', state?.rgbd], ['TCP และมุมข้อต่อ', feedback && state.robot.tcp && state.robot.joints],
+      ['TCP และมุมข้อต่อ', feedback && state.robot.tcp && state.robot.joints],
       ['หมายเลขเครื่องและเฟิร์มแวร์ Dobot', feedback && state.robot.device_serial && state.robot.firmware],
       ['ค่าเยื้อง TCP จากเฟิร์มแวร์', feedback && state.tool_bias_mm],
       ['หมายเลขเครื่อง Orbbec', state?.color && state.camera_controls?.device?.serial],
       ['ไม่มีสัญญาณเตือน', feedback && !state.robot.alarm_active]],
-    safety:[['อินเตอร์ล็อกพร้อม', station.interlock], ['ตรวจรับการหยุดและปุ่มฉุกเฉินแล้ว', station.stop_verified],
+    safety:[['วงจรความปลอดภัยภายนอก · ผู้ควบคุมยืนยันการติดตั้ง', state?.external_safety_installed],
+      ['อินเตอร์ล็อกพร้อม', station.interlock],
+      [state?.operator_stop_verified ? 'Emergency Stop: Verified by Station Operator' : 'มีหลักฐานตรวจรับการหยุด', station.stop_verified],
+      ['Software Monitoring', state?.software_ready],
       ['ไม่มีสัญญาณเตือนหุ่นยนต์', feedback && !state.robot.alarm_active]],
     setup:[['ตำแหน่งสังเกตการณ์ผ่าน', state?.approved_observation_pose],
       ['ขอบเขตพื้นที่ผ่าน', station.workspace], ['ข้อจำกัดการเคลื่อนที่ผ่าน', station.motion_limits],
@@ -1594,10 +1601,10 @@ function checklist(id, checks) {
     return item;
   }));
 }
-function wizardProgress(state, noDepth = false) {
+function wizardProgress(state) {
   if (!state) return [false, false, false];
   const hardware = wizardChecks(state).device;
-  return [hardware.every(([,ok],index) => ok || (noDepth && index === 2)),
+  return [hardware.every(([,ok]) => ok) && !!selectedColor(state),
     state.station_verified && !!state.approved_observation_pose, state.tracking_calibration_verified];
 }
 function rememberStep(index) {
@@ -1608,7 +1615,7 @@ function preferredStep() {
     const value = sessionStorage.getItem('dobot-fixed-station-step');
     if (value !== null && /^[0-2]$/.test(value)) return Number(value);
   } catch {}
-  const incomplete = wizardProgress(latestStatus, true).findIndex(passed => !passed);
+  const incomplete = wizardProgress(latestStatus).findIndex(passed => !passed);
   return incomplete < 0 ? 2 : incomplete;
 }
 function route() {
@@ -1633,6 +1640,7 @@ function route() {
     button('step-back', stepIndex === 0 ? 'ขั้นตอนแรก' : '');
     write('step-next', stepIndex === 2 ? 'กลับหน้าควบคุม' : 'ถัดไป');
     show('save-draft', stepIndex === 1);
+    show('grasp-setup', detail === 'grasp');
     if (detail === 'grasp') {
       el('advanced-settings').open = true;
       el('grasp-setup').open = true;
@@ -1642,9 +1650,9 @@ function route() {
   if (page === 'diagnostics' && diagnostics.some(panel => panel.id === 'diag-' + sub)) {
     for (const panel of diagnostics) panel.open = panel.id === 'diag-' + sub;
   }
-  if (page === 'control' || page === 'setup' && stepIndex === 2) {
-    el(page === 'setup' ? 'setup-vision' : 'operation-vision').append(el('live-panel'));
-    el(page === 'setup' ? 'setup-color' : 'operation-color').append(el('color-tools'));
+  if (page === 'control' || page === 'setup' && stepIndex !== 1) {
+    el(page === 'control' ? 'operation-vision' : stepIndex === 0 ? 'device-vision' : 'setup-vision').append(el('live-panel'));
+    el(page === 'control' ? 'operation-color' : stepIndex === 0 ? 'device-color' : 'setup-color').append(el('color-tools'));
   }
   show('viewer-mode', page === 'control');
   if (previousPage !== page || previousStep !== stepIndex) window.scrollTo(0, 0);
@@ -1695,7 +1703,7 @@ function resetFeed(name) {
 }
 function refreshFeeds() {
   const active = !document.hidden && !el('teach-panel').open &&
-    (page === 'control' || page === 'setup' && stepIndex === 2);
+    (page === 'control' || page === 'setup' && stepIndex !== 1);
   const mode = page === 'setup' ? 'rgb' : viewMode;
   el('camera-stage').dataset.view = mode;
   for (const name of feeds.keys()) {
@@ -1774,9 +1782,9 @@ function addMeasurements(container, definitions) {
     const inputs = axes.map(axis => {
       const wrapper = document.createElement('label');
       const input = document.createElement('input');
-      input.type = key === 'feedback_path' ? 'text' : 'number';
+      input.type = 'number';
       input.disabled = true;
-      if (input.type === 'number') input.step = 'any';
+      input.step = 'any';
       wrapper.append(axis || label, input);
       group.append(wrapper);
       return input;
@@ -1786,19 +1794,8 @@ function addMeasurements(container, definitions) {
   }
 }
 const rangeLabels = axes => axes.flatMap(axis => [axis + ' ต่ำสุด', axis + ' สูงสุด']);
-addMeasurements('joint-measurements', [
-  ['joint_limits_deg', 'ขีดจำกัดข้อต่อ (°)', rangeLabels(['J1','J2','J3','J4']), 2],
-  ['joint_2_minus_3_limits_deg', 'ช่วง J2 ลบ J3 ที่ตรวจแล้ว (°)', rangeLabels(['J2 − J3'])],
-]);
-addMeasurements('geometry-measurements', [
-  ['kinematics_mm', 'ขนาดกลไกที่ตรวจวัด (มม.)', ['แขนบน','แขนล่าง','ความสูงหัวไหล่','ระยะเยื้องแนวรัศมี']],
-  ['joint_map', 'ทิศและค่าศูนย์ข้อต่อ', [1,2,3,4].flatMap(j => ['J' + j + ' ทิศ ±1','J' + j + ' ศูนย์ (°)']), 2],
-  ['elbow_branch', 'แขนงมุมศอกของกลไก (±1)', ['']],
-]);
 addMeasurements('safety-measurements', [
   ['assembly_drop_mm', 'ระยะจาก TCP ถึงส่วนต่ำสุดของหัวดูด กล้อง หรือขายึด (มม.)', ['']],
-  ['table_clearance_mm', 'ระยะเผื่อพื้นโต๊ะที่ต้องรักษา (มม.)', ['']],
-  ['feedback_path', 'พาธข้อมูลอินเตอร์ล็อกและสุญญากาศจริง', ['']],
 ]);
 addMeasurements('advanced-datum', [
   ['measured_table_z_mm', 'Z โต๊ะที่วัดในกรอบ GetPose (มม. · ใช้เมื่อยืนยันกรอบอัตโนมัติไม่ได้)', ['']],
@@ -1811,7 +1808,7 @@ addMeasurements('grasp-measurements', [
   ['clearance_mm', 'ระยะยกให้พ้นสิ่งกีดขวาง (มม.)', ['']],
   ['safe_z_mm', 'ระดับ Z ที่ใช้ผ่านพื้นที่หยิบและวาง (มม.)', ['']],
 ]);
-const reviewInputs = [...el('grasp-setup').querySelectorAll('input[type=checkbox]')];
+const reviewInputs = [...el('draft-form').querySelectorAll('input[type=checkbox][name]')];
 const draftInputs = [...workspaceInputs, ...reviewInputs,
   ...[...measurementInputs.values()].flatMap(({inputs}) => inputs)];
 let draftLoading = false;
@@ -1821,8 +1818,7 @@ let draftRevision = null;
 let draftPose = null;
 let savingDraft = false;
 const massInputs = new Map(Object.entries({
-  camera_and_mount_weight_g:'กล้องพร้อมขายึดที่ชั่งจริง', end_effector_weight_g:'ชุดหัวดูดที่ชั่งจริง',
-  additional_accessories_weight_g:'อุปกรณ์เพิ่มเติม', object_weight_g:'ชิ้นงาน',
+  tool_mass_g:'น้ำหนักรวมกล้อง ขายึด หัวดูด สาย และอุปกรณ์ทั้งหมด (ไม่รวมชิ้นงาน)',
 }).map(([key, label]) => {
   const wrapper = document.createElement('label');
   const input = document.createElement('input');
@@ -1882,31 +1878,25 @@ function currentPayload() {
 function updatePresetSummary() {
   if (!referenceData) { filterSetupInputs(); return; }
   const parts = currentPayload();
-  const values = Object.values(parts);
   const rated = referenceData.parameters.rated_payload_g.value;
-  const mountTotal = values.slice(0, -1).every(value => value != null) ?
-    values.slice(0, -1).reduce((sum, value) => sum+value, 0) : null;
-  const total = mountTotal != null && parts.object_weight_g != null ? mountTotal + parts.object_weight_g : null;
+  const tool = parts.tool_mass_g ?? referenceData.measured_component_sum_g;
+  const part = referenceData.payload_parts.object_weight_g;
+  const total = tool != null && part != null ? tool + part : null;
   el('payload-total').classList.toggle('payload-over-limit', total != null && total > rated);
-  write('payload-total', 'พิกัดผู้ผลิต ' + rated + ' กรัม · ' +
-    (mountTotal == null ? 'ยังขาดน้ำหนักอุปกรณ์' : 'อุปกรณ์รวม ' + mountTotal.toFixed(1) + ' กรัม') +
-    (total == null ? ' · ยังสรุปน้ำหนักพร้อมชิ้นงานไม่ได้' :
-      ' · รวม ' + total.toFixed(1) + ' กรัม · ' +
-      (total > rated ? 'เกินพิกัด ' + (total-rated).toFixed(1) : 'เหลือตามพิกัด ' + (rated-total).toFixed(1)) + ' กรัม'));
-  const inventory = referenceData.inventory;
-  write('preset-count', 'โปรไฟล์ที่โหลด · มีข้อมูล ' + inventory.assigned +
-    ' รายการ · ยังขาด ' + inventory.missing + ' รายการ');
-  const labels = {workspace_or_verified_model:'พื้นที่ทำงานจากโมเดลหรือขอบเขตที่ตรวจจริง', weigh_camera_and_mount:'ชั่งกล้องพร้อมขายึด', table_frame_or_measured_z:'ตรวจกรอบพิกัดหรือวัดระดับโต๊ะ',
-    'payload.end_effector_weight_g':'ชั่งหัวดูด', 'payload.additional_accessories_weight_g':'ชั่งอุปกรณ์เพิ่มเติม',
-    tool_from_camera:'สอบเทียบตำแหน่งกล้องกับเครื่องมือ', workspace:'พื้นที่และการชนตลอดเส้นทาง',
-    motion_limits:'ความเร็วและระยะทดสอบ', interlock:'อินเตอร์ล็อกจริง', stop_verified:'ปุ่มหยุดฉุกเฉินและพฤติกรรมการหยุด',
-    grasp_transform:'พิกัดสำหรับหยิบ', approach_verified:'การเข้าหาชิ้นงาน', station_profile:'โปรไฟล์ที่คอนโซล',
-    jacobian:'Image Jacobian', tracking_trial:'การทดสอบติดตาม'};
-  const describe = key => labels[key] || measurementInputs.get(key)?.label || key;
-  const missing = [...inventory.measurements_pending, ...inventory.geometry_pending];
-  write('setup-pending', missing.length ? 'ยังต้องวัดหรือตรวจ · ' + missing.map(describe).join(' · ') : '');
-  const reviews = inventory.acceptance_pending.filter(key => !['grasp_transform','approach_verified','tracking_trial'].includes(key));
-  write('setup-acceptance', reviews.length ? 'รอตรวจรับ · ' + reviews.map(describe).join(' · ') : '');
+  const estimate = referenceData.camera_mass_reference?.value;
+  write('payload-total', (total == null ? 'รอน้ำหนักที่ชั่งรวม' : 'รวมชิ้นงาน ' + total + ' กรัม') +
+    ' · พิกัด ' + rated + ' กรัม' + (estimate ? ' · ประเมินเฉพาะตัวกล้องด้านสูง ' + estimate + ' กรัม' : ''));
+  const pending = referenceData.inventory.pending;
+  const categories = {device:'รอระบบอ่านอุปกรณ์', calculation:'รอระบบคำนวณ', measurement:'รอผู้ใช้ตรวจวัด',
+    acceptance:'รอตรวจรับความปลอดภัย', deferred_grasp:'ข้อมูลเพิ่มเติมสำหรับการหยิบ 3 มิติ'};
+  write('preset-count', Object.entries(categories).map(([k,label])=>label + ' ' + pending[k].length).join(' · '));
+  write('setup-pending', 'รอผู้ใช้ตรวจวัด ' + pending.measurement.length + ' รายการ');
+  write('setup-acceptance', 'รอตรวจรับ ' + pending.acceptance.length + ' รายการ');
+  write('motion-hardware-blocker', pending.device.includes('feedback_path') ?
+    'Motion รอสัญญาณจากวงจรความปลอดภัยภายนอก ติดต่อผู้ดูแลสถานี' : '');
+  write('joint-measurements', 'ช่วง J1–J4 (°) ' + JSON.stringify(referenceData.suggestions.joint_limits_deg ?? null) +
+    (pending.calculation.includes('joint_2_minus_3_limits_deg') ? ' · รอหลักฐานช่วง J2−J3' : '') +
+    ' · ระยะเผื่อโต๊ะในร่าง ' + referenceData.table_clearance_mm + ' มม. ตรวจรับที่คอนโซล');
   filterSetupInputs();
 }
 function fillReference(overwrite = false) {
@@ -1927,10 +1917,28 @@ function fillReference(overwrite = false) {
 function renderAutomaticGeometry(geometry) {
   if (!geometry) return;
   const frame = geometry.frame;
+  const evidence = geometry.frame_evidence;
+  if (evidence) {
+    const guide = {
+      NEED_TOOL_OFFSET:'รออ่านค่าเยื้อง TCP จากเฟิร์มแวร์',
+      NEED_STATIONARY_POSES:'รอท่านิ่งเพิ่มเติม',
+      NEED_INDEPENDENT_JOINT_POSES:'ตัวอย่างยังไม่ครอบคลุม ให้เปลี่ยน J2 และ J3 อย่างอิสระ',
+      UNSUPPORTED_TOOL_OFFSET:'ค่าเยื้อง TCP อยู่นอกกรอบที่โมเดลรองรับ',
+      INVALID_FEEDBACK:'TCP หรือมุมข้อต่อในตัวอย่างไม่สมบูรณ์',
+      FRAME_MISMATCH:'GetPose ไม่สอดคล้องกับ Geometry ผู้ผลิต ให้ตรวจรุ่นและค่าเยื้อง TCP',
+      MATCHED:'ผลคำนวณตรงกับข้อมูลอ่านกลับ'
+    };
+    write('frame-evidence', 'ท่านิ่ง ' + evidence.count + ' ท่า · ' + guide[evidence.status] +
+      (evidence.joint_span_deg ? ' · ช่วง J2/J3 ' + evidence.joint_span_deg.map(v => v.toFixed(1)).join(' / ') + '°' : '') +
+      (evidence.max_xy_error_mm != null ? ' · คลาดเคลื่อน XY/Z สูงสุด ' +
+        evidence.max_xy_error_mm.toFixed(2) + ' / ' + evidence.max_z_error_mm.toFixed(2) + ' มม.' : '') +
+      (evidence.status === 'MATCHED' && !geometry.coordinate_frame_verified ? ' · รอตรวจเทียบกับโมเดล RoboDK' : ''));
+  }
   const tableInput = measurementInputs.get('measured_table_z_mm').inputs[0];
   tableInput.placeholder = frame && !geometry.draft_frame_conflict && geometry.table_z_mm != null ?
     'คำนวณแล้ว ' + geometry.table_z_mm.toFixed(2) + ' มม.' : 'กรอกค่าที่วัดจริง';
   const measured = tableInput.value;
+  tableInput.closest('fieldset').hidden = !!frame && geometry.table_z_mm != null && !geometry.draft_frame_conflict && !measured;
   if (!frame || geometry.table_z_mm == null || geometry.draft_frame_conflict) {
     write('geometry-datum', 'ความสูงหัวไหล่อ้างอิง ' + geometry.shoulder_height_reference_mm +
       ' มม. · Z โต๊ะที่เสนอ ' + geometry.table_z_candidate_mm +
@@ -1942,7 +1950,7 @@ function renderAutomaticGeometry(geometry) {
     ' มม. · ' + (geometry.assembly_drop_mm == null ? 'ยังขาดขนาดและตำแหน่งติดตั้งครบชุด ให้กรอกระยะต่ำสุดที่วัดจริง' :
       'ส่วนต่ำสุดอยู่ใต้ TCP ' + geometry.assembly_drop_mm.toFixed(1) + ' มม.') +
     (geometry.clearance_at_pose_mm == null ? '' : ' · ระยะถึงโต๊ะ ' + geometry.clearance_at_pose_mm.toFixed(1) + ' มม.'));
-  for (const key of ['kinematics_mm','joint_map','elbow_branch','assembly_drop_mm']) {
+  for (const key of ['assembly_drop_mm']) {
     const {inputs} = measurementInputs.get(key);
     const before = inputs.map(input => input.value);
     fillInputs(inputs, key === 'assembly_drop_mm' ? geometry[key] : frame[key]);
@@ -1979,17 +1987,7 @@ async function readReference(autofill = true) {
         'Orbbec ติดปลายแขน · หัวดูด Dobot มาตรฐาน ' + referenceData.parameters.suction_cup_diameter_mm.value + ' มม.');
     }
     const parts = referenceData.payload_parts;
-    const separateWeights = parts.camera_weight_g != null && parts.camera_mount_weight_g != null;
-    const componentDefaults = {
-      camera_and_mount_weight_g:separateWeights ? parts.camera_weight_g + parts.camera_mount_weight_g :
-        installation?.payload.camera_and_mount_weight_g,
-      end_effector_weight_g:installation?.tool.weight_g,
-      additional_accessories_weight_g:installation?.payload.additional_accessories_weight_g,
-      object_weight_g:installation?.payload.object_weight_g,
-    };
-    for (const [key, input] of massInputs) {
-      fillInputs([input], Object.hasOwn(parts, key) ? parts[key] : componentDefaults[key]);
-    }
+    for (const [key, input] of massInputs) fillInputs([input], parts[key]);
     if (autofill) {
       fillReference();
       renderAutomaticGeometry(referenceData.automatic_geometry);
@@ -2029,7 +2027,7 @@ function draftMeasurements(requireAll) {
       continue;
     }
     const numbers = entries.map(Number);
-    result[key] = key === 'feedback_path' ? entries[0] : scalar ? numbers[0] : columns ?
+    result[key] = scalar ? numbers[0] : columns ?
       Array.from({length:numbers.length/columns}, (_, i) => numbers.slice(i*columns,(i+1)*columns)) : numbers;
   }
   return result;
@@ -2060,9 +2058,6 @@ function plotWorkspace(id, points, approved, reach, top) {
   ctx.fillText(top ? 'X/Y (mm)' : 'radius/Z (mm)', canvas.width-94, canvas.height-9);
 }
 let workspaceCalculating = false;
-el('preset-restore').onclick = () => {
-  if (confirm('คืนเฉพาะช่องข้อมูลอ้างอิงในฉบับร่างที่กำลังกรอกหรือไม่?')) fillReference(true);
-};
 el('preset-read').onclick = async () => {
   if (!latestStatus || referenceReading) return;
   referenceReading = await act('read-tool-bias', {}, 'preset-result');
@@ -2185,11 +2180,10 @@ async function loadDraft() {
 function renderDraftControls(reason) {
   const blocked = reason || (draftLoading || savingDraft ? 'กำลังอ่านหรือบันทึกฉบับร่าง' : '');
   button('save-draft', blocked || (!referenceData ? 'รอโหลดร่างสถานี' : ''));
-  el('station-profile-name').disabled = !!blocked;
   el('registration-file').disabled = !!blocked;
   for (const input of [...draftInputs, ...massInputs.values(), el('reference-vision')]) input.disabled = !!blocked;
   el('payload-scale-confirmed').disabled = !!blocked || !referenceData;
-  for (const id of ['preset-restore','preset-calculate']) button(id, blocked || (!referenceData ? 'รอข้อมูลอ้างอิง' : ''));
+  button('preset-calculate', blocked || (!referenceData ? 'รอข้อมูลอ้างอิง' : ''));
   button('preset-read', blocked);
   button('download-observed-profile', blocked || (!referenceData || !Object.keys(referenceData.detected).length ?
     'รอข้อมูลจากอุปกรณ์' : ''));
@@ -2557,7 +2551,7 @@ function renderColors(state, denied) {
 }
 function renderSetup(state) {
   const values = wizardChecks(state);
-  wizardProgress(state, true).forEach((passed, index) => {
+  wizardProgress(state).forEach((passed, index) => {
     const step = stepButtons[index];
     if (step.dataset.passed !== String(passed)) {
       step.dataset.passed = passed;
@@ -2574,12 +2568,8 @@ function renderSetup(state) {
       links.dataset.revision = String(observedAt);
       links.replaceChildren();
       const inventory = referenceData.inventory;
-      const missing = [...inventory.measurements_pending];
-      if (inventory.geometry_pending.includes('workspace_or_verified_model')) missing.push('workspace_mm');
-      if (inventory.geometry_pending.includes('table_frame_or_measured_z')) missing.push('measured_table_z_mm');
-      for (const key of missing) {
-        const input = measurementInputs.get(key)?.inputs[0] || massInputs.get(key.replace('payload.','')) ||
-          (key === 'weigh_camera_and_mount' ? massInputs.get('camera_and_mount_weight_g') : key === 'workspace_mm' ? workspaceInputs[0] : null);
+      for (const key of inventory.pending.measurement) {
+        const input = measurementInputs.get(key)?.inputs[0] || massInputs.get(key);
         if (!input) continue;
         const link = document.createElement('button');
         link.type = 'button';
@@ -2602,6 +2592,12 @@ function renderSetup(state) {
       'TCP offset X/Y/Z จากเฟิร์มแวร์ · ' + numeric(state.tool_bias_mm, 'มม.') +
       ' · ตัวอย่างท่านิ่ง ' + state.frame_sample_count : 'ค่าเยื้อง TCP · รออ่านจากอุปกรณ์');
     checklist('setup-safety-checks', values.safety);
+    write('tracking-vacuum-assessment', state.tracking_without_vacuum_accepted ?
+      'ผ่านการประเมินให้ติดตามสีขณะปิดหัวดูดและไม่มีชิ้นงาน โดยใช้สัญญาณอินเตอร์ล็อกจริง' : '');
+    if (!el('grasp-setup').hidden) {
+      checklist('grasp-checks', values.grasp);
+      showMotionTasks('grab-tasks', state.grab_blockers, state.grasping_missing, permission('motion_operator'));
+    }
     write('current-pose', state.robot_feedback_fresh === false ? 'รอข้อมูลตำแหน่งแขนสด' :
       'ตำแหน่งปัจจุบัน ' + numeric(state.robot.tcp, 'มม. / °') + ' · ข้อต่อ ' + numeric(state.robot.joints, '°'));
     write('draft-state', state.station_verified ? 'โหลดโปรไฟล์ที่ตรวจรับแล้ว' :
@@ -2612,7 +2608,8 @@ function renderSetup(state) {
     const candidate = state.jacobian_candidate;
     checklist('calibration-checks', [...values.setup,
       ['หุ่นยนต์และค่าตำแหน่งพร้อม', values.device[0][1]],
-      ['พบเป้าหมายและวัตถุนิ่ง', state.target_id != null && state.target_stable]]);
+      ['พบเป้าหมายและวัตถุนิ่ง', state.target_id != null && state.target_stable],
+      ['ตัวควบคุมพร้อมวัด Jacobian', Array.isArray(state.jacobian_blockers) && !state.jacobian_blockers.length && !state.motion_active]]);
     const progress = {prepare:'เตรียมการวัด',x:'กำลังวัดแกน X',y:'กำลังวัดแกน Y',evaluate:'กำลังประเมินผล'};
     write('calibration-progress', state.phase === 'FAULT' && state.calibration_progress ?
       translate(state.reason) : candidate ? 'รอตรวจรับผลการวัด' :
@@ -2620,7 +2617,7 @@ function renderSetup(state) {
       state.tracking_calibration_verified ? 'บันทึกทิศทางการติดตามแล้ว' : 'รอเริ่มวัด');
     const visibleMotionBlock = state.motion_active ? '' : permission('motion_operator');
     showMotionTasks('jacobian-tasks', state.motion_active ? [] : state.jacobian_blockers || [],
-      state.motion_active ? [] : state.tracking_missing.filter(name => name !== 'tracking_axes_verified'),
+      [],
       visibleMotionBlock);
     write('jacobian-review', candidate ? candidate.matrix.map(row => row.map(v => v.toFixed(2)).join(', ')).join(' / ') +
       ' px/mm · Rank ' + candidate.rank + ' · Condition number ' + candidate.condition_number?.toFixed(2) +
@@ -2629,11 +2626,10 @@ function renderSetup(state) {
     write('probe-samples', candidate ? JSON.stringify(candidate.samples, null, 2) : '');
     checklist('tracking-checks', [values.device[0], values.device[1],
       ['มีโปรไฟล์สีที่บันทึกแล้ว', !!selectedColor(state)], ['ตรวจพบวัตถุ', state.target_id != null],
-      ...values.setup, ['เรียนรู้ทิศทางการติดตามแล้ว', state.tracking_calibration_verified]]);
-    checklist('grasp-checks', values.grasp);
+      ...values.setup, ['เรียนรู้ทิศทางการติดตามแล้ว', state.tracking_calibration_verified],
+      ['ตัวควบคุมพร้อมเริ่มติดตาม', Array.isArray(state.tracking_blockers) && !state.tracking_blockers.length && !state.motion_active]]);
     const denied = permission('motion_operator');
-    showMotionTasks('tracking-tasks', state.tracking_blockers, state.tracking_missing, denied);
-    showMotionTasks('grab-tasks', state.grab_blockers, state.grasping_missing, denied);
+    showMotionTasks('tracking-tasks', state.tracking_blockers, [], denied);
   }
 }
 function render(state) {
@@ -2683,8 +2679,8 @@ function render(state) {
     camera.auto_white_balance_readback !== 1 ? 'ยืนยันการตั้งค่าอัตโนมัติของกล้องก่อน' : ''));
   button('teach-color', diagnosticsDenied || cameraMissing);
   renderColors(state, diagnosticsDenied || cameraMissing);
-  button('capture-observation', diagnosticsDenied || robotMissing);
-  button('approve-observation', motionPermission || idle || robotMissing ||
+  button('capture-observation', diagnosticsDenied || robotMissing || (!referenceData || savingDraft || draftLoading ? 'รอข้อมูลฉบับร่าง' : ''));
+  button('approve-observation', (state.access.direct && state.access.mode === 'commissioning' ? denied : motionPermission) || (state.monitor_only ? 'โหมดเฝ้าดู' : '') || idle || robotMissing ||
     (!state.station_verified ? 'ยังไม่ได้ตรวจรับสถานี' : '') || (!state.pose_candidate ? 'บันทึกตำแหน่งปัจจุบันก่อน' : ''));
   button('auto-jacobian', motionReason(state.jacobian_blocker));
   button('save-jacobian', motionPermission || idle ||
@@ -2720,7 +2716,7 @@ function render(state) {
   el('setup-pose').classList.toggle('known-setup', !!state.approved_observation_pose && !state.pose_candidate);
   el('firmware-tool-bias').classList.toggle('known-setup', !!(state.robot_feedback_fresh && state.tool_bias_mm));
   const caption = state.pose_candidate ? 'ตำแหน่งที่จับไว้' : state.approved_observation_pose ? 'ตำแหน่งที่อนุมัติแล้ว' :
-    'ตำแหน่งในฉบับร่าง · จับตำแหน่งอีกครั้งก่อนอนุมัติ';
+    'ตำแหน่งในฉบับร่าง · กลับมาที่ท่านี้เพื่อเทียบค่าและตรวจรับที่คอนโซล';
   write('observation-review', pose ? caption + ' · ' + numeric(pose.slice(0,3), 'มม.') + ' · R ' +
     pose[3].toFixed(1) + '°' + (state.pose_candidate_joints ? ' · J1–J4 ' + numeric(state.pose_candidate_joints, '°') : '') :
     'ยังไม่มีตำแหน่งที่บันทึก');
@@ -2763,9 +2759,24 @@ async function act(command, data={}, feedback='action-result') {
     else sending = false;
   }
 }
-for (const id of ['connect','disconnect','stop','reset','test-connection','read-tcp','read-joints','read-alarms','camera-auto','save-camera','capture-observation','sample-red']) {
+for (const id of ['connect','disconnect','stop','reset','test-connection','read-tcp','read-joints','read-alarms','camera-auto','save-camera','sample-red']) {
   el(id).onclick = () => act(id);
 }
+el('capture-observation').onclick = async () => {
+  if (savingDraft || draftLoading || !referenceData) return;
+  savingDraft = true;
+  renderDraftControls('');
+  try {
+    const response = await post('/api/commissioning-draft', {capture_observation:true, revision:draftRevision});
+    const saved = await response.json();
+    if (!response.ok) throw Error(translate(saved.message));
+    draftRevision = saved.revision;
+    draftExists = true;
+    await readReference();
+    write('draft-result', 'บันทึก TCP และ J1–J4 เป็นท่าฉบับร่างแล้ว');
+  } catch (error) { write('draft-result', error.message); }
+  finally { savingDraft = false; renderDraftControls(permission('operator')); }
+};
 el('red-preview').onclick = () => act('red');
 const approvals = {
   track:'ยืนยันว่าพื้นที่สถานีปลอดสิ่งกีดขวางและอนุญาตให้ติดตามต่อเนื่อง',
@@ -2902,13 +2913,13 @@ el('draft-form').onsubmit = async event => {
   let measurements;
   try { measurements = draftMeasurements(true); }
   catch (error) { write('draft-result', error.message); return; }
-  const reviews = Object.fromEntries(reviewInputs.map(input => [input.name, input.checked]));
+  const reviews = Object.fromEntries(reviewInputs.filter(input => !input.closest('#grasp-setup') || !el('grasp-setup').hidden).map(input => [input.name, input.checked]));
   savingDraft = true;
   renderDraftControls('');
   try {
     const calibrationFile = el('registration-file').files[0];
     const calibration = calibrationFile ? {camera_registration:JSON.parse(await calibrationFile.text())} : {};
-    const response = await post('/api/commissioning-draft', {...calibration, workspace, measurements, reviews, revision:draftRevision, station_name:el('station-profile-name').value,
+    const response = await post('/api/commissioning-draft', {...calibration, workspace, measurements, reviews, revision:draftRevision,
       use_reference_vision:el('reference-vision').checked, payload_parts:currentPayload(),
       installation_draft:!!referenceData?.installation, payload_scale_confirmed:el('payload-scale-confirmed').checked});
     if (response.status === 401) restartStatus();
@@ -2919,11 +2930,7 @@ el('draft-form').onsubmit = async event => {
       await readReference(false);
       draftExists = true;
       draftPose = latestStatus?.pose_candidate || draftPose;
-      // A partial kinematics group is omitted from the submitted measurements.
-      for (const input of [...editedSetupInputs]) {
-        if (measurements.kinematics_mm || !measurementInputs.get('kinematics_mm').inputs.includes(input))
-          editedSetupInputs.delete(input);
-      }
+      editedSetupInputs.clear();
       for (const input of reviewInputs) input.checked = false;
       filterSetupInputs();
     }
@@ -2956,6 +2963,7 @@ function offline() {
   el('setup-pose').classList.remove('known-setup');
   el('firmware-tool-bias').classList.remove('known-setup');
   write('firmware-tool-bias', 'ค่าเยื้อง TCP · รออ่านจากอุปกรณ์');
+  write('frame-evidence', 'รอข้อมูลอ่านกลับล่าสุด');
   write('reason', 'ยังไม่มีข้อมูลสด สถานะการหยุดของแขนยังไม่ทราบ');
   write('safety', 'ยังไม่มีข้อมูลความปลอดภัยสด');
   el('readiness').dataset.key = '';

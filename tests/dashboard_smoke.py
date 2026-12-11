@@ -88,14 +88,8 @@ const elements = new Map(), measurementInputs = new Map(), massInputs = new Map(
 const calls=[];
 function el(id) { if (!elements.has(id)) elements.set(id, field()); return elements.get(id); }
 function write(id,text) {el(id).textContent=text;}
-for (const [key, entry] of Object.entries(fixtures['/api/commissioning-reference'].suggestions)) {
-  if (!['joint_limits_deg','kinematics_mm'].includes(key)) continue;
-  const values=Array.isArray(entry)?entry.flat():[entry];
-  measurementInputs.set(key, {inputs:values.map(()=>field())});
-}
-for (const key of ['part_mass_g','tool_mass_g','shoulder_above_mount_mm','measured_table_z_mm']) measurementInputs.set(key,{inputs:[field()]});
-for (const key of ['camera_and_mount_weight_g','end_effector_weight_g','additional_accessories_weight_g','object_weight_g'])
-  massInputs.set(key,field());
+for (const key of ['assembly_drop_mm','measured_table_z_mm']) measurementInputs.set(key,{inputs:[field()]});
+massInputs.set('tool_mass_g',field());
 const workspaceInputs = Array.from({length:6},()=>field());
 const draftInputs = [...workspaceInputs, ...[...measurementInputs.values()].flatMap(g=>g.inputs)];
 let latestStatus=null; const AbortSignal={timeout:()=>null};
@@ -116,16 +110,15 @@ checks = """
 let result='';
 loadDraft().then(async ()=>{
   assert(calls.join(',')==='/api/commissioning-draft,/api/commissioning-reference');
-  assert(el('station-profile-name').value==='Dobot Open Table Station');
+  assert(el('station-profile-name').value==='Dobot Magician AI Vision');
   assert(!measurementInputs.has('velocity_mm_s') && fixtures['/api/commissioning-draft'].motion.velocity_mm_s===10);
-  assert(measurementInputs.get('joint_limits_deg').inputs[0].value==='-90');
-  assert(massInputs.get('camera_and_mount_weight_g').value==='2');
-  assert(massInputs.get('end_effector_weight_g').value==='');
+  assert(el('joint-measurements').textContent.includes('[-90,90]'));
+  assert(massInputs.get('tool_mass_g').value==='');
   assert(workspaceInputs.every(f=>f.value===''));
   assert(el('setup-device-status').textContent.includes('RoboDK'));
   assert(el('geometry-datum').textContent.includes('138') && el('geometry-datum').textContent.includes('-138'));
   assert(el('geometry-datum').textContent.includes('ต้องตรวจวัด Z โต๊ะจริง'));
-  assert(el('preset-count').textContent.includes(String(referenceData.inventory.assigned)));
+  assert(el('preset-count').textContent.includes('รอผู้ใช้ตรวจวัด 3'));
   latestStatus={phase:'IDLE',motion_active:false};
   const fixture=fixtures['/api/commissioning-reference'];
   Object.assign(fixture, {datum_save_needed:true,revision:null});
