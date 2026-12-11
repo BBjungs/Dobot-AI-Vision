@@ -8,6 +8,17 @@ station:
   external_safety_installed: true
   table_same_plane_as_robot_mount: true
   source_type: USER_PROVIDED
+table_z_reference:
+  value: -138.0
+  unit: mm
+  source_type: CALCULATED_REFERENCE
+  source_section: Manufacturer Drawing (Magician V2.3.1, Figures 2.5 and 2.9) and GetPose feedback
+  verification_status: FRAME_PENDING
+  getpose_example:
+    tcp_z_mm: 23.719192504882812
+    joint_2_deg: 33.77900695800781
+    joint_3_deg: 37.01190948486328
+    tool_bias_mm: [0.0, 0.0, 0.0]
 tool:
   type: suction_cup
   model: dobot_standard
@@ -15,6 +26,7 @@ tool:
   source_url: https://www.dobot-robots.com/products/education/magician.html
 payload:
   camera_and_mount_weight_g: null
+  reported_camera_and_mount_estimate_g: 2.0
   object_weight_g: 2.0
   verified: false
 camera:

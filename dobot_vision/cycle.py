@@ -1293,7 +1293,8 @@ class Cycle:
             raise RuntimeError("Use this action while the arm is disarmed in IDLE")
 
     def teach_color(self, selection):
-        self.require_idle()
+        if self.arm is not None or self.phase not in ("IDLE", "FAULT"):
+            raise RuntimeError("Color teaching requires motion to be inactive")
         frame = selection["frame"]
         if frame is None or str(frame.stamp) != selection["stamp"] or time.monotonic() - frame.received > 60:
             raise RuntimeError("Capture a fresh color frame before teaching")
@@ -1309,7 +1310,8 @@ class Cycle:
         self.reset_tracking()
 
     def cancel_teach(self, owner):
-        self.require_idle()
+        if self.arm is not None or self.phase not in ("IDLE", "FAULT"):
+            raise RuntimeError("Color teaching requires motion to be inactive")
         if self.teach_previous is None or self.teach_owner != owner:
             return
         self.settings["lab"], self.lab_source = self.teach_previous
@@ -1318,8 +1320,8 @@ class Cycle:
         self.reset_tracking()
 
     def color_save_blocker(self):
-        if self.phase != "IDLE" or self.arm is not None:
-            return "Use this action while the arm is disarmed in IDLE"
+        if self.arm is not None or self.phase not in ("IDLE", "FAULT"):
+            return "Color teaching requires motion to be inactive"
         recent = self.observation
         if (self.taught_name is None or recent is None or recent[1] is None
                 or recent[0].captured <= self.taught_at or not self.camera.fresh(recent[0])):

@@ -109,8 +109,15 @@ def main():
     print('\n--- Draft values (not approvals) ---')
     for k in fields:
         report(k, 'MISSING' if m.get(k) is None else 'PRESENT', str(m.get(k)))
-    report('Table Z / frame', 'PRESENT' if m.get('measured_table_z_mm') is not None or draft.get('tool_frame_reference') is not None else 'MISSING',
-           f'measured Z={m.get("measured_table_z_mm")}; tool_frame_reference={draft.get("tool_frame_reference") is not None}')
+    table = draft.get('table_geometry') or {}
+    reference = table.get('table_z_reference') or {}
+    measured = m.get('measured_table_z_mm')
+    verified = table.get('coordinate_frame_verified') is True and table.get('table_z_mm') is not None
+    state = ('FRAME_VERIFIED' if verified else 'MEASURED_DRAFT' if measured is not None
+             else 'REFERENCE_ONLY' if reference else 'MISSING')
+    report('Table Z / frame', state,
+           f'reference Z={reference.get("value")}; type={reference.get("source_type")}; '
+           f'measured Z={measured}; calculated Z={table.get("table_z_mm")}')
     report('Payload weighing confirmation', 'RECORDED' if draft.get('payload_scale_confirmed') is True else 'PENDING')
     check_feedback(m, 'Draft feedback source')
     check_gpio_provider(root)

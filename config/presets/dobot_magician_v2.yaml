@@ -96,6 +96,8 @@ camera_mass_references:
     source_version: Web specifications
     source_section: Weight (30 ± 5 g); upper endpoint used in the draft load estimate
     value: 35
+    nominal_weight_g: 30
+    weight_tolerance_g: 5
     minimum_camera_weight_g: 25
     unit: g
   Gemini 2:

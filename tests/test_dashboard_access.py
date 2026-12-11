@@ -156,6 +156,8 @@ def test_non_motion_commissioning_in_monitor_only(dashboard):
                               ("capture-observation", "capture-observation")):
         assert call("/api/command", {"command": command}, headers=operator).status == 200
         assert cycle.commands.get_nowait()[0] == expected
+    cycle.phase = "FAULT"
+    cycle.reason = "Station interlock is open or feedback is invalid"
     captured = call("/api/teach-frame", {}, headers=operator)
     assert captured.status == 200 and captured.read().startswith(b"\xff\xd8")
     selection = {"command": "teach-color", "stamp": captured.headers["X-Frame-Stamp"],
@@ -173,6 +175,8 @@ def test_non_motion_commissioning_in_monitor_only(dashboard):
     assert call("/api/command", {"command": "select-taught-color", "name": "LAN Red"},
                 headers=operator).status == 200
     assert cycle.commands.get_nowait() == ("saved-color", "LAN Red")
+    assert cycle.phase == "FAULT" and cycle.arm is None
+    cycle.phase = "IDLE"
     cycle.pose_candidate = [150, 0, 30, 0]
     bounds = [[100, 180], [-20, 20], [0, 80]]
     assert call("/api/commissioning-draft", {"workspace": [[1, 0]] * 3}, headers=operator).status == 400

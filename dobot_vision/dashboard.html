@@ -83,9 +83,14 @@ svg {
   --unset-color:#ff9595;
 }
 #page-setup .setup-unset,
-#page-setup details:has(.setup-unset)>summary,
 #page-setup .checklist [data-passed="false"] strong {
   color:var(--unset-color);
+}
+#page-setup .setup-awaiting { color:#a1a9b6; }
+#page-setup .setup-review { color:#f7cc76; }
+#page-setup .setup-verified { color:#86efac; }
+#advanced-settings[data-draft-saved="true"] > summary {
+  color:var(--success, #86efac);
 }
 #page-setup .setup-unset input:not([type=checkbox]) {
   border-color:var(--unset-color);
@@ -1113,7 +1118,7 @@ details[open]>summary {
 <p>ตรวจพื้นที่ เส้นทาง ระยะพ้นโต๊ะ น้ำหนัก อินเตอร์ล็อก และการหยุดฉุกเฉินที่สถานี</p>
 <p id="motion-hardware-blocker" role="status"></p>
 <div id="measurement-links" class="actions"></div>
-<details id="advanced-settings"><summary>การตั้งค่าขั้นสูง (Advanced Settings)</summary><div class="detail-body">
+<details id="advanced-settings"><summary>การตั้งค่าขั้นสูง (Advanced Settings) <span id="advanced-draft-status" role="status"></span></summary><div class="detail-body">
 <label><input type="checkbox" id="show-known-setup"> แสดงรายการที่มีข้อมูลแล้ว</label>
 <p>โปรไฟล์สถานี <output id="station-profile-name"></output></p>
 <p id="setup-device-status" role="status"></p>
@@ -1122,6 +1127,7 @@ details[open]>summary {
 <p id="installation-reference"></p>
 
 <button type="button" id="download-observed-profile" disabled>ดาวน์โหลดค่าที่อ่านจากอุปกรณ์</button>
+<p id="advanced-table-z" class="setup-review" role="status"></p>
 <div id="advanced-datum"></div>
 <p>เมื่อยืนยันกรอบอัตโนมัติไม่ได้ ให้หยุดแขนที่ท่าปลอดภัย อ่าน Z ของ TCP จาก GetPose แล้ววัดความสูงแนวดิ่งของจุด TCP เหนือผิวโต๊ะ ณ ท่าเดียวกัน กรอก Z โต๊ะ = Z ของ TCP − ความสูงที่วัด (มม.) หากวัดจากจุดอื่นบนหัวดูด ต้องทราบระยะต่างระดับกับ TCP ก่อน ค่า −138 มม. เป็นเพียงค่าเสนอ</p>
 
@@ -1142,9 +1148,9 @@ details[open]>summary {
 <label><input id="reference-vision" type="checkbox" disabled> ใช้ค่าเริ่มต้นการติดตามและความลึกเมื่ออนุมัติฉบับร่าง</label>
 </div></details>
 <details id="setup-safety"><summary>ความปลอดภัยและน้ำหนักบรรทุก</summary><div class="detail-body">
-<p>บันทึกผลตรวจรับปุ่มหยุดฉุกเฉินที่ผู้ควบคุมทำไว้แล้วผ่านคอนโซล</p><p id="tracking-vacuum-assessment"></p><div id="safety-measurements"></div>
+<p>บันทึกผลตรวจรับปุ่มหยุดฉุกเฉินที่ผู้ควบคุมทำไว้แล้วผ่านคอนโซล</p><p id="tracking-vacuum-assessment"></p><p id="assembly-reference" class="setup-review" role="status"></p><div id="safety-measurements"></div>
 <details class="setup-inputs" open><summary>น้ำหนักอุปกรณ์ที่ติดตั้ง</summary><div class="detail-body">
-<div id="payload-measurements"></div><p id="payload-total" role="status"></p>
+<div id="payload-measurements"></div><p id="payload-reference" class="setup-review"></p><p id="payload-total" role="status"></p>
 <label><input id="payload-scale-confirmed" type="checkbox" disabled> ยืนยันน้ำหนักที่ชั่งจริง ตรวจจุดศูนย์ถ่วงและแรงบิดของชุดติดตั้งแล้ว</label>
 </div></details>
 </div></details>
@@ -1515,20 +1521,21 @@ function faultMessage(state) {
 }
 function nextAction(state) {
   if (!state) return diagnose;
-  if (faultMessage(state)) return namedState(faultMessage(state), controllerRoute, 'ตรวจความปลอดภัย');
   if (state.motion_active) return namedState('กำลังทำงานตามโหมดที่เลือก', '#control', 'ดูภาพสด');
-  if (!state.arm_connected || state.robot_feedback_fresh === false) {
-    return namedState('เชื่อมต่อหุ่นยนต์', '#setup/1', 'เชื่อมต่อ');
-  }
   if (!state.color) return namedState('ตรวจสอบกล้อง', '#diagnostics/camera', 'ตรวจกล้อง');
   if (state.brightness?.warning) return namedState('เพิ่มแสงบริเวณชิ้นงาน', '#diagnostics/camera', 'ตั้งค่ากล้อง');
   if (!selectedColor(state)) return namedState('เลือกหรือสอนสีของวัตถุ', colorRoute, 'เลือกสี');
+  if (state.target_id == null) return namedState('วางวัตถุให้อยู่ในภาพ', colorRoute, 'ดูภาพเป้าหมาย');
+  const fault = faultMessage(state);
+  if (fault) return namedState('Motion · ' + fault, controllerRoute, 'ตรวจความปลอดภัย');
+  if (!state.arm_connected || state.robot_feedback_fresh === false) {
+    return namedState('เชื่อมต่อหุ่นยนต์เพื่อเตรียม Motion', '#setup/1', 'เชื่อมต่อ');
+  }
   if (!state.approved_observation_pose && !state.pose_candidate && !draftPose)
     return namedState('บันทึกตำแหน่งสังเกตการณ์', draftRoute);
   if (!state.station_verified) return namedState('ตรวจรับโปรไฟล์ Motion ที่คอนโซล', draftRoute);
   if (!state.approved_observation_pose) return namedState(
     state.pose_candidate ? 'ตรวจรับตำแหน่งสังเกตการณ์' : 'ตรวจท่าสังเกตการณ์ในฉบับร่างที่คอนโซล', draftRoute);
-  if (state.target_id == null) return namedState('วางวัตถุให้อยู่ในภาพ', colorRoute, 'ดูภาพเป้าหมาย');
   if (!state.tracking_calibration_verified) return namedState('เรียนรู้ทิศทางการติดตาม', '#setup/3');
   if (state.monitor_only) return namedState('สถานีตั้งค่าให้เฝ้าดูอย่างเดียว', controllerRoute, 'ดูสิทธิ์');
   if (permission('motion_operator')) return state.access.owner === 'other' ?
@@ -1843,13 +1850,24 @@ let existingTransform = false;
 const editedSetupInputs = new Set();
 const setupInputs = [...draftInputs, ...massInputs.values(), el('reference-vision'), el('payload-scale-confirmed')];
 function filterSetupInputs() {
+  const pending = referenceData?.inventory?.pending?.measurement || [];
+  const required = new Set(pending.flatMap(key =>
+    measurementInputs.get(key)?.inputs || (massInputs.has(key) ? [massInputs.get(key)] : [])));
+  const verified = new Set([...measurementInputs].flatMap(([key, group]) =>
+    referenceData?.inventory?.fields?.['motion.' + key]?.source_type === 'STATION_APPROVED' ? group.inputs : []));
   const transformInputs = measurementInputs.get('camera_to_tool')?.inputs || [];
   const useSavedTransform = existingTransform && transformInputs.every(input => !input.value);
   for (const input of setupInputs) {
     const populated = input.type === 'checkbox' ? input.checked :
       (input.value.trim() !== '' && input.validity.valid) || (useSavedTransform && transformInputs.includes(input));
     const label = input.closest('label');
-    label.classList.toggle('setup-unset', !populated);
+    const invalid = input.validity?.valid === false;
+    const waiting = !populated && !required.has(input) && !invalid;
+    const accepted = populated && verified.has(input) && !editedSetupInputs.has(input);
+    label.classList.toggle('setup-unset', invalid || (!populated && required.has(input)));
+    label.classList.toggle('setup-awaiting', waiting);
+    label.classList.toggle('setup-review', populated && !accepted);
+    label.classList.toggle('setup-verified', accepted);
     label.classList.toggle('known-setup', populated && !editedSetupInputs.has(input));
   }
 }
@@ -1883,9 +1901,24 @@ function updatePresetSummary() {
   const part = referenceData.payload_parts.object_weight_g;
   const total = tool != null && part != null ? tool + part : null;
   el('payload-total').classList.toggle('payload-over-limit', total != null && total > rated);
-  const estimate = referenceData.camera_mass_reference?.value;
+  const massReference = referenceData.camera_mass_reference;
+  const estimate = massReference?.value;
+  const reported = referenceData.reported_payload_estimates?.camera_and_mount_weight_g;
+  write('payload-reference', (estimate != null ?
+    'เฉพาะตัวกล้อง · เอกสารผู้ผลิต ' +
+      (massReference.nominal_weight_g != null ? massReference.nominal_weight_g + ' ± ' +
+        massReference.weight_tolerance_g + ' กรัม · ' : '') + 'ค่าอ้างอิงด้านสูง ' + estimate + ' กรัม' : '') +
+    (reported != null ? ' · ผู้ใช้เคยประมาณกล้องพร้อมขายึด ' + reported + ' กรัม ยังไม่ผ่านการชั่ง' : ''));
+  const componentLabels = {camera_and_mount:'กล้องพร้อมขายึด', suction:'หัวดูดพร้อมชุดยึด', accessories:'สายและอุปกรณ์เพิ่มเติม'};
+  const missing = referenceData.payload_components_pending || [];
   write('payload-total', (total == null ? 'รอน้ำหนักที่ชั่งรวม' : 'รวมชิ้นงาน ' + total + ' กรัม') +
-    ' · พิกัด ' + rated + ' กรัม' + (estimate ? ' · ประเมินเฉพาะตัวกล้องด้านสูง ' + estimate + ' กรัม' : ''));
+    ' · พิกัดผู้ผลิต ' + rated + ' กรัม' +
+    (total == null && missing.length ? ' · ยังไม่มีน้ำหนัก ' + missing.map(key => componentLabels[key]).join(', ') : ''));
+  const measured = referenceData.payload_scale_confirmed && !editedSetupInputs.has(massInputs.get('tool_mass_g')) &&
+    !editedSetupInputs.has(el('payload-scale-confirmed'));
+  el('payload-total').classList.toggle('setup-verified', measured && total <= rated);
+  el('payload-total').classList.toggle('setup-review', total != null && !measured && total <= rated);
+  el('payload-total').classList.toggle('setup-awaiting', total == null);
   const pending = referenceData.inventory.pending;
   const categories = {device:'รอระบบอ่านอุปกรณ์', calculation:'รอระบบคำนวณ', measurement:'รอผู้ใช้ตรวจวัด',
     acceptance:'รอตรวจรับความปลอดภัย', deferred_grasp:'ข้อมูลเพิ่มเติมสำหรับการหยิบ 3 มิติ'};
@@ -1934,22 +1967,41 @@ function renderAutomaticGeometry(geometry) {
         evidence.max_xy_error_mm.toFixed(2) + ' / ' + evidence.max_z_error_mm.toFixed(2) + ' มม.' : '') +
       (evidence.status === 'MATCHED' && !geometry.coordinate_frame_verified ? ' · รอตรวจเทียบกับโมเดล RoboDK' : ''));
   }
-  const tableInput = measurementInputs.get('measured_table_z_mm').inputs[0];
-  tableInput.placeholder = frame && !geometry.draft_frame_conflict && geometry.table_z_mm != null ?
-    'คำนวณแล้ว ' + geometry.table_z_mm.toFixed(2) + ' มม.' : 'กรอกค่าที่วัดจริง';
-  const measured = tableInput.value;
-  tableInput.closest('fieldset').hidden = !!frame && geometry.table_z_mm != null && !geometry.draft_frame_conflict && !measured;
-  if (!frame || geometry.table_z_mm == null || geometry.draft_frame_conflict) {
-    write('geometry-datum', 'ความสูงหัวไหล่อ้างอิง ' + geometry.shoulder_height_reference_mm +
-      ' มม. · Z โต๊ะที่เสนอ ' + geometry.table_z_candidate_mm +
-      ' มม. · ยังยืนยันกรอบพิกัดสำหรับร่างนี้ไม่ได้ · ' + (measured ?
-      'Z โต๊ะที่ระบุในส่วนขั้นสูง ' + measured + ' มม.' : 'ต้องตรวจวัด Z โต๊ะจริงในกรอบ GetPose และบันทึกในส่วนขั้นสูง'));
-    return;
+  const dimensions = geometry.camera_dimensions?.size_whd_mm;
+  const cup = referenceData?.parameters?.suction_cup_diameter_mm?.value;
+  const placementLabels = {suction_and_holder:'ตำแหน่งหัวดูดและขายึด', camera_enclosure:'ตำแหน่งและแนวติดตั้งกล้อง',
+    camera_mount_and_cables:'ขอบเขตขายึดและสาย', installed_camera_and_tcp_identity:'หมายเลขกล้องและ TCP offset ของชุดติดตั้ง'};
+  const mounting = (geometry.assembly_mounting_pending || []).map(key => placementLabels[key] || key);
+  write('assembly-reference', [
+    dimensions ? 'ตัวกล้อง ' + dimensions.join(' × ') + ' มม. จากเอกสาร Orbbec' : '',
+    cup != null ? 'หัวดูด Ø' + cup + ' มม. จาก Datasheet Dobot' : '',
+    geometry.assembly_drop_mm != null ? 'ระยะจากขอบเขตชุดที่ตรวจแล้ว ' + geometry.assembly_drop_mm + ' มม.' :
+      mounting.length ? 'รอ ' + mounting.join(', ') + ' เพื่อคำนวณระยะต่ำสุด' : 'รอตรวจเทียบกรอบพิกัดของชุดติดตั้ง'
+  ].filter(Boolean).join(' · '));
+  el('assembly-reference').classList.toggle('setup-verified', geometry.assembly_drop_mm != null);
+  el('assembly-reference').classList.toggle('setup-review', geometry.assembly_drop_mm == null);
+  const frameStatus = geometry.model?.status;
+  if (frameStatus === 'ROBODK_UNAVAILABLE') {
+    const note = geometry.native_frame_candidate ? ' · ผล Native FK/IK เป็นค่าทดลอง' : '';
+    write('envelope-result', 'รอตรวจ Local Workspace และการชนด้วยโมเดล · RoboDK ยังใช้งานไม่ได้' + note);
   }
-  write('geometry-datum', 'คำนวณ Z โต๊ะจากกรอบที่ตรวจเทียบแล้ว ' + geometry.table_z_mm.toFixed(2) +
-    ' มม. · ' + (geometry.assembly_drop_mm == null ? 'ยังขาดขนาดและตำแหน่งติดตั้งครบชุด ให้กรอกระยะต่ำสุดที่วัดจริง' :
-      'ส่วนต่ำสุดอยู่ใต้ TCP ' + geometry.assembly_drop_mm.toFixed(1) + ' มม.') +
-    (geometry.clearance_at_pose_mm == null ? '' : ' · ระยะถึงโต๊ะ ' + geometry.clearance_at_pose_mm.toFixed(1) + ' มม.'));
+  const tableInput = measurementInputs.get('measured_table_z_mm').inputs[0];
+  const measured = tableInput.value;
+  const confirmed = !!frame && geometry.coordinate_frame_verified &&
+    geometry.table_z_mm != null && !geometry.draft_frame_conflict;
+  const candidate = geometry.table_z_reference?.value ?? geometry.table_z_candidate_mm;
+  const formatted = (confirmed ? geometry.table_z_mm : candidate).toFixed(1);
+  const datumText = confirmed ? 'Z โต๊ะในกรอบ GetPose ' + formatted + ' มม. · ยืนยันกรอบพิกัดแล้ว' :
+    'Z โต๊ะอ้างอิง ' + formatted + ' มม. · คำนวณจากข้อมูลผู้ผลิตและ GetPose · รอยืนยันกรอบพิกัด';
+  const notice = el('advanced-table-z');
+  notice.classList.toggle('setup-review', !confirmed);
+  notice.classList.toggle('setup-verified', confirmed);
+  write('advanced-table-z', datumText);
+  tableInput.placeholder = 'อ้างอิง ' + formatted + ' มม.';
+  tableInput.closest('fieldset').hidden = confirmed && !measured;
+  write('geometry-datum', 'ความสูงหัวไหล่อ้างอิง ' + geometry.shoulder_height_reference_mm + ' มม. · ' + datumText +
+    (measured ? ' · Z ที่วัดไว้ ' + measured + ' มม.' : ''));
+  if (!confirmed) return;
   for (const key of ['assembly_drop_mm']) {
     const {inputs} = measurementInputs.get(key);
     const before = inputs.map(input => input.value);
@@ -2124,6 +2176,7 @@ async function calculateWorkspace(expand) {
 }
 for (const input of setupInputs) input.addEventListener('input', () => {
   editedSetupInputs.add(input);
+  renderAdvancedDraftStatus();
   updatePresetSummary();
 });
 el('capture-place').onclick = () => {
@@ -2177,7 +2230,14 @@ async function loadDraft() {
     if (latestStatus) render(latestStatus);
   }
 }
+function renderAdvancedDraftStatus() {
+  const saved = draftExists && !savingDraft && !editedSetupInputs.size;
+  el('advanced-settings').dataset.draftSaved = String(saved);
+  write('advanced-draft-status', savingDraft ? '· กำลังบันทึกร่าง' :
+    editedSetupInputs.size ? '· มีการแก้ไขที่ยังไม่บันทึก' : saved ? '· บันทึกร่างแล้ว' : '');
+}
 function renderDraftControls(reason) {
+  renderAdvancedDraftStatus();
   const blocked = reason || (draftLoading || savingDraft ? 'กำลังอ่านหรือบันทึกฉบับร่าง' : '');
   button('save-draft', blocked || (!referenceData ? 'รอโหลดร่างสถานี' : ''));
   el('registration-file').disabled = !!blocked;
@@ -2460,7 +2520,7 @@ function renderHeadline(state) {
     moving ? activeLabel : authorized && !fault ? 'อนุญาตแล้ว' : 'ปิด',
     !state ? 'neutral' : fault ? 'bad' : moving || authorized ? 'good' : 'neutral', 'motion-card');
   const underexposed = state?.brightness?.warning === 'RGB image is underexposed';
-  const notice = fault || (underexposed ? 'ภาพมืดเกินไป กรุณาเปิดไฟหรือตรวจสอบเลนส์กล้อง' :
+  const notice = (fault && 'Motion · ' + fault) || (underexposed ? 'ภาพมืดเกินไป กรุณาเปิดไฟหรือตรวจสอบเลนส์กล้อง' :
     (state?.brightness?.warning && translate(state.brightness.warning))) || (!state ? 'การเชื่อมต่อกับสถานีขาดหาย ข้อมูลสดไม่พร้อม' : '');
   show('safety-notice', !!notice);
   el('safety-notice').classList.toggle('warn', !fault);
@@ -2677,8 +2737,8 @@ function render(state) {
   button('camera-auto', diagnosticsDenied || cameraMissing || (camera.auto_pending ? 'กำลังรอกล้อง' : ''));
   button('save-camera', diagnosticsDenied || cameraMissing || brightness.warning || (camera.auto_exposure !== true ||
     camera.auto_white_balance_readback !== 1 ? 'ยืนยันการตั้งค่าอัตโนมัติของกล้องก่อน' : ''));
-  button('teach-color', diagnosticsDenied || cameraMissing);
-  renderColors(state, diagnosticsDenied || cameraMissing);
+  button('teach-color', denied || active || cameraMissing);
+  renderColors(state, denied || active || cameraMissing);
   button('capture-observation', diagnosticsDenied || robotMissing || (!referenceData || savingDraft || draftLoading ? 'รอข้อมูลฉบับร่าง' : ''));
   button('approve-observation', (state.access.direct && state.access.mode === 'commissioning' ? denied : motionPermission) || (state.monitor_only ? 'โหมดเฝ้าดู' : '') || idle || robotMissing ||
     (!state.station_verified ? 'ยังไม่ได้ตรวจรับสถานี' : '') || (!state.pose_candidate ? 'บันทึกตำแหน่งปัจจุบันก่อน' : ''));
@@ -2901,6 +2961,24 @@ for (const [id, [path, suggested]] of Object.entries(downloads)) {
     }
   };
 }
+// Save completed station measurements on change. Calibration uploads and
+// trial acceptance still use the explicit Save Draft action.
+const autoSaveMeasurements = [massInputs.get('tool_mass_g'),
+  ...measurementInputs.get('assembly_drop_mm').inputs,
+  ...measurementInputs.get('measured_table_z_mm').inputs, el('payload-scale-confirmed')];
+el('registration-file').addEventListener('change', event => {
+  if (event.target.files.length) editedSetupInputs.add(event.target);
+  else editedSetupInputs.delete(event.target);
+  renderAdvancedDraftStatus();
+});
+for (const input of autoSaveMeasurements) {
+  input.addEventListener('change', () => {
+    if (savingDraft || draftLoading || el('save-draft').disabled ||
+        [...editedSetupInputs].some(field => !autoSaveMeasurements.includes(field)) ||
+        reviewInputs.some(field => field.checked) || el('registration-file').files.length) return;
+    el('draft-form').requestSubmit(el('save-draft'));
+  });
+}
 el('draft-form').onsubmit = async event => {
   event.preventDefault();
   if (!latestStatus || savingDraft || el('save-draft').disabled) return;
@@ -2909,7 +2987,8 @@ el('draft-form').onsubmit = async event => {
     write('draft-result', 'กรอกขอบเขตพื้นที่ทำงานทั้งหกค่า หรือเว้นว่างทั้งหมด');
     return;
   }
-  const workspace = values.some(Boolean) ? [0, 2, 4].map(i => values.slice(i, i + 2).map(Number)) : null;
+  const workspace = values.some(Boolean) && workspaceInputs.some(input => editedSetupInputs.has(input)) ?
+    [0, 2, 4].map(i => values.slice(i, i + 2).map(Number)) : null;
   let measurements;
   try { measurements = draftMeasurements(true); }
   catch (error) { write('draft-result', error.message); return; }
@@ -2927,10 +3006,12 @@ el('draft-form').onsubmit = async event => {
     write('draft-result', translate(saved.message));
     if (response.ok) {
       draftRevision = saved.revision;
+      el('payload-scale-confirmed').checked = saved.payload_scale_confirmed === true;
       await readReference(false);
       draftExists = true;
       draftPose = latestStatus?.pose_candidate || draftPose;
       editedSetupInputs.clear();
+      el('registration-file').value = '';
       for (const input of reviewInputs) input.checked = false;
       filterSetupInputs();
     }

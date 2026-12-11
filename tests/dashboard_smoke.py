@@ -38,7 +38,7 @@ const elements=new Map();
 function el(id){if(!elements.has(id))elements.set(id,field('', 'checkbox'));return elements.get(id);}
 const measurementInputs=new Map([['camera_to_tool',{inputs:rotation}],['limit',{inputs:[zero],scalar:true}],['pose',{inputs:[partial,missing]}]]);
 const massInputs=new Map([['load',saved]]), draftInputs=[...rotation,zero,missing,partial];
-let existingTransform=true;
+let existingTransform=true, referenceData=null;
 """
 cases = """
 filterSetupInputs();
@@ -117,8 +117,14 @@ loadDraft().then(async ()=>{
   assert(workspaceInputs.every(f=>f.value===''));
   assert(el('setup-device-status').textContent.includes('RoboDK'));
   assert(el('geometry-datum').textContent.includes('138') && el('geometry-datum').textContent.includes('-138'));
-  assert(el('geometry-datum').textContent.includes('ต้องตรวจวัด Z โต๊ะจริง'));
-  assert(el('preset-count').textContent.includes('รอผู้ใช้ตรวจวัด 3'));
+  assert(el('advanced-table-z').textContent.includes('-138.0'));
+  assert(el('advanced-table-z').box.has('setup-review'));
+  assert(el('geometry-datum').textContent.includes('คำนวณจากข้อมูลผู้ผลิตและ GetPose · รอยืนยันกรอบพิกัด'));
+  assert(el('assembly-reference').textContent.includes('65.3 × 22.5 × 12.3'));
+  assert(el('payload-reference').textContent.includes('30 ± 5'));
+  assert(el('payload-reference').textContent.includes('35'));
+  assert(el('payload-reference').textContent.includes('2 กรัม ยังไม่ผ่านการชั่ง'));
+  assert(el('preset-count').textContent.includes('รอผู้ใช้ตรวจวัด 2'));
   latestStatus={phase:'IDLE',motion_active:false};
   const fixture=fixtures['/api/commissioning-reference'];
   Object.assign(fixture, {datum_save_needed:true,revision:null});
@@ -130,7 +136,8 @@ loadDraft().then(async ()=>{
   await readReference();
   assert(calls.at(-1)==='save-verified' && draftRevision==='saved');
   assert(measurementInputs.get('measured_table_z_mm').inputs[0].value==='');
-  assert(el('geometry-datum').textContent.includes('-137.75'));
+  assert(el('advanced-table-z').box.has('setup-verified'));
+  assert(el('geometry-datum').textContent.includes('-137.8'));
   result='ok';
 }).catch(error=>{result=String(error);});
 """

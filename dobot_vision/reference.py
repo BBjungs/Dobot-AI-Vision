@@ -226,7 +226,7 @@ def load_installation():
     parameters = load_preset()["parameters"]
     geometry = {key: parameters[key]["value"] for key in
                 ("shoulder_height_reference_mm", "rear_arm_length_mm", "forearm_length_mm")}
-    geometry["table_z_candidate_mm"] = -geometry["shoulder_height_reference_mm"]
+    geometry["table_z_candidate_mm"] = installation["table_z_reference"]["value"]
     return {**installation, "geometry": geometry}
 
 
@@ -363,7 +363,8 @@ def mounted_assembly_drop(bounds, bias):
 def automatic_geometry(state, measurements=None):
     installation = load_installation()
     camera = (state.get("camera_controls") or {}).get("device") or {}
-    dimensions = installation["camera"]["dimensions_mm_by_sdk_name"].get(camera.get("model")) if state.get("color") else None
+    camera_model = (camera.get("model") if state.get("color") else None) or installation["camera"].get("model")
+    dimensions = installation["camera"]["dimensions_mm_by_sdk_name"].get(camera_model)
     samples = state.get("frame_samples", ()) if state.get("robot_feedback_fresh") else ()
     bias = state.get("tool_bias_mm")
     evidence = manufacturer_frame_evidence(samples, bias, installation["geometry"])
@@ -381,24 +382,35 @@ def automatic_geometry(state, measurements=None):
         elif abs(floor_z - calculated_z) > 1:
             # A surveyed plane that disagrees with the mount invalidates the automatic datum.
             frame = None
+    bounds = installation["mounted_bounds_mm"]
+    components = ("suction_and_holder", "camera_enclosure", "camera_mount_and_cables")
+    missing_mount = [key for key in components if bounds.get(key) is None]
+    mounting_matches = (state.get("color") and dimensions is not None and camera.get("serial")
+                        and camera["serial"] == bounds.get("verified_camera_serial")
+                        and bias is not None and bounds.get("verified_tool_bias_mm") == bias)
+    if not mounting_matches:
+        missing_mount.append("installed_camera_and_tcp_identity")
+    calculated_drop = mounted_assembly_drop(bounds, bias) if frame and mounting_matches else None
     drop, clearance = measurements.get("assembly_drop_mm"), measurements.get("table_clearance_mm")
+    if drop is None:
+        drop = calculated_drop
     min_z = floor_z + drop + clearance if None not in (floor_z, drop, clearance) else None
     model = model_reference(samples, limits=measurements.get("joint_limits_deg"),
                             coupled=measurements.get("joint_2_minus_3_limits_deg"), floor_z=min_z, probe=probe)
     alarm_active = bool(state.get("robot", {}).get("alarm_active"))
+    native_candidate = frame if not alarm_active else None
     if not samples or not model.get("feedback_matches") or alarm_active:
         frame = None
     result = {"model": model, "alarm_active": alarm_active, "shoulder_height_reference_mm": installation["geometry"]["shoulder_height_reference_mm"],
               "table_z_candidate_mm": installation["geometry"]["table_z_candidate_mm"],
-              "coordinate_frame_verified": frame is not None, "frame_evidence": evidence, "frame": frame, "camera_dimensions": dimensions, "assembly_drop_mm": None}
+              "table_z_reference": installation["table_z_reference"],
+              "coordinate_frame_verified": frame is not None, "native_frame_candidate": native_candidate, "frame_evidence": evidence, "frame": frame, "camera_dimensions": dimensions,
+              "assembly_mounting_pending": missing_mount,
+              "assembly_drop_mm": calculated_drop if frame else None}
     if frame:
         result["table_z_mm"] = (frame["shoulder_z_mm"] - frame["shoulder_above_mount_mm"]
                                 if installation["station"]["table_same_plane_as_robot_mount"] else None)
-        bounds = installation["mounted_bounds_mm"]
-        if (dimensions is not None and camera.get("serial")
-                and camera["serial"] == bounds.get("verified_camera_serial")
-                and bounds.get("verified_tool_bias_mm") == frame["tool_bias_mm"]):
-            result["assembly_drop_mm"] = mounted_assembly_drop(bounds, frame["tool_bias_mm"])
+        if mounting_matches:
             contact = bounds.get("suction_contact_in_tcp_mm")
             if contact is not None and np.shape(contact) == (3,) and np.isfinite(contact).all():
                 result["suction_contact_in_tcp_mm"] = list(contact)

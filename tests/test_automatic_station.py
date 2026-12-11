@@ -42,7 +42,11 @@ def test_default_assignment_and_inventory_without_feedback():
     assert draft["vision"]["center_deadband_ratio"] == [.02, .02]
     assert set(draft["motion_draft"]) == {"velocity_ratio_percent", "acceleration_ratio_percent"}
     assert "jump_reference" not in draft and "vision_draft" not in draft
-    assert draft["table_geometry"] == {"table_z_candidate_mm": -138, "table_z_mm": None, "coordinate_frame_verified": False}
+    table = draft["table_geometry"]
+    assert table["table_z_candidate_mm"] == -138 and table["table_z_mm"] is None
+    assert not table["coordinate_frame_verified"] and draft["motion"]["measured_table_z_mm"] is None
+    assert table["table_z_reference"]["source_type"] == "CALCULATED_REFERENCE"
+    assert resolve(previous=draft)[0]["table_geometry"] == table
     assert draft["motion"]["workspace_mm"] is None and not draft["motion"]["verified"]
     inventory = view["inventory"]
     assert inventory["fields"]["effective_draft.velocity_mm_s"]["value"] == 1
@@ -197,8 +201,33 @@ def test_validated_frame_fills_geometry_but_not_tool_drop(monkeypatch):
     conflicting, details = resolve(payload={"measurements": {"measured_table_z_mm": -120}}, state=state)
     assert not details["datum_save_needed"] and not conflicting["table_geometry"]["coordinate_frame_verified"]
     assert conflicting["motion"]["measured_table_z_mm"] == -120
+    from dobot_vision.reference import load_installation
+
+    installation = deepcopy(load_installation())
+    box = [[-5., 5.], [-4., 4.], [-21., 5.]]
+    installation["mounted_bounds_mm"].update(
+        verified_camera_serial="camera-test", verified_tool_bias_mm=bias,
+        suction_and_holder=box, camera_enclosure=box, camera_mount_and_cables=box)
+    monkeypatch.setattr("dobot_vision.reference.load_installation", lambda: installation)
+    state.update(color=True, lab=[[0, 0, 0], [255, 255, 255]],
+                 camera_controls={"device": {"model": "SV1301S_U3", "serial": "camera-test"}})
+    calculated, details = resolve(state=state)
+    assert calculated["motion"]["assembly_drop_mm"] == 14
+    assert details["automatic_geometry"]["assembly_mounting_pending"] == []
+    assert calculated["parameter_metadata"]["assembly_drop_mm"]["source_type"] == "CALCULATED"
+    assert resolve(previous=calculated)[0]["motion"]["assembly_drop_mm"] == 14
+    assert calculated["motion"]["tool_mass_g"] is None
+    state["camera_controls"]["device"]["serial"] = "replacement"
+    unmatched, details = resolve(state=state)
+    assert unmatched["motion"]["assembly_drop_mm"] is None
+    assert "installed_camera_and_tcp_identity" in details["automatic_geometry"]["assembly_mounting_pending"]
+
     model["feedback_matches"] = False
-    assert resolve(state=state)[0]["table_geometry"]["table_z_mm"] is None
+    draft, details = resolve(state=state)
+    assert draft["table_geometry"]["table_z_mm"] is None
+    assert draft["motion"]["kinematics_mm"] is None
+    assert details["automatic_geometry"]["native_frame_candidate"]["samples"] == 3
+    assert "table_z_mm" in details["inventory"]["pending"]["calculation"]
 
 
 
@@ -254,7 +283,9 @@ def test_single_weighing_replaces_component_requirements_and_reloads():
     assert draft["payload_scale_confirmed"] and draft["payload"]["total_load_g"] == 88
     assert draft["payload_parts"]["end_effector_weight_g"] is None
     assert draft["payload_parts"]["camera_and_mount_weight_g"] is None
-    assert view["inventory"]["pending"]["measurement"] == ["assembly_drop_mm", "measured_table_z_mm"]
+    assert draft["reported_payload_estimates"]["camera_and_mount_weight_g"] == 2
+    assert view["reported_payload_estimates"] == draft["reported_payload_estimates"]
+    assert view["inventory"]["pending"]["measurement"] == ["assembly_drop_mm"]
     assert "feedback_path" in view["inventory"]["pending"]["device"]
     assert "tool_from_camera" in view["inventory"]["pending"]["deferred_grasp"]
     assert resolve(draft, state=state)[0]["payload_scale_confirmed"]
@@ -277,17 +308,32 @@ def test_fixed_station_reuses_accepted_mass_and_separate_segment_limit():
 
 
 def test_hardware_feedback_autofills_only_from_current_gpio_publication(tmp_path, monkeypatch):
+    from types import SimpleNamespace
+
+    from dobot_vision import interlock
     from dobot_vision.interlock import SETTING, configured_input, publish_once
 
+    now = 0.0
+    # Use the publication's actual mtime for freshness and a fixed clock for the mock GPIO read.
+    monkeypatch.setattr(interlock, "time", SimpleNamespace(time=lambda: now, monotonic=lambda: 0.0))
     monkeypatch.setenv(SETTING, "/dev/gpiochip1:12:high")
     monkeypatch.setenv("RUNTIME_DIRECTORY", str(tmp_path))
     assert resolve()[0]["motion"]["feedback_path"] is None
 
     chip, offset, active, path = configured_input()
     assert publish_once(path, (chip, offset, active), lambda: 0)
+    published_at = path.stat().st_mtime
+    now = published_at + .25
     draft, _ = resolve()
-    # A real open input identifies the source without allowing motion.
+    # An open input identifies the source without allowing motion.
+    assert draft["motion"]["feedback_max_age_s"] == .25
     assert draft["motion"]["feedback_path"] == str(path)
     legacy = "/run/station-feedback.json"
     draft, _ = resolve(active={"verified": True, "feedback_path": legacy})
     assert draft["motion"]["feedback_path"] == legacy
+
+    now = published_at + .251
+    assert resolve()[0]["motion"]["feedback_path"] is None
+    path.unlink()
+    now = published_at
+    assert resolve()[0]["motion"]["feedback_path"] is None

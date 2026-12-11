@@ -234,6 +234,9 @@ def approved_candidate(draft, cycle, *, safety_review=None):
         current["observe_pose_mm_deg"] = observed_pose
     datum = draft.get("tool_frame_reference") or {}
     bias = datum.get("verified_tool_bias_mm")
+    assembly_source = draft.get("parameter_metadata", {}).get("assembly_drop_mm", {}).get("source_type")
+    if assembly_source == "CALCULATED" and not datum.get("model_sha256"):
+        raise ValueError("Recheck the mounted assembly geometry and tool frame before approval")
     if datum.get("model_sha256") is not None:
         geometry = automatic_geometry({**cycle.status(), **observation, "frame_samples": cycle.frame_samples}, motion)
         if (not geometry["coordinate_frame_verified"] or geometry["model"].get("sha256") != datum["model_sha256"]
@@ -242,6 +245,10 @@ def approved_candidate(draft, cycle, *, safety_review=None):
             raise ValueError("Recheck the robot model and current three-pose coordinate frame before approval")
         if not geometry["model"].get("workspace", {}).get("collision_pairs_enabled"):
             raise ValueError("RoboDK model collision geometry needs verification")
+        if assembly_source == "CALCULATED" and (
+                geometry["assembly_drop_mm"] is None
+                or not math.isclose(motion["assembly_drop_mm"], geometry["assembly_drop_mm"], abs_tol=.001, rel_tol=0)):
+            raise ValueError("The mounted assembly identity or surveyed bounds changed")
         current["robot_model_sha256"] = datum["model_sha256"]
     elif previous.get("robot_model_sha256"):
         current["robot_model_sha256"] = previous["robot_model_sha256"]
@@ -450,7 +457,8 @@ def station_inventory(draft, details, geometry, state, approved):
         "CALCULATED", "Camera with mount plus workpiece", unit="g")
     for key in ("tool_mass_g", "total_load_g", "remaining_payload_g"):
         add("payload." + key, totals[key], "CALCULATED", "Installed components", unit="g")
-    for key in ("table_z_candidate_mm", "table_z_mm", "assembly_drop_mm", "clearance_at_pose_mm"):
+    fields["geometry.table_z_candidate_mm"] = dict(geometry["table_z_reference"])
+    for key in ("table_z_mm", "assembly_drop_mm", "clearance_at_pose_mm"):
         add("geometry." + key, geometry.get(key), "CALCULATED", "Drawing, measured frame and mounted bounds", unit="mm")
     for key, ratio in (("velocity_mm_s", "velocity_ratio_percent"),
                        ("acceleration_mm_s2", "acceleration_ratio_percent")):
@@ -482,13 +490,16 @@ def station_inventory(draft, details, geometry, state, approved):
     manual = [] if draft["payload_scale_confirmed"] else ["tool_mass_g"]
     if draft["motion"].get("assembly_drop_mm") is None:
         manual.append("assembly_drop_mm")
-    if "table_frame_or_measured_z" in dependencies:
+    table_pending = "table_frame_or_measured_z" in dependencies
+    waiting_for_model = table_pending and geometry.get("table_z_reference") is not None
+    if table_pending and not waiting_for_model:
         manual.append("measured_table_z_mm")
     pending = {
         "device": [key for key, ready in (("robot_feedback", state.get("robot_feedback_fresh")),
                    ("rgb", state.get("color")), ("feedback_path", draft["motion"].get("feedback_path"))) if not ready],
         "calculation": [key for key in ("kinematics_mm", "joint_map", "elbow_branch", "joint_2_minus_3_limits_deg",
-                                        "workspace_mm") if draft["motion"].get(key) is None],
+                                        "workspace_mm") if draft["motion"].get(key) is None]
+                       + (["table_z_mm"] if waiting_for_model else []),
         "measurement": manual,
         "acceptance": [key for key, passed in reviews.items() if not passed and key not in
                        ("grasp_transform", "approach_verified")],
