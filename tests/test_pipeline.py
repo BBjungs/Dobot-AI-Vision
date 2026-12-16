@@ -413,6 +413,50 @@ def test_feedback_fails_closed(tmp_path):
         station.feedback()
 
 
+def test_alarm_after_prepare_blocks_tracking_with_interlock_closed(tmp_path):
+    station = Station({**station_settings(tmp_path), "tracking_axes_verified": True, "stop_verified": True})
+    station.feedback_path.write_text('{"permit":true,"vacuum":false}')
+    camera = SimpleNamespace(settings={"max_age_s": .4}, fresh=lambda view: view is not None,
+                             rgb=frame(), rgbd=None)
+    alarm = "01" + "00" * 15
+    arm = SimpleNamespace(verified_pose=lambda _: station.observe, require_suction_off=lambda: None,
+                          prepare=lambda _, check: check(),
+                          status=lambda: {"alarm_active": True, "alarm_bits": alarm, "suction": False})
+    cycle = Cycle(camera, vision_settings(), station, "", driver=lambda _: arm)
+    cycle.serial_reader = SimpleNamespace(close=lambda: None)
+    cycle.robot = {"connected": True, "tcp": station.observe.tolist(), "alarm_active": False, "suction": False}
+    cycle.robot_updated = time.monotonic()
+    cycle.taught_colors = {"target": vision_settings()["lab"]}
+    cycle.select_color("target", saved=True)
+    cycle.observer_reset.clear()
+    cycle.vision_snapshot = camera.rgb, {"target_id": 1, "color_stable": True}
+    with pytest.raises(RuntimeError, match=alarm):
+        cycle.start("track")
+
+
+@pytest.mark.parametrize("failure,reason", [("alarm", "Dobot alarms"), ("interlock", "interlock is open")])
+def test_pick_requires_both_dobot_and_interlock_between_segments(tmp_path, failure, reason):
+    station = Station(station_settings(tmp_path))
+    station.feedback_path.write_text('{"permit":true,"vacuum":false}')
+    camera = SimpleNamespace(settings={"max_age_s": .4}, fresh=lambda view: view is not None, rgbd=frame())
+    cycle = Cycle(camera, vision_settings(), station, "")
+    positions = []
+
+    def move(_, target, check):
+        check()
+        positions.append(target)
+        if failure == "interlock":
+            station.feedback_path.write_text('{"permit":false,"vacuum":false}')
+
+    alarm = failure == "alarm"
+    cycle.arm = SimpleNamespace(move=move, status=lambda: {
+        "alarm_active": alarm, "alarm_bits": ("01" if alarm else "00") + "00" * 15, "suction": False})
+    with pytest.raises(RuntimeError, match=reason):
+        cycle.pick_place(station.observe, np.asarray([180, 0, -10]))
+    assert len(positions) == 1
+    assert cycle.completed == 0
+
+
 def test_two_full_cycles_and_stop_on_vacuum_loss(tmp_path):
     station = Station(station_settings(tmp_path))
     vacuum = [False]

@@ -1449,6 +1449,9 @@ const messages = {
   "The operation timed out.": "หมดเวลารอการตอบกลับจากสถานี",
 };
 function translate(message) {
+  if (typeof message === 'string' && /^Dobot alarms [0-9a-f]{32}$/i.test(message)) {
+    return 'Dobot แจ้งเตือน · ' + message.slice('Dobot alarms '.length);
+  }
   return Object.prototype.hasOwnProperty.call(messages, message) ? messages[message] : message;
 }
 function colorProfile(source) {
@@ -1571,18 +1574,19 @@ function show(id, visible) {
 function wizardChecks(state) {
   const station = state?.station_checks || {};
   const feedback = state?.arm_connected && state.robot_feedback_fresh === true;
+  const alarmsClear = feedback && state.robot.alarm_active === false;
   return {
     device:[['Dobot Magician', feedback], ['Orbbec RGB', state?.color],
       ['TCP และมุมข้อต่อ', feedback && state.robot.tcp && state.robot.joints],
       ['หมายเลขเครื่องและเฟิร์มแวร์ Dobot', feedback && state.robot.device_serial && state.robot.firmware],
       ['ค่าเยื้อง TCP จากเฟิร์มแวร์', feedback && state.tool_bias_mm],
       ['หมายเลขเครื่อง Orbbec', state?.color && state.camera_controls?.device?.serial],
-      ['ไม่มีสัญญาณเตือน', feedback && !state.robot.alarm_active]],
+      ['ไม่มีสัญญาณเตือน', alarmsClear]],
     safety:[['วงจรความปลอดภัยภายนอก · ผู้ควบคุมยืนยันการติดตั้ง', state?.external_safety_installed],
-      ['อินเตอร์ล็อกพร้อม', station.interlock],
+      ['รับสัญญาณอนุญาตจากอินเตอร์ล็อกภายนอก', station.interlock],
       [state?.operator_stop_verified ? 'Emergency Stop: Verified by Station Operator' : 'มีหลักฐานตรวจรับการหยุด', station.stop_verified],
       ['Software Monitoring', state?.software_ready],
-      ['ไม่มีสัญญาณเตือนหุ่นยนต์', feedback && !state.robot.alarm_active]],
+      ['Dobot ยืนยันว่าไม่มีสัญญาณเตือน', alarmsClear]],
     setup:[['ตำแหน่งสังเกตการณ์ผ่าน', state?.approved_observation_pose],
       ['ขอบเขตพื้นที่ผ่าน', station.workspace], ['ข้อจำกัดการเคลื่อนที่ผ่าน', station.motion_limits],
       ['อินเตอร์ล็อกพร้อม', station.interlock], ['ตรวจรับการหยุดแล้ว', station.stop_verified],
@@ -2407,7 +2411,8 @@ el('logout').onclick = async () => {
 function renderDiagnostics(state) {
   write('tcp', numeric(state.robot.tcp?.slice(0, 3), 'mm') + (state.robot.tcp ? ' · R ' + state.robot.tcp[3].toFixed(1) + '°' : ''));
   write('joints', numeric(state.robot.joints, '°'));
-  write('alarm', state.robot.connected ? (state.robot.alarm_active ? state.robot.alarm_bits : 'ไม่มีสัญญาณเตือน') : '—');
+  const alarmKnown = state.robot.connected && state.robot_feedback_fresh && typeof state.robot.alarm_active === 'boolean';
+  write('alarm', alarmKnown ? (state.robot.alarm_active ? state.robot.alarm_bits : 'ไม่มีสัญญาณเตือน') : 'รอข้อมูลจาก Dobot');
   write('robot-identity', [state.robot.device_name, state.robot.device_serial, state.robot.port].filter(Boolean).join(' · ') || '—');
   write('camera-info', state.camera_info?.resolution ?
     [state.camera_info.optical_frame, state.camera_info.resolution.join(' × ')].filter(Boolean).join(' · ') : '—');

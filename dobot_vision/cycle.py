@@ -574,6 +574,15 @@ class Cycle:
             raise RuntimeError(warning)
         return vacuum
 
+    def refresh_motion_status(self, arm):
+        status = arm.status()
+        if status["alarm_active"]:
+            raise RuntimeError(f"Dobot alarms {status['alarm_bits']}")
+        if status["suction"] and (self.mode != "grab" or self.phase == "START"):
+            raise RuntimeError("Dobot reports suction active")
+        self.robot = status
+        self.robot_updated = time.monotonic()
+
     def start(self, mode, grant=None):
         with self.direct.lock if self.direct else nullcontext():
             if self.direct and not self.direct.allows_grant(grant):
@@ -599,7 +608,8 @@ class Cycle:
         adapter = self.driver(self.station.port)
         try:
             if self.station.values.get("robot_serial") or self.station.values.get("robot_firmware"):
-                if reason := self.identity_blocker(adapter.status()):
+                self.refresh_motion_status(adapter)
+                if reason := self.identity_blocker(self.robot):
                     raise RuntimeError(reason)
             bias = self.station.values.get("verified_tool_bias_mm")
             if bias is not None and math.dist(bias, adapter.tool_bias()) > .01:
@@ -613,8 +623,8 @@ class Cycle:
         if not self.at_observation(pose, mode):
             raise RuntimeError("Arm is outside the verified observation start pose")
         self.arm.prepare(self.station, self.check)
-        self.robot = self.arm.status()
-        self.robot_updated = self.after = time.monotonic()
+        self.refresh_motion_status(self.arm)
+        self.after = self.robot_updated
         self.phase = "DETECT"
         self.reason = ""
         if mode == "jacobian":
@@ -709,8 +719,7 @@ class Cycle:
     def move(self, target, follow=False):
         self.arm.move(self.station, target, self.check_follow if follow else self.check)
         if hasattr(self.arm, "status"):
-            self.robot = self.arm.status()
-            self.robot_updated = time.monotonic()
+            self.refresh_motion_status(self.arm)
         self.after = time.monotonic()
 
     def check_follow(self):
@@ -1111,10 +1120,7 @@ class Cycle:
                 if self.arm is not None:
                     self.check()
                     if time.monotonic() - self.robot_updated >= .5:
-                        self.robot = self.arm.status()
-                        self.robot_updated = time.monotonic()
-                        if self.robot["alarm_active"] or (self.robot["suction"] and not self.needs_depth(self.mode)):
-                            raise RuntimeError("Dobot alarm or unexpected suction during tracking")
+                        self.refresh_motion_status(self.arm)
                         if not self.needs_depth(self.mode):
                             pose = np.asarray(self.robot["tcp"])
                             self.station.check_pose(pose)
