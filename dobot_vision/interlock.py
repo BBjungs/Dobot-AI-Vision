@@ -14,6 +14,7 @@ from .auth import atomic_write
 
 
 SETTING = "DOBOT_VISION_INTERLOCK_GPIO"
+EXTERNAL_SETTING = "DOBOT_VISION_INTERLOCK_FILE"
 POLL_INTERVAL_S = .05
 PROVIDER = "libgpiod-input"
 
@@ -31,26 +32,57 @@ def configured_input(environment=None):
     return chip, int(offset), active, runtime / f"interlock-{Path(chip).name}-{int(offset)}-{active}.json"
 
 
-def live_feedback_path(max_age):
-    """Resolve only a recent hardware publication from the configured input."""
-    try:
-        configured = configured_input()
-        if configured is None or not 0 < max_age <= .5:
-            return None
-        chip, offset, active, path = configured
-        with os.fdopen(os.open(path, os.O_RDONLY | os.O_NONBLOCK), "rb") as reader:
-            metadata = os.fstat(reader.fileno())
+class PhysicalSafetyProvider:
+    """Read an independent contact publisher. A path is never an approval."""
+
+    def __init__(self, path):
+        self.path = Path(path)
+
+    def read(self, max_age, *, environment=None):
+        if type(max_age) not in (float, int) or not 0 < max_age <= .5:
+            raise RuntimeError("Station feedback is stale or has an invalid age limit")
+        environment = os.environ if environment is None else environment
+        gpio = configured_input(environment)
+        external = environment.get(EXTERNAL_SETTING)
+        if external and (gpio or Path(external) != self.path):
+            raise RuntimeError("Physical safety provider differs from station configuration")
+        if gpio and gpio[-1] != self.path:
+            raise RuntimeError("GPIO feedback path differs from station configuration")
+        with os.fdopen(os.open(self.path, os.O_RDONLY | os.O_NONBLOCK | os.O_NOFOLLOW), "rb") as source:
+            metadata = os.fstat(source.fileno())
             if not stat.S_ISREG(metadata.st_mode):
-                return None
-            raw = reader.read(1025)
+                raise RuntimeError("Invalid station feedback source")
+            raw = source.read(1025)
         if len(raw) > 1024:
-            return None
+            raise RuntimeError("Station feedback exceeds the size limit")
         state = json.loads(raw)
-        if (0 <= time.time() - metadata.st_mtime <= max_age and isinstance(state, dict)
-                and state.get("provider") == PROVIDER and state.get("gpio") == [chip, offset, active]
-                and type(state.get("permit")) is bool and "error" not in state):
+        if not 0 <= time.time() - metadata.st_mtime <= max_age:
+            raise RuntimeError("Station feedback is stale")
+        if not isinstance(state, dict) or type(state.get("permit")) is not bool or "error" in state:
+            raise RuntimeError("Station interlock is open or feedback is invalid")
+        if gpio or state.get("provider") == PROVIDER or self.path.name.startswith("interlock-gpiochip"):
+            if (not gpio or state.get("provider") != PROVIDER or state.get("gpio") != list(gpio[:3])
+                    or type(state.get("level")) is not int or state["level"] not in (0, 1)
+                    or state["permit"] != (state["level"] == int(gpio[2] == "high"))):
+                raise RuntimeError("Invalid GPIO feedback identity or level")
+        return state
+
+    def require_closed(self, max_age):
+        state = self.read(max_age)
+        if not state["permit"]:
+            raise RuntimeError("Station interlock is open or feedback is invalid")
+        return state
+
+
+def live_feedback_path(max_age):
+    """Discover a configured publication for a draft, including an open contact."""
+    try:
+        gpio = configured_input()
+        path = gpio[-1] if gpio else Path(os.environ.get(EXTERNAL_SETTING, ""))
+        if path.is_absolute():
+            PhysicalSafetyProvider(path).read(max_age)
             return str(path)
-    except (OSError, ValueError, TypeError):
+    except (OSError, ValueError, TypeError, RuntimeError):
         pass
     return None
 

@@ -33,6 +33,8 @@ def timestamp(message):
 
 
 class Camera(Node):
+    ros_subscription = True
+
     def __init__(self, settings):
         super().__init__("dobot_vision")
         self.settings = settings

@@ -190,7 +190,7 @@ def approved_candidate(draft, cycle, *, safety_review=None):
         raise RuntimeError("Connect to the Dobot before approving the station draft")
     cycle.poll_robot()
     robot = cycle.robot
-    if (not robot.get("tcp") or robot.get("alarm_active") or robot.get("suction")
+    if (not robot.get("tcp") or robot.get("alarm_active") is not False or robot.get("suction") is not False
             or not robot.get("device_serial") or observations.get("robot_serial") != robot["device_serial"]
             or not robot.get("firmware") or observations.get("robot_firmware") != robot["firmware"]
             or motion.get("port") != robot.get("port")):
@@ -321,11 +321,7 @@ def approved_candidate(draft, cycle, *, safety_review=None):
         current["approach_verified"] = True
 
     station = Station(current)
-    station.check_pose(robot["tcp"])
-    station.check_joints(robot["joints"])
-    if max(abs(expected - measured) for expected, measured in
-           zip(station.inverse(robot["tcp"]), robot["joints"])) > station.kinematic_tolerance:
-        raise RuntimeError("Measured kinematic model disagrees with current joint feedback")
+    station.check_feedback(robot["tcp"], robot["joints"])
     if observed_pose is not None:
         station.check_joints(observation["pose_candidate_joints"])
         if np.max(np.abs(station.inverse(observed_pose) - observation["pose_candidate_joints"])) > station.kinematic_tolerance:
@@ -371,7 +367,8 @@ def draft_parameter_metadata(draft, parameters):
     model = observed.get("robot_name")
     units = {field: "mm" for field in ("workspace_mm", "kinematics_mm", "tracking_step_mm",
                                       "max_segment_mm", "jacobian_probe_mm", "pick_xy_mm",
-                                      "pick_surface_z_mm", "clearance_mm", "safe_z_mm", "cup_z_offset_mm")}
+                                      "pick_surface_z_mm", "clearance_mm", "safe_z_mm", "cup_z_offset_mm",
+                                      "assembly_drop_mm", "measured_table_z_mm")}
     units.update({"joint_limits_deg": "deg", "joint_2_minus_3_limits_deg": "deg", "joint_map": "sign / deg",
                   "model_tolerance_deg": "deg", "move_timeout_s": "s", "feedback_max_age_s": "s",
                   "velocity_mm_s": "mm/s", "acceleration_mm_s2": "mm/s²", "tool_mass_g": "g",
@@ -385,6 +382,7 @@ def draft_parameter_metadata(draft, parameters):
             continue
         status = (
             "FIRMWARE_DETECTED" if key in {"port", "camera_frame", "observe_pose_mm_deg"}
+            else "STATION_MEASURED" if key == "tool_mass_g" and draft.get("payload_parts", {}).get(key) is not None
             else "CALCULATED" if key in draft.get("calculated_payload_fields", ()) else "STATION_MEASURED")
         if type(value) is bool:
             status = "ENGINEERING_DRAFT"
@@ -456,6 +454,10 @@ def station_inventory(draft, details, geometry, state, approved):
     add("payload.known_additional_load_g", combined + part if None not in (combined, part) else None,
         "CALCULATED", "Camera with mount plus workpiece", unit="g")
     for key in ("tool_mass_g", "total_load_g", "remaining_payload_g"):
+        if key == "tool_mass_g" and draft["payload_parts"].get(key) is not None:
+            # The scale reading takes precedence over the sum of component masses.
+            fields["payload.tool_mass_g"] = dict(draft["parameter_metadata"]["tool_mass_g"])
+            continue
         add("payload." + key, totals[key], "CALCULATED", "Installed components", unit="g")
     fields["geometry.table_z_candidate_mm"] = dict(geometry["table_z_reference"])
     for key in ("table_z_mm", "assembly_drop_mm", "clearance_at_pose_mm"):

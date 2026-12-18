@@ -1,21 +1,16 @@
-__pycache__/
-.pytest_cache/
 backups/
 build/
 install/
 log/
+Log/
 dependencies/
+config/motion-pending.local
 config/station.local.yaml
 config/colors.local.json
 config/dashboard.env
 config/dashboard-accounts.json
 config/dashboard-tls/
 config/station.commissioning.local.yaml
-
-# ROS 2
-/build/
-/install/
-/log/
 
 # Python
 __pycache__/

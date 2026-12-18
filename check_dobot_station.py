@@ -1,8 +1,10 @@
 #!/usr/bin/env python3
 """Read-only commissioning diagnostic. Never writes configuration or sends motion."""
-import argparse, json, os, stat, subprocess, time
+import argparse, json, os, subprocess
 from pathlib import Path
 import yaml
+
+from dobot_vision.interlock import EXTERNAL_SETTING, SETTING, PhysicalSafetyProvider, configured_input
 
 
 def report(label, state, detail=''):
@@ -35,54 +37,47 @@ def live_status(root):
         return None
 
 
-def check_feedback(m, label):
-    p = m.get('feedback_path')
-    if not isinstance(p, str) or not os.path.isabs(p):
+def check_feedback(m, label, environment=None):
+    path = m.get('feedback_path')
+    if not isinstance(path, str) or not os.path.isabs(path):
         report(label, 'MISSING', 'No absolute feedback_path configured')
         return
     try:
-        age_limit = m.get('feedback_max_age_s')
-        if type(age_limit) not in (float, int) or not 0 < age_limit <= .5:
-            raise ValueError('Invalid feedback age limit')
-        with os.fdopen(os.open(p, os.O_RDONLY | os.O_NONBLOCK), 'rb') as f:
-            md = os.fstat(f.fileno())
-            if not stat.S_ISREG(md.st_mode):
-                raise ValueError('Not a regular file')
-            age = time.time() - md.st_mtime
-            if not 0 <= age <= age_limit:
-                raise ValueError(f'Stale or future-dated feedback: age={age:.3f}s')
-            raw = f.read(1025)
-        if len(raw) > 1024:
-            raise ValueError('Feedback exceeds 1024 bytes')
-        d = json.loads(raw)
-        if not isinstance(d, dict) or type(d.get('permit')) is not bool or ('vacuum' in d and type(d['vacuum']) is not bool):
-            raise ValueError('Invalid permit/vacuum fields')
-        if 'error' in d:
-            report(label, 'BLOCKED', d['error'])
-            return
-        state = 'PERMIT' if d['permit'] else 'OPEN'
-        level = f', GPIO level={d["level"]}' if 'level' in d else ''
-        report(label, state, f'permit={d["permit"]}, vacuum={d.get("vacuum", "not reported")}, age={age:.3f}s{level}; hardware origin and safety function NOT certified by this read')
-    except (OSError, ValueError) as e:
-        report(label, 'BLOCKED', str(e))
+        state = PhysicalSafetyProvider(path).read(m.get('feedback_max_age_s'), environment=environment)
+        if 'vacuum' in state and type(state['vacuum']) is not bool:
+            raise ValueError('Invalid vacuum feedback')
+        report(label, 'PERMIT' if state['permit'] else 'OPEN',
+               f'vacuum={state.get("vacuum", "not reported")}, level={state.get("level", "not reported")}. '
+               'Hardware origin and safety function NOT certified by this read')
+    except (OSError, ValueError, RuntimeError) as error:
+        report(label, 'BLOCKED', str(error))
 
 
-def check_gpio_provider(root):
-    # Read the same single mapping as the systemd EnvironmentFile without opening a GPIO line.
+def check_gpio_provider(root, motion=None):
+    """Inspect service settings without opening a GPIO line or changing the environment."""
     try:
-        from dobot_vision.interlock import SETTING, configured_input
-        settings = (root / "config/dashboard.env").read_text().splitlines()
-        mapping = next((line.split("=", 1)[1].strip() for line in reversed(settings)
-                        if line.startswith(SETTING + "=")), None)
-        if mapping is None:
-            report('GPIO interlock provider', 'MISSING', 'No operator-confirmed chip, offset and polarity in dashboard.env')
-            return
         runtime = Path(os.environ.get("XDG_RUNTIME_DIR", f"/run/user/{os.getuid()}")) / "dobot-vision"
-        chip, offset, active, path = configured_input({SETTING: mapping, "RUNTIME_DIRECTORY": str(runtime)})
-        report('GPIO interlock mapping', 'CONFIGURED', f'{chip} offset={offset} permit={active}')
-        check_feedback({"feedback_path": str(path), "feedback_max_age_s": .25}, 'GPIO interlock live publication')
+        env = {"RUNTIME_DIRECTORY": str(runtime)}
+        settings = root / "config/dashboard.env"
+        if settings.is_file():
+            for line in settings.read_text().splitlines():
+                key, _, value = line.partition("=")
+                if key in (SETTING, EXTERNAL_SETTING):
+                    env[key] = value.strip()
+        if motion is not None:
+            check_feedback(motion, 'Draft feedback source', env)
+        gpio = configured_input(env)
+        if gpio:
+            chip, offset, active, path = gpio
+            report('GPIO interlock mapping', 'CONFIGURED', f'{chip} offset={offset} permit={active}')
+        elif env.get(EXTERNAL_SETTING):
+            path = env[EXTERNAL_SETTING]
+        else:
+            report('Provider discovery', 'UNCONFIGURED', 'Check the approved profile for a dedicated source')
+            return
+        check_feedback({"feedback_path": str(path), "feedback_max_age_s": .25}, 'Provider publication', env)
     except (OSError, ValueError) as error:
-        report('GPIO interlock provider', 'BLOCKED', str(error))
+        report('Physical safety provider', 'BLOCKED', str(error))
 
 
 def main():
@@ -119,8 +114,7 @@ def main():
            f'reference Z={reference.get("value")}; type={reference.get("source_type")}; '
            f'measured Z={measured}; calculated Z={table.get("table_z_mm")}')
     report('Payload weighing confirmation', 'RECORDED' if draft.get('payload_scale_confirmed') is True else 'PENDING')
-    check_feedback(m, 'Draft feedback source')
-    check_gpio_provider(root)
+    check_gpio_provider(root, m)
     print('\n--- Live backend (authoritative UI flags) ---')
     s = live_status(root)
     if s is not None:
@@ -128,7 +122,7 @@ def main():
         for k in ('interlock','stop_verified','workspace','motion_limits'):
             v = checks.get(k)
             report(k, 'PASS' if v is True else 'BLOCKED' if v is False else 'UNKNOWN')
-        for k in ('station_verified', 'operator_stop_verified', 'tracking_without_vacuum_accepted', 'arm_connected', 'robot_feedback_fresh', 'color', 'rgbd', 'motion_active', 'stop_unconfirmed', 'operating_mode', 'phase', 'frame_sample_count', 'frame_sampling', 'frame_joint_span_deg', 'pose_candidate', 'approved_observation_pose', 'source_sha256'):
+        for k in ('robot_health', 'physical_safety', 'fault_reason', 'station_verified', 'operator_stop_verified', 'tracking_without_vacuum_accepted', 'arm_connected', 'robot_feedback_fresh', 'color', 'rgbd', 'motion_active', 'stop_unconfirmed', 'operating_mode', 'phase', 'frame_sample_count', 'frame_sampling', 'frame_joint_span_deg', 'pose_candidate', 'approved_observation_pose', 'source_sha256'):
             print(f'{k}: {s.get(k, "not reported")}')
         print('safety:', s.get('safety'))
         print('tracking_blockers:', json.dumps(s.get('tracking_blockers'), ensure_ascii=False))

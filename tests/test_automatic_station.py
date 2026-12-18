@@ -158,7 +158,7 @@ def test_draft_limits_programmed_only_through_reviewed_station(tmp_path):
 
     for extra, expected in (({}, (100, 100)), ({"velocity_ratio_percent": 10, "acceleration_ratio_percent": 10}, (10, 10))):
         station = Station({**station_settings(tmp_path), **extra})
-        written = {}
+        written = {20: bytes(16)}
         adapter = Magician.__new__(Magician)
         adapter.stop = lambda: None
 
@@ -201,6 +201,15 @@ def test_validated_frame_fills_geometry_but_not_tool_drop(monkeypatch):
     conflicting, details = resolve(payload={"measurements": {"measured_table_z_mm": -120}}, state=state)
     assert not details["datum_save_needed"] and not conflicting["table_geometry"]["coordinate_frame_verified"]
     assert conflicting["motion"]["measured_table_z_mm"] == -120
+    evidence = details["automatic_geometry"]["frame_evidence"]
+    assert evidence["joint_rank"] == 2 and evidence["table_z_mismatch"]
+    assert evidence["table_z_delta_mm"] == pytest.approx(-18)
+    assert evidence["calculated_table_z_mm"] == pytest.approx(-138)
+    _, compatible = resolve(payload={"measurements": {"measured_table_z_mm": -138, "assembly_drop_mm": 76}},
+                            state={**state, "pose_candidate": samples[0][0]})
+    geometry = compatible["automatic_geometry"]
+    assert not geometry["frame_evidence"]["table_z_mismatch"]
+    assert geometry["clearance_at_pose_mm"] == pytest.approx(samples[0][0][2] + 62)
     from dobot_vision.reference import load_installation
 
     installation = deepcopy(load_installation())
@@ -337,3 +346,21 @@ def test_hardware_feedback_autofills_only_from_current_gpio_publication(tmp_path
     path.unlink()
     now = published_at
     assert resolve()[0]["motion"]["feedback_path"] is None
+
+
+def test_measured_assembly_draft_keeps_provenance_without_approval():
+    parts = {"camera_and_mount_weight_g": 90, "end_effector_weight_g": 60,
+             "additional_accessories_weight_g": 10, "tool_mass_g": 250, "object_weight_g": 2}
+    draft, _ = resolve(payload={"payload_parts": parts,
+                                "measurements": {"assembly_drop_mm": 76, "measured_table_z_mm": -138}})
+    saved, view = resolve(draft)
+    assert saved["payload"]["total_load_g"] == 252
+    assert saved["payload"]["remaining_payload_g"] == 248
+    for key, value, unit in (("tool_mass_g", 250, "g"), ("payload.tool_mass_g", 250, "g"),
+                             ("assembly_drop_mm", 76, "mm"), ("measured_table_z_mm", -138, "mm")):
+        entry = saved["parameter_metadata"][key]
+        assert (entry["value"], entry["unit"], entry["source_type"]) == (value, unit, "STATION_MEASURED")
+    assert not saved["payload_scale_confirmed"] and not saved["payload"]["verified"]
+    assert saved["motion"]["verified"] is False and saved["motion"]["workspace_mm"] is None
+    assert not view["automatic_geometry"]["coordinate_frame_verified"]
+    assert view["inventory"]["pending"]["measurement"] == ["tool_mass_g"]

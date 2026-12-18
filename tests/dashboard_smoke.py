@@ -104,7 +104,7 @@ async function post(path, body) {
 }
 async function fetch(path){calls.push(path);return {ok:true,json:async()=>fixtures[path]};}
 """
-initializers = code[code.index('const editedSetupInputs'):code.index('function draftMeasurements')]
+initializers = code[code.index('const fields = {'):code.index('};', code.index('const fields = {'))+2] + code[code.index('const editedSetupInputs'):code.index('function draftMeasurements')]
 load = code[code.index('async function loadDraft'):code.index('function renderDraftControls')]
 checks = """
 let result='';
@@ -124,7 +124,14 @@ loadDraft().then(async ()=>{
   assert(el('payload-reference').textContent.includes('30 ± 5'));
   assert(el('payload-reference').textContent.includes('35'));
   assert(el('payload-reference').textContent.includes('2 กรัม ยังไม่ผ่านการชั่ง'));
+  assert(['Auto Detected','Calculated','Reference','Manual Verification'].every(k=>el('setup-sources').textContent.includes(k)));
   assert(el('preset-count').textContent.includes('รอผู้ใช้ตรวจวัด 2'));
+  assert(el('setup-pending').textContent.includes('น้ำหนักชุดติดตั้งรวม'));
+  assert(el('tracking-measurements').textContent.includes('ส่วนต่ำสุด'));
+  assert(!el('tracking-measurements').textContent.includes('กล้องสีไปยังเครื่องมือ'));
+  assert(el('grasp-pending').textContent.includes('กล้องสีไปยังเครื่องมือ'));
+  assert(el('setup-calculated').textContent.includes('effective_draft.velocity_mm_s'));
+  assert(el('setup-acceptance').textContent.includes('การหยุด'));
   latestStatus={phase:'IDLE',motion_active:false};
   const fixture=fixtures['/api/commissioning-reference'];
   Object.assign(fixture, {datum_save_needed:true,revision:null});
@@ -138,6 +145,32 @@ loadDraft().then(async ()=>{
   assert(measurementInputs.get('measured_table_z_mm').inputs[0].value==='');
   assert(el('advanced-table-z').box.has('setup-verified'));
   assert(el('geometry-datum').textContent.includes('-137.8'));
+  const measured = value => ({value,source_type:'STATION_MEASURED'});
+  Object.assign(fixture.inventory.fields, {
+    'motion.tool_mass_g':measured(250), 'motion.assembly_drop_mm':measured(76),
+    'motion.measured_table_z_mm':measured(-138)
+  });
+  fixture.inventory.pending.measurement = ['tool_mass_g'];
+  fixture.automatic_geometry.coordinate_frame_verified = false;
+  fixture.table_clearance_mm = 10;
+  draftPose = [211,16,56.978965759277344,4.5];
+  massInputs.get('tool_mass_g').value = '250';
+  updatePresetSummary();
+  const summary = el('measurement-summary').textContent;
+  assert(['MEASURED','250 g','76 mm','-138 mm'].every(k=>summary.includes(k)));
+  const preview = el('geometry-preview').textContent;
+  assert(['PENDING VERIFICATION','118.98 mm','-52.00 mm'].every(k=>preview.includes(k)));
+  assert(['50.0%','50.4%','248 g'].every(k=>el('payload-total').textContent.includes(k)));
+  assert(el('tracking-measurements').textContent.includes('จุดศูนย์ถ่วง'));
+  fixture.table_clearance_mm = null;
+  updatePresetSummary();
+  assert(!el('geometry-preview').textContent.includes('TCP Z ขั้นต่ำ'));
+  renderAutomaticGeometry({...fixture.automatic_geometry, frame:null,frame_evidence:{
+    count:3,status:'MATCHED',joint_rank:2,joint_span_deg:[10,15],max_xy_error_mm:.1,max_z_error_mm:.2,
+    max_yaw_error_deg:.3,max_joint_error_deg:.4,calculated_table_z_mm:-138,table_z_delta_mm:-18,table_z_mismatch:true}});
+  assert(['Rank 2/2','0.10 / 0.20','FK R 0.30','IK สูงสุด 0.40'].every(k=>el('frame-evidence').textContent.includes(k)));
+  assert(['-18.000','ต่างเกิน 1'].every(k=>el('geometry-datum').textContent.includes(k)));
+  assert(!el('advanced-table-z').box.has('setup-verified'));
   result='ok';
 }).catch(error=>{result=String(error);});
 """
@@ -172,3 +205,112 @@ button.onclick().then(() => {
 """, -1)
 assert click.evaluate("passed", -1).to_boolean()
 print("Three setup steps, advanced measurement fields and read-only setup button passed")
+
+alarm_ctx = J.Context.new()
+alarm_ctx.evaluate(code[code.index('function nativeAlarmStatus'):code.index('function renderDiagnostics')] + """
+const state = {robot:{connected:true,alarm_active:false}, robot_feedback_fresh:true};
+const read = () => nativeAlarmStatus(state);
+const results = [read()];
+state.robot.alarm_active = true;
+results.push(read());
+state.robot_feedback_fresh = false;
+results.push(read());
+state.robot.connected = false;
+state.robot_error = 'USB disconnected';
+results.push(read());
+state.robot_error = 'Connect to read robot status';
+results.push(read());
+state.robot = {connected:true};
+state.robot_feedback_fresh = true;
+results.push(read());
+""", -1)
+assert alarm_ctx.evaluate("results.join('|')", -1).to_string() == (
+    "NORMAL|ALARM ACTIVE|FEEDBACK STALE|COMMUNICATION LOST|DISCONNECTED|UNKNOWN")
+print("Native alarm freshness, active, disconnected, unavailable and communication states passed")
+alarm_ctx.evaluate("""
+const labels = {};
+const write = (key, value) => labels[key] = value;
+const translate = value => value;
+const numeric = () => '';
+""" + code[code.index("function renderDiagnostics"):code.index("  write('physical-safety'")] + """
+}
+Object.assign(state, {stop_unconfirmed:true, readiness:{robot:''}, robot_health:'READY'});
+state.robot.alarm_active = true;
+state.robot.alarm_bits = '01' + '00'.repeat(15);
+renderDiagnostics(state);
+""", -1)
+assert alarm_ctx.evaluate("labels['robot-health']", -1).to_string() == "STOP UNCONFIRMED"
+assert alarm_ctx.evaluate("labels.alarm.startsWith('ALARM ACTIVE')", -1).to_boolean()
+print("Stop unconfirmed remains visible alongside native alarm")
+
+for control in ('cal-preview','cal-simulate','auto-calibrate','cal-stop','cal-review','cal-save','cal-download'):
+    assert control in parser.ids
+assert "el('cal-stop').onclick = () => act('stop'" in code
+cal_ctx = J.Context.new()
+cal_ctx.evaluate("""
+const controls = {}, el = id => controls[id] ||= {}, write=(id,text)=>el(id).textContent=text;
+const button=(id,reason)=>el(id).disabled=!!reason, numeric=()=>'', translate=x=>x, nativeAlarmStatus=()=>'NORMAL';
+let savingDraft=false, draftLoading=false, draftRevision='test';
+const state={robot:{}, phase:'IDLE', frame_sample_time:1, robot_feedback_fresh:true, station_verified:true,
+  physical_safety:'READY', station_checks:{stop_verified:true}};
+""" + code[code.index("let calibrationPreview ="):code.index("async function calibrationReport")] + """
+function blocked(reason='') {
+  renderCalibration(state,'','',reason);
+  return el('auto-calibrate').disabled;
+}
+const noPlan = blocked();
+calibrationPreview={revision:'test',calibration_plan:{token:'test',records:[{received_at_s:1}]}};
+const reviewed = !blocked(), denied = blocked('no authorization');
+state.physical_safety='NOT READY';
+const unsafe = blocked();
+state.stop_unconfirmed=true;
+state.phase='FAULT';
+blocked('fault');
+const locked=el('cal-stage').textContent.includes('STOP_UNCONFIRMED') && !el('cal-stop').disabled;
+""",-1)
+assert cal_ctx.evaluate("noPlan && reviewed && denied && unsafe && locked",-1).to_boolean(), cal_ctx.get_exception()
+print("Automatic calibration controls, permission, safety and STOP passed")
+
+summary_ctx = J.Context.new()
+summary_ctx.evaluate("const translate=v=>v;" + code[code.index("function subsystemRows"):code.index("function renderSubsystems")] + """
+const state = {robot:{connected:true},robot_feedback_fresh:false,robot_health:'READY',
+  readiness:{}, physical_safety:'NOT READY', operating_mode:'commissioning',
+  target_id:7,color:false,tracking_preview:{output:[1,2]}, frame_sample_count:3};
+const rows = Object.fromEntries(subsystemRows(state).map(([k,v])=>[k,v]));
+""",-1)
+assert summary_ctx.evaluate("rows['Robot Health']==='PENDING' && rows['AI Vision']==='PENDING' && rows['Hardware Motion']==='BLOCKED' && rows['Physical Safety']==='BLOCKED'",-1).to_boolean(), summary_ctx.get_exception()
+print('Stale readings cannot pass the subsystem panel')
+
+# Exercise the operator summary with no browser network or station access.
+assert '<div id="setup-footer" class="step-footer" hidden>' in raw
+assert 'id="setup-navigation" class="stepper" aria-label="เครื่องมือตั้งค่าสถานี" hidden' in raw
+assert raw.index('id="preset-calculate"') < raw.index('id="setup-tools"') < raw.index('id="setup-sources"')
+summary = J.Context.new()
+summary.evaluate("""
+const nodes = {};
+const el = id => nodes[id] ||= {dataset:{}, setAttribute(k,v){this[k]=v;},removeAttribute(k){delete this[k];}};
+const write = (id,value) => el(id).textContent=value;
+const show = (id,value) => el(id).hidden=!value;
+const translate = s => s;
+""" + code[code.index("function selectedColor("):code.index("function faultMessage(")] +
+    code[code.index("function setupAdvice("):code.index("function route()")] + """
+const sample = {phase:'IDLE',motion_active:false,arm_connected:true,robot_feedback_fresh:true,
+  robot:{alarm_active:false},color:true,rgbd:true,lab_source:'Taught yellow',saved_colors:['yellow'],
+  target_id:0,target_depth_stable:true,camera_xyz:[0,0,208],frame_sample_count:1};
+function testQuick(){
+  renderQuickSetup(sample);
+  if (!el('quick-hint').textContent.includes('1/3') || el('quick-link').href !== '#setup/2') return false;
+  renderQuickSetup({...sample,robot:{alarm_active:true}});
+  if (el('quick-link').href !== '#diagnostics/robot') return false;
+  renderQuickSetup({...sample,phase:'FAULT',fault_reason:'Dobot alarms 00000001'});
+  if (!el('quick-hint').textContent.includes('ค้าง') || el('quick-hint').textContent.includes('00000001')) return false;
+  renderQuickSetup({...sample,robot_feedback_fresh:false,grasp_ready:true});
+  if (el('setup-guide').dataset.ready !== 'false') return false;
+  renderQuickSetup(null);
+  if (!el('quick-link').hidden || el('quick-link').href || el('quick-hint').textContent.includes('1/3')) return false;
+  return setupAdvice({...sample,arm_connected:false})[0].includes('เชื่อมต่อ') &&
+    setupAdvice({...sample,rgbd:false})[2] === '#diagnostics/camera';
+}
+""", -1)
+assert summary.evaluate("testQuick()", -1).to_boolean()
+print("Single-page setup, live hints, disconnection and alarm precedence passed")

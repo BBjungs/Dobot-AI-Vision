@@ -54,7 +54,7 @@ def main():
             emit(event="link_acquisition_failed", detail=str(error))
         commands = (("DeviceName", arm.name), ("DeviceSerial", arm.device_serial),
                     ("FirmwareVersion", arm.version), ("GetPose", arm.sample),
-                    ("AlarmStatus", lambda: arm.exchange(20, size=16)),
+                    ("AlarmStatus", arm.alarm_bits),
                     ("SuctionStatus", lambda: arm.exchange(62, size=2)))
         for label, read in commands:
             if test(label, read)["result"] != "ok":

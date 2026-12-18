@@ -63,3 +63,45 @@ def test_mapping_requires_an_explicit_line_and_polarity(tmp_path):
         configured_input({SETTING: "/dev/gpiochip0:7", "RUNTIME_DIRECTORY": str(tmp_path)})
     assert configured_input({SETTING: "/dev/gpiochip0:7:high", "RUNTIME_DIRECTORY": str(tmp_path)})[-1] != (
         configured_input({SETTING: "/dev/gpiochip0:7:low", "RUNTIME_DIRECTORY": str(tmp_path)})[-1])
+
+
+def test_external_contact_discovery_does_not_approve_motion(tmp_path, monkeypatch):
+    from dobot_vision.interlock import EXTERNAL_SETTING
+
+    monkeypatch.delenv(SETTING, raising=False)
+    station = Station(station_settings(tmp_path))
+    path = station.feedback_path
+    monkeypatch.setenv(EXTERNAL_SETTING, str(path))
+    path.write_text('{"permit":false}')
+    assert live_feedback_path(.5) == str(path)
+    with pytest.raises(RuntimeError, match="interlock is open"):
+        station.motion_feedback()
+    monkeypatch.setenv(SETTING, "/dev/gpiochip1:12:high")
+    monkeypatch.setenv("RUNTIME_DIRECTORY", str(tmp_path))
+    assert live_feedback_path(.5) is None
+    with pytest.raises(RuntimeError, match="provider differs"):
+        station.check_interlock()
+
+
+def test_gpio_identity_rechecked_after_discovery(tmp_path, monkeypatch):
+    monkeypatch.setenv(SETTING, "/dev/gpiochip1:12:low")
+    monkeypatch.setenv("RUNTIME_DIRECTORY", str(tmp_path))
+    chip, offset, active, path = configured_input()
+    publish_once(path, (chip, offset, active), lambda: 0)
+    station = Station({**station_settings(tmp_path), "feedback_path": live_feedback_path(.5)})
+    path.write_text(json.dumps({**json.loads(path.read_text()), "level": 1}))
+    with pytest.raises(RuntimeError, match="GPIO feedback"):
+        station.check_interlock()
+
+
+def test_diagnostic_uses_same_external_provider(tmp_path, capsys):
+    from check_dobot_station import check_gpio_provider
+    from dobot_vision.interlock import EXTERNAL_SETTING
+
+    path = tmp_path / "contact.json"
+    path.write_text('{"permit":false}')
+    (tmp_path / "config").mkdir()
+    (tmp_path / "config/dashboard.env").write_text(f"{EXTERNAL_SETTING}={path}\n")
+    check_gpio_provider(tmp_path, {"feedback_path": str(path), "feedback_max_age_s": .5})
+    output = capsys.readouterr().out
+    assert output.count("[OPEN]") == 2 and "PERMIT" not in output

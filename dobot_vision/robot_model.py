@@ -177,14 +177,18 @@ class ModelPathCheck:
         if robot.MoveL_Test(joints[0].tolist(), robot.PoseFrame().invH() * tcp, 1) != 0:
             raise RuntimeError("Model MOVL path is unreachable or in collision")
 
-    def check(self, poses, joints, monitor, timeout):
+    def check(self, poses, joints, monitor, timeout, *, feedback=False):
         if self.pending is not None and not self.pending.done():
             raise RuntimeError("Previous model preflight is still pending")
         pending = self.pending = Future()
 
         def run():
             try:
-                self.simulate(poses, joints)
+                if feedback:
+                    if self.simulator is None or not inspect_model(self.robot, list(zip(poses, joints)))[1]:
+                        raise RuntimeError("Measured calibration poses disagree with the accepted RoboDK model")
+                else:
+                    self.simulate(poses, joints)
             except Exception as error:
                 pending.set_exception(RuntimeError(f"Model path verification failed: {error}"))
             else:

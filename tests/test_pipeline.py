@@ -64,7 +64,7 @@ def test_commissioning_approval_requires_real_feedback_and_preserves_separate_po
     cycle = SimpleNamespace(
         camera=camera, serial_reader=object(), station=None, settings={}, calibrated_lab=None, taught_colors={},
         poll_robot=lambda: None,
-        robot={"tcp": model.observe.tolist(), "joints": model.inverse(model.observe).tolist(),
+        robot={"alarm_active": False, "suction": False, "tcp": model.observe.tolist(), "joints": model.inverse(model.observe).tolist(),
                "device_serial": "magician-test", "firmware": "3.7.0", "port": values["port"]})
     evidence = {"source": "station_operator", "reviewed_at": "2026-12-11T14:00:00+00:00",
                 "draft_sha256": "a" * 64, "tracking_without_vacuum": False}
@@ -166,7 +166,9 @@ def test_stationary_frame_collection_retries_offset_and_skips_yaw_duplicates():
         return [0, 0, 0]
 
     cycle.serial_reader = SimpleNamespace(tool_bias=read_offset, sample=lambda: (np.array(pose), np.array(joints)))
-    cycle.robot = {"connected": True, "tcp": pose, "joints": joints}
+    cycle.robot = {"connected": True, "tcp": pose, "joints": joints, "device_serial": "test",
+                   "firmware": "3.7", "alarm_active": False, "alarm_bits": "00"*16, "suction": False}
+    cycle.robot_updated = time.monotonic()
     cycle.robot_still_since = time.monotonic() - 1
     cycle.collect_stationary_frame()
     assert cycle.frame_samples == () and cycle.phase == "IDLE"
@@ -180,6 +182,25 @@ def test_stationary_frame_collection_retries_offset_and_skips_yaw_duplicates():
     joints[1] += 6
     cycle.collect_stationary_frame()
     assert len(cycle.frame_samples) == 2
+    joints[2] += 7
+    cycle.robot_updated -= 2
+    cycle.collect_stationary_frame()
+    cycle.robot_updated = time.monotonic()
+    cycle.robot["alarm_active"] = True
+    cycle.collect_stationary_frame()
+    assert len(cycle.frame_records) == 2
+    cycle.robot["alarm_active"] = False
+    cycle.collect_stationary_frame()
+    records, pairs = cycle.frame_snapshot()
+    assert len(pairs) == 3 and pairs[-1] == (pose, joints)
+    assert records[-1]["device_serial"] == "test" and records[-1]["firmware"] == "3.7"
+    assert records[-1]["alarm_bits"] == "00"*16 and records[-1]["tool_bias_mm"] == [0, 0, 0]
+    assert records[-1]["received_at_s"] <= time.time()
+    for _ in range(5):
+        joints[1] += 2
+        cycle.collect_stationary_frame()
+    assert len(cycle.frame_records) == 6 and cycle.frame_records[0] == records[2]
+    assert cycle.frame_samples[-1][1] == joints
 
 
 def test_open_station_envelope_uses_table_datum_and_assembly_clearance(tmp_path):
@@ -210,6 +231,13 @@ def test_manufacturer_datum_requires_matching_pose_samples_and_keeps_tcp_bias_se
     single = manufacturer_frame_evidence(samples[:1], bias, geometry)
     assert single["status"] == "NEED_STATIONARY_POSES" and single["max_xy_error_mm"] < .001
     assert manufacturer_frame_evidence(samples[:1] * 3, bias, geometry)["status"] == "NEED_INDEPENDENT_JOINT_POSES"
+    # Three distinct poses with wide but proportional joint changes still fail.
+    coupled = samples[:2]
+    angle = np.radians([25, 32.5])
+    coupled.append(([135*np.sin(angle[0]) + 147*np.cos(angle[1]) + bias[0], 0,
+                     135*np.cos(angle[0]) - 147*np.sin(angle[1]) + bias[2] + .25, 0], [0, 25, 32.5, 0]))
+    dependent = manufacturer_frame_evidence(coupled, bias, geometry)
+    assert dependent["joint_rank"] == 1 and dependent["status"] == "NEED_INDEPENDENT_JOINT_POSES"
     assert manufacturer_frame_evidence(samples, [0., 0., 0.], geometry)["status"] == "FRAME_MISMATCH"
     assert manufacturer_frame(samples[:2], bias) is None
     assert manufacturer_frame(samples, [60., 3., -7.]) is None
@@ -330,7 +358,8 @@ def test_color_tracking_profile_does_not_require_grasp_geometry(tmp_path):
     settings = vision_settings()
     settings["lab_verified"] = True
     cycle = Cycle(camera, settings, station, "")
-    cycle.robot = {"connected": True, "alarm_active": False, "suction": False, "tcp": station.observe.tolist()}
+    cycle.robot = {"connected": True, "alarm_active": False, "suction": False, "tcp": station.observe.tolist(),
+                   "joints": station.inverse(station.observe).tolist()}
     cycle.serial_reader = object()
     cycle.robot_updated = time.monotonic()
     cycle.vision_snapshot = camera.rgb, {"target_id": 1, "color_stable": True, "depth_mm": None}
@@ -360,7 +389,8 @@ def test_first_jacobian_uses_rgb_and_approved_probe_without_a_tracking_map(tmp_p
     cycle.select_color("target", saved=True)
     cycle.observer_reset.clear()
     start = station.observe + np.array([.4, 0, 0, 0])
-    cycle.robot = {"connected": True, "tcp": start.tolist()}
+    cycle.robot = {"connected": True, "alarm_active": False, "suction": False, "tcp": start.tolist(),
+                   "joints": station.inverse(start).tolist()}
     cycle.robot_updated = time.monotonic()
     cycle.serial_reader = object()
     cycle.vision_snapshot = rgb, {"target_id": 1, "color_stable": True}
@@ -424,7 +454,8 @@ def test_alarm_after_prepare_blocks_tracking_with_interlock_closed(tmp_path):
                           status=lambda: {"alarm_active": True, "alarm_bits": alarm, "suction": False})
     cycle = Cycle(camera, vision_settings(), station, "", driver=lambda _: arm)
     cycle.serial_reader = SimpleNamespace(close=lambda: None)
-    cycle.robot = {"connected": True, "tcp": station.observe.tolist(), "alarm_active": False, "suction": False}
+    cycle.robot = {"connected": True, "tcp": station.observe.tolist(), "alarm_active": False, "suction": False,
+                   "joints": station.inverse(station.observe).tolist()}
     cycle.robot_updated = time.monotonic()
     cycle.taught_colors = {"target": vision_settings()["lab"]}
     cycle.select_color("target", saved=True)
@@ -450,6 +481,7 @@ def test_pick_requires_both_dobot_and_interlock_between_segments(tmp_path, failu
 
     alarm = failure == "alarm"
     cycle.arm = SimpleNamespace(move=move, status=lambda: {
+        "tcp": station.observe.tolist(), "joints": station.inverse(station.observe).tolist(),
         "alarm_active": alarm, "alarm_bits": ("01" if alarm else "00") + "00" * 15, "suction": False})
     with pytest.raises(RuntimeError, match=reason):
         cycle.pick_place(station.observe, np.asarray([180, 0, -10]))
@@ -478,6 +510,9 @@ def test_two_full_cycles_and_stop_on_vacuum_loss(tmp_path):
             self.pose = target.copy()
             seen.append(cycle.phase)
 
+        def alarms(self):
+            seen.append("alarm read")
+
         def suction(self, wanted):
             vacuum[0] = wanted
             seen.append(wanted)
@@ -490,6 +525,7 @@ def test_two_full_cycles_and_stop_on_vacuum_loss(tmp_path):
             cycle.process(view, cycle.tracker.detect(view.bgr))
         assert cycle.phase == "REPEAT" and cycle.completed == run + 1
         assert np.allclose(cycle.arm.pose, station.observe)
+    assert seen.count("alarm read") == 4
     assert seen.count(True) == seen.count(False) == 2
     assert "PICK" in seen and "PLACE" in seen
     cycle.carrying = True
@@ -522,6 +558,7 @@ def test_serial_frame_and_checksum_validation():
     adapter.io = Wire()
     adapter.buffer = bytearray()
     adapter.alarms()
+    assert adapter.packet_counts["bad_checksum"] == 1 and adapter.packet_counts["valid"] == 1
     with pytest.raises(RuntimeError, match="read-only"):
         adapter.stop()
     reply = bytes.fromhex("03 07 00 01 00 00 00 00 00 00 03 07 00 00")

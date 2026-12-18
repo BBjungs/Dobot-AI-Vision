@@ -2,7 +2,6 @@
 import contextlib
 from html.parser import HTMLParser
 import json
-import os
 import socket
 import ssl
 import subprocess

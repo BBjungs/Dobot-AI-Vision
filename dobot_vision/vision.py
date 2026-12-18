@@ -132,6 +132,8 @@ def fit_image_jacobian(samples):
         raise ValueError("Two sets of four signed probe measurements are required")
     travel = np.array([s["delta_tcp_mm"] for s in samples], dtype=float)
     pixels = np.array([s["delta_pixel"] for s in samples], dtype=float)
+    if travel.shape != (8, 3) or pixels.shape != (8, 2):
+        raise ValueError("Each probe requires XYZ travel and XY pixel displacement")
     if not np.isfinite(travel).all() or not np.isfinite(pixels).all():
         raise ValueError("Probe measurements contain invalid values")
     xy = travel[:, :2]

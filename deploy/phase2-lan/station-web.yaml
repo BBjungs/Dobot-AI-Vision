@@ -1,0 +1,7 @@
+web:
+  bind: 172.30.10.101
+  port: 8080
+  access: lan_direct
+  lan_allowlist:
+  - 172.30.10.102/32
+  viewer_allowlist: []

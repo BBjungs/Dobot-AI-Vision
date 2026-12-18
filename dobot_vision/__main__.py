@@ -14,6 +14,7 @@ from pathlib import Path
 import signal
 import socket
 import ssl
+import time
 import subprocess
 from socketserver import UnixStreamServer, StreamRequestHandler
 from threading import Lock, Thread
@@ -25,12 +26,13 @@ from wsproto import ConnectionType, WSConnection
 from wsproto.events import AcceptConnection, BytesMessage, CloseConnection, Ping, TextMessage
 from wsproto.utilities import RemoteProtocolError
 
+from . import calibration
 from .auth import DashboardAuth, ROLES, atomic_write, read_accounts
 from .commissioning import MEASUREMENTS, approved_candidate, draft_parameter_metadata, draft_payload, measured_values, read_draft, reusable_operator_safety, saved_observation, station_inventory, calibrated_camera_transform
 from .interlock import live_feedback_path
 from .lan import DirectAccess, LocalConsole, MODES, PRIVATE_RANGES, TAILSCALE_RANGE
 from .reference import (INSTALLATION_PATH, PRESET_PATH, VISION_FIELDS, apply_automatic_geometry,
-                        automatic_geometry, commissioning_envelope, estimate_plane, fixed_station_config, load_installation, load_preset, payload_totals, MOTION_DRAFT_FIELDS,
+                        automatic_geometry, commissioning_envelope, estimate_plane, fixed_station_config, load_installation, load_preset, payload_totals,
                         reference_details, workspace_preview)
 
 
@@ -74,6 +76,10 @@ def command_reply(cycle, command, payload=None, *, teach_frame=None, teach_owner
             return cycle.status()
         if command == "stop":
             cycle.cancel.set()
+        elif command == "auto-calibrate":
+            if not payload or payload.get("confirmed") is not True or not isinstance(payload.get("plan_token"), str):
+                raise RuntimeError("Confirm the reviewed calibration plan")
+            cycle.request_start("calibrate", grant, plan_token=payload["plan_token"])
         elif command in MOTION_COMMANDS:
             if payload is not None and payload.get("confirmed") is not True:
                 raise RuntimeError("Operator confirmation is required before starting motion")
@@ -188,7 +194,7 @@ DIRECT_COOKIE = "dobot_lan_session"
 COOKIE_FLAGS = "Path=/; Secure; HttpOnly; SameSite=Strict"
 CLEAR_COOKIE = f"{COOKIE}=; Max-Age=0; {COOKIE_FLAGS}"
 DRAFT_LOCK = Lock()
-MOTION_STARTS = {*MOTION_COMMANDS, "auto-jacobian"}
+MOTION_STARTS = {*MOTION_COMMANDS, "auto-jacobian", "auto-calibrate"}
 OPERATOR_COMMANDS = {*COMMANDS, "teach-color", "select-taught-color", "cancel-teach-color"}
 MOTION_ROLE_COMMANDS = {*MOTION_STARTS, *REVIEW_COMMANDS, "stop"}
 
@@ -216,6 +222,8 @@ def automatic_station_draft(base_config, template, camera_settings, state, previ
     approved = base_config.get("motion") or {}
     draft = commissioning_draft(base_config, template, camera_settings, state, workspace_values(payload),
                                 measurements, reviews, previous)
+    if "calibration_evidence" in previous:
+        draft["calibration_evidence"] = previous["calibration_evidence"]
     installation = load_installation()
     name = payload.get("station_name", previous.get("station_name", base_config.get("station_name", installation["station"]["name"])))
     if not isinstance(name, str) or not name.strip() or len(name) > 100 or not name.isprintable():
@@ -421,11 +429,23 @@ def web_server(bind, port, cycle, *, auth=None, tls=None, https_origins=(), view
     auth = auth if auth is not None else DashboardAuth()
     dashboard = Path(__file__).with_name("dashboard.html").read_bytes()
     version = source_version()
+    try:
+        host_model = Path("/proc/device-tree/model").read_text().strip("\0\n")
+    except OSError:
+        host_model = None
     config_dir = Path(__file__).resolve().parents[1] / "config"
     if base_config is None:
         base_config = yaml.safe_load((config_dir / "station.yaml").read_text())
     motion_template = yaml.safe_load((config_dir / "motion-profile.example.yaml").read_text())["motion"]
     draft_path = draft_path if draft_path is not None else config_dir / "station.commissioning.local.yaml"
+    def calibration_draft():
+        try:
+            return read_draft(draft_path)[0]
+        except yaml.YAMLError as error:
+            raise ValueError("Invalid calibration draft") from error
+
+    if not viewer_only:
+        cycle.calibration_draft = calibration_draft
     export_routes = {"/station-profile.yaml", "/system-logs.txt", "/acceptance-report.md"}
 
     allowed_viewer_hosts = {bind, "127.0.0.1", "localhost", "jetson-dobot", *viewer_hosts}
@@ -605,6 +625,10 @@ def web_server(bind, port, cycle, *, auth=None, tls=None, https_origins=(), view
                 if self.require_role(session, "operator"):
                     self.download_draft()
                     self.audit(session, "download-draft", "ok")
+            elif route == "/api/calibration-simulation":
+                if self.require_role(self.session(self.token()), "operator"):
+                    from .dry_run import exercise
+                    self.json_response({**calibration.simulation(), "dry_run": exercise()})
             elif route in {"/api/commissioning-draft", "/api/commissioning-reference"}:
                 session = self.session(self.token())
                 if self.require_role(session, "operator"):
@@ -616,13 +640,16 @@ def web_server(bind, port, cycle, *, auth=None, tls=None, https_origins=(), view
                         self.reject("Save a new commissioning draft", 409)
                         return
                     try:
+                        records, samples = cycle.frame_snapshot()
                         resolved, details = automatic_station_draft(base_config, motion_template, cycle.camera.settings,
-                            {**cycle.status(), "frame_samples": cycle.frame_samples}, draft)
+                            {**cycle.status(), "frame_samples": samples}, draft)
                     except (ValueError, RuntimeError) as error:
                         self.reject(str(error), 409)
                         return
                     if route == "/api/commissioning-reference":
-                        self.json_response({**details, "revision": version})
+                        plan = cycle.calibration_preview(draft)
+                        self.json_response({**details, "revision": version, "frame_records": records,
+                                            "calibration_plan": plan, "calibration_run": cycle.calibration_run})
                     else:
                         self.json_response({key: resolved[key] for key in
                             ("motion", "station_name", "payload_scale_confirmed", "use_reference_vision")} |
@@ -814,6 +841,9 @@ def web_server(bind, port, cycle, *, auth=None, tls=None, https_origins=(), view
                     if "revision" in payload and payload["revision"] != revision:
                         self.reject("Draft changed on disk. Reload before saving", 409)
                         return
+                    evidence_only = payload.get("save_calibration") is True
+                    if evidence_only and (not previous or set(payload) != {"revision", "save_calibration"}):
+                        raise ValueError("Save the station draft first and send only its revision")
                     datum_only = payload.get("save_verified_datum") is True
                     if datum_only and set(payload) != {"revision", "save_verified_datum"}:
                         raise ValueError("Datum save requires only the draft revision")
@@ -825,6 +855,21 @@ def web_server(bind, port, cycle, *, auth=None, tls=None, https_origins=(), view
                         return
                     draft, details = automatic_station_draft(base_config, motion_template, cycle.camera.settings,
                                                             state, previous, payload)
+                    if evidence_only:
+                        cycle.require_idle()
+                        plan = cycle.calibration_preview(previous)
+                        run = cycle.calibration_run
+                        rows = plan["records"]
+                        if not rows and run.get("stage") == "REVIEW_REQUIRED":
+                            rows = run["records"]
+                        if not rows:
+                            raise ValueError("No matching calibration samples")
+                        draft = previous
+                        evidence = calibration.evaluate(rows, rows[-1]["tool_bias_mm"],
+                                                        draft["motion"].get("measured_table_z_mm"))
+                        draft["calibration_evidence"] = dict(records=rows, evidence=evidence, run=run,
+                            rejected=plan["rejected"], saved_at_s=time.time(), source_sha256=version,
+                            jacobian_candidate=state.get("jacobian_candidate"))
                     if datum_only:
                         if not details["datum_save_needed"]:
                             self.reject("No new verified table datum", 409)
@@ -845,6 +890,15 @@ def web_server(bind, port, cycle, *, auth=None, tls=None, https_origins=(), view
                                 previous["reviews"] = {}
                             draft = previous
                     document = yaml.safe_dump(draft, sort_keys=False, allow_unicode=True)
+                    if revision:
+                        backup = draft_path.with_name(f"{draft_path.name}.{revision}.bak")
+                        original = draft_path.read_bytes()
+                        if hashlib.sha256(original).hexdigest() != revision:
+                            raise ValueError("Draft changed before backup")
+                        if not backup.exists():
+                            atomic_write(backup, original.decode())
+                        if backup.read_bytes() != original:
+                            raise ValueError("Station draft backup mismatch")
                     atomic_write(draft_path, document)
                     revision = hashlib.sha256(document.encode()).hexdigest()
             except (ValueError, RuntimeError, yaml.YAMLError) as error:
@@ -905,7 +959,7 @@ def web_server(bind, port, cycle, *, auth=None, tls=None, https_origins=(), view
         def web_status(self, session):
             access = self.session_status(session)
             access.pop("csrf")
-            return {**cycle.status(), "access": access, "source_sha256": version,
+            return {**cycle.status(), "host_model": host_model, "access": access, "source_sha256": version,
                     "configuration_mode": base_config.get("configuration_mode"), "station_name": base_config.get("station_name")}
 
         def websocket(self):
@@ -1237,6 +1291,7 @@ def main():
     cycle = Cycle(camera, config["vision"], station, station_error,
                   configured_port=current.get("port"), missing=missing_fields(current),
                   write_station=write_station, direct=direct,
+                  stop_marker=draft_path.with_name("motion-pending.local"),
                   monitor_only=os.environ.get("DOBOT_VISION_MONITOR_ONLY") == "1")
     origins = tuple(item.strip().lower() for item in
                     os.environ.get("DOBOT_VISION_HTTPS_ORIGINS", "").split(",") if item.strip())

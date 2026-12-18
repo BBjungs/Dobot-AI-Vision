@@ -1,0 +1,66 @@
+--- a/dobot_vision/reference.py
++++ b/dobot_vision/reference.py
+@@ -438,6 +438,17 @@
+             pose = state.get("robot", {}).get("tcp")
+         if pose is not None and drop is not None and floor_z is not None:
+             result["clearance_at_pose_mm"] = pose[2] - floor_z - drop
++    # Separate analytic consistency from the independent motion-model check.
++    result["pick_calculation_only"] = {
++        "frame_math": evidence.get("status"),
++        "pose_count": evidence.get("count"),
++        "model_status": model.get("status"),
++        "model_feedback_matches": model.get("feedback_matches"),
++        "mount_plane_if_coplanar_mm": (
++            native_candidate["shoulder_z_mm"] - native_candidate["shoulder_above_mount_mm"]
++            if native_candidate and installation["station"]["table_same_plane_as_robot_mount"] else None),
++        "diagnostic_only": True,
++    }
+     return result
+ 
+ 
+--- a/dobot_vision/cycle.py
++++ b/dobot_vision/cycle.py
+@@ -443,6 +443,7 @@
+                 "tracking_preview": preview,
+                 "target_stable": current.get("color_stable", False),
+                 "target_depth_stable": current.get("target_stable", False) if rgbd else False,
++                "pick_preview_diagnostics": current.get("pick_preview_diagnostics"),
+                 "depth_state": depth_state,
+                 "pair_age_ms": round((time.monotonic()-registered.captured)*1000, 2) if registered is not None else None,
+                 "snapshot_skew_ms": getattr(snapshot[0], "rgb_depth_skew_ms", None) if current else None,
+@@ -1515,7 +1516,35 @@
+                                 and self.robot_still_since < frame.captured - .5
+                                 and abs(self.robot_updated - frame.captured) < .55):
+                             self.position = to_robot(xyz, pose, self.station.tool_from_camera).tolist()
++
++                    # Per-image preview diagnostics. Do not merge tracker or motion state.
++                    samples = self.preview_stability.samples
++                    if target is None:
++                        preview_reason = "NO_TARGET"
++                    elif frame.depth_mm is None:
++                        preview_reason = "RGB_ONLY"
++                    elif self.depth_sample is None:
++                        preview_reason = "NO_SAMPLE"
++                    elif self.depth is None:
++                        preview_reason = ("SURFACE_SPAN_REJECTED" if self.depth_sample.surface_span_mm is not None
++                                          else "ROI_TOO_FEW_OR_LOW_COVERAGE")
++                    elif xyz is None:
++                        preview_reason = "PROJECTION_FAILED"
++                    elif self.target_stable:
++                        preview_reason = "STABLE_PREVIEW"
++                    else:
++                        preview_reason = "ACCUMULATING" if len(samples)>1 else "WINDOW_STARTED_OR_RESET"
++                    preview_diag = {
++                        "reason": preview_reason,
++                        "required_s": float(self.preview_stability.duration),
++                        "window_s": float(samples[-1][0]-samples[0][0]) if len(samples)>1 else 0.0,
++                        "count": len(samples),
++                        "max_gap_s": float(self.preview_stability.max_gap),
++                        "min_valid_fraction": float(self.settings["depth_valid_fraction"]),
++                        "max_surface_span_mm": float(self.settings["depth_surface_span_mm"]),
++                    }
+                     self.vision_snapshot = frame, {
++                        "pick_preview_diagnostics": preview_diag,
+                         "stamp": str(frame.stamp), "target_px": self.target, "bounds_px": self.bounds,
+                         "contour_area_px": cv2.contourArea(target.contour) if target is not None else None,
+                         "pixel_error": self.pixel_error, "target_id": self.target_id,

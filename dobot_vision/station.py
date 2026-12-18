@@ -1,13 +1,10 @@
 """Runtime validation of measured station geometry and interlock feedback."""
-import json
 import math
-import os
 from pathlib import Path
-import stat
-import time
 
 import numpy as np
 
+from .interlock import PhysicalSafetyProvider
 from .vision import cartesian_correction
 from .robot_model import ModelPathCheck
 
@@ -126,6 +123,7 @@ class Station:
         if self.probe is not None and not 1.6 < self.probe <= self.step:
             raise ValueError("Probe distance must exceed two TCP arrival tolerances and stay within the tracking step")
         self.feedback_path = Path(values["feedback_path"])
+        self.safety_provider = PhysicalSafetyProvider(self.feedback_path)
         self.port = values["port"]
         if not self.feedback_path.is_absolute() or not self.port.startswith("/dev/serial/by-id/"):
             raise ValueError("A station feedback path and verified serial identity are required")
@@ -234,22 +232,11 @@ class Station:
         return state["vacuum"]
 
     def check_interlock(self):
-        with os.fdopen(os.open(self.feedback_path, os.O_RDONLY | os.O_NONBLOCK)) as source:
-            metadata = os.fstat(source.fileno())
-            age = time.time() - metadata.st_mtime
-            if not stat.S_ISREG(metadata.st_mode) or not 0 <= age <= self.feedback_age:
-                raise RuntimeError("Station feedback is stale")
-            raw = source.read(1025)
-        if len(raw) > 1024:
-            raise RuntimeError("Station feedback exceeds the size limit")
-        state = json.loads(raw)
-        if not isinstance(state, dict) or state.get("permit") is not True or "error" in state:
-            raise RuntimeError("Station interlock is open or feedback is invalid")
-        return state
+        return self.safety_provider.require_closed(self.feedback_age)
 
     def check_joints(self, joints, margin=0):
         joints = np.asarray(joints)
-        if (not np.isfinite(joints).all() or np.any(joints < self.joints[:, 0] + margin)
+        if (joints.shape != (4,) or not np.isfinite(joints).all() or np.any(joints < self.joints[:, 0] + margin)
                 or np.any(joints > self.joints[:, 1] - margin)):
             raise RuntimeError("Joint limit")
         if self.coupled is not None and not self.coupled[0] + margin <= joints[1] - joints[2] <= self.coupled[1] - margin:
@@ -268,6 +255,12 @@ class Station:
         if self.reach is not None and math.hypot(*pose[:2]) > self.reach:
             raise RuntimeError("TCP outside the manufacturer reach")
         self.check_joints(self.inverse(pose), self.kinematic_tolerance)
+
+    def check_feedback(self, pose, joints):
+        self.check_pose(pose)
+        self.check_joints(joints)
+        if np.max(np.abs(self.inverse(pose) - joints)) > self.kinematic_tolerance:
+            raise RuntimeError("Dobot actual joints disagree with the commissioned model")
 
     def check_segment(self, start, end, monitor=None):
         distance = np.linalg.norm(end[:3] - start[:3])

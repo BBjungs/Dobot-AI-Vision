@@ -2,6 +2,7 @@
 import logging
 import json
 import math
+import os
 from pathlib import Path
 import queue
 import threading
@@ -12,6 +13,7 @@ from dataclasses import asdict
 import cv2
 import numpy as np
 
+from . import calibration
 from .magician import Magician, ProtocolError, serial_device
 from .reference import load_installation
 from .station import GRASP_FIELDS, Station
@@ -22,9 +24,13 @@ from .vision import (PID, Stability, Tracker, deproject, fit_image_jacobian,
 RED_PREVIEW_LAB = [[35, 148, 140], [245, 255, 250]]
 
 
+class OperatorStop(RuntimeError):
+    """Distinguish cancellation from a concurrent equipment failure."""
+
+
 class Cycle:
     def __init__(self, camera, vision, station, station_error, driver=Magician,
-                 *, configured_port=None, missing=(), monitor_only=False, write_station=None, direct=None):
+                 *, configured_port=None, missing=(), monitor_only=False, write_station=None, direct=None, stop_marker=None):
         self.camera = camera
         self.settings = vision.copy()
         self.station_error = station_error
@@ -42,7 +48,9 @@ class Cycle:
         self.pose_candidate = self.jacobian_candidate = None
         self.pose_joints = None
         self.tool_bias_mm = None
-        self.frame_samples = ()
+        self.calibration_draft = lambda: {}
+        self.calibration_run = {}
+        self.frame_records = ()
         self.calibration_progress = ""
         self.probe_shape = None
         self.motion_log = ()
@@ -63,7 +71,21 @@ class Cycle:
         self.position = None
         self.after = 0.0
         self.carrying = False
+        self.stop_marker = stop_marker
+        self.marker_owned = False
         self.stop_unconfirmed = False
+        if stop_marker is not None:
+            self.stop_unconfirmed = True
+            try:
+                stop_marker.lstat()
+            except FileNotFoundError:
+                self.stop_unconfirmed = False
+            except OSError:
+                logging.exception("Cannot inspect stop marker")
+            if self.stop_unconfirmed:
+                self.phase = "FAULT"
+                self.reason = "Dobot stop unconfirmed; inspect the station"
+        self.fault_reason = self.reason if self.phase == "FAULT" else ""
         self.configured_port = configured_port
         self.monitor_only = monitor_only
         self.direct = direct
@@ -85,6 +107,7 @@ class Cycle:
         self.target_stable = False
         self.target_lock = "Searching"
         self.serial_diagnostics = {}
+        self.poll_sequence = 0
         self.taught_name = None
         self.teach_previous = None
         self.teach_owner = None
@@ -152,10 +175,38 @@ class Cycle:
                     return "Dobot identity or firmware differs from the commissioned robot"
         return ""
 
+    def robot_blocker(self, robot):
+        if not robot.get("connected"):
+            return self.robot_error or "Connect to the robot first"
+        if not 0 <= time.monotonic() - self.robot_updated <= 1 or robot.get("tcp") is None:
+            return "Fresh TCP feedback is required"
+        if robot.get("alarm_active") is not False:
+            return "Dobot reports an active alarm" if robot.get("alarm_active") else "Dobot alarm status unavailable"
+        if type(robot.get("suction")) is not bool:
+            return "Dobot suction command status unavailable"
+        if robot.get("joints") is None:
+            return "Fresh joint feedback is required"
+        for field, issue in (("tcp", "Invalid TCP feedback"), ("joints", "Joint limit")):
+            values = robot[field]
+            if (not isinstance(values, (list, tuple, np.ndarray)) or (isinstance(values, np.ndarray) and values.ndim == 0)
+                    or len(values) != 4 or not all(isinstance(x, (float, int, np.integer, np.floating))
+                    and not isinstance(x, bool) and math.isfinite(x) for x in values)):
+                return issue
+        if self.station:
+            try:
+                self.station.check_feedback(np.asarray(robot["tcp"]), robot["joints"])
+            except (RuntimeError, ValueError, TypeError) as error:
+                return str(error)
+        return ""
+
     def start_blocker(self, mode):
         return next(iter(self.start_blockers(mode)), "")
 
     def start_blockers(self, mode):
+        # A start request always gets new readings, independent of dashboard queries.
+        return self._blockers(mode, {})
+
+    def _blockers(self, mode, feedback):
         blockers = []
         if self.monitor_only:
             blockers.append("Motion Disabled (DOBOT_VISION_MONITOR_ONLY)")
@@ -164,7 +215,8 @@ class Cycle:
         if self.stop_unconfirmed:
             blockers.append("Dobot stop unconfirmed; inspect the station")
         if self.phase != "IDLE" or self.shutdown.is_set() or self.cancel.is_set():
-            blockers.append(self.reason if self.phase == "FAULT" and self.reason else "Station must be idle")
+            blockers.append((self.fault_reason or self.reason or "Station must be idle")
+                            if self.phase == "FAULT" else "Station must be idle")
         if not self.station:
             blockers.append(self.station_error or "Missing verified motion profile")
         elif mode != "jacobian" and not self.preview_map_verified:
@@ -201,15 +253,12 @@ class Cycle:
         if self.station and (bias := self.station.values.get("verified_tool_bias_mm")) is not None:
             if self.tool_bias_mm is None or math.dist(self.tool_bias_mm, bias) > .01:
                 blockers.append("Read and verify the commissioned firmware TCP bias")
-        if not robot["connected"] or (self.arm is None and not self.serial_reader):
-            blockers.append(self.robot_error or "Connect to the robot first")
-        else:
-            if self.arm is None and (robot.get("tcp") is None or time.monotonic() - self.robot_updated > 1):
-                blockers.append("Fresh TCP feedback is required")
-            if robot.get("alarm_active"):
-                blockers.append("Dobot reports an active alarm")
-            if robot.get("suction"):
-                blockers.append("Dobot reports suction active")
+        if issue := self.robot_blocker(robot):
+            blockers.append(issue)
+        elif self.arm is None and not self.serial_reader:
+            blockers.append("Connect to the robot first")
+        if robot.get("suction"):
+            blockers.append("Dobot reports suction active")
         if not self.station:
             return blockers
         if self.station.observe is None:
@@ -236,12 +285,17 @@ class Cycle:
             blockers.append("Measure and verify the station safe Z height")
         if mode == "grab" and self.station.values.get("approach_verified") is not True:
             blockers.append("Complete the supervised approach trial without suction first")
-        try:
-            if self.station.motion_feedback(require_vacuum=grasp):
-                blockers.append("Vacuum feedback is active")
-        except (OSError, ValueError, RuntimeError) as error:
-            blockers.append(str(error))
+        if grasp not in feedback:
+            feedback[grasp] = self._feedback_issue(grasp)
+        if feedback[grasp]:
+            blockers.append(feedback[grasp])
         return blockers
+
+    def _feedback_issue(self, grasp):
+        try:
+            return "Vacuum feedback is active" if self.station.motion_feedback(require_vacuum=grasp) else ""
+        except (OSError, ValueError, RuntimeError) as error:
+            return str(error)
 
     def at_observation(self, pose, mode):
         reference = self.station.observe
@@ -277,15 +331,30 @@ class Cycle:
     def status(self):
         rgb = self.camera.rgb
         color = self.camera.fresh(rgb)
-        rgbd = self.camera.fresh(self.registered_frame())
+        registered = self.registered_frame()
+        rgbd = self.camera.fresh(registered)
         snapshot = self.vision_snapshot
-        current = snapshot[1] if snapshot is not None and self.camera.fresh(snapshot[0]) else {}
+        current = (snapshot[1] if color and snapshot is not None and not self.observer_reset.is_set()
+                   and self.camera.fresh(snapshot[0]) else {})
         depth_sample = current.get("depth_sample")
+        if not rgbd:
+            depth_state = "pair_missing" if registered is None else "pair_expired"
+        elif not current:
+            depth_state = "snapshot_unavailable"
+        elif current.get("target_id") is None:
+            depth_state = "target_lost"
+        elif depth_sample is None:
+            depth_state = "no_depth_in_snapshot"
+        elif depth_sample.depth_mm is None:
+            depth_state = "depth_spread" if depth_sample.surface_span_mm is not None else "invalid_depth"
+        else:
+            depth_state = "fresh_xyz" if current.get("camera_xyz") is not None else "deprojection_failed"
         preview = current.get("tracking_preview") or {
             "output": None, "cartesian_mm": None, "reason": "Waiting for fresh vision data"}
         robot = self.robot
-        robot_fresh = robot["connected"] and time.monotonic() - self.robot_updated <= 1
+        robot_fresh = robot["connected"] and 0 <= time.monotonic() - self.robot_updated <= 1
         safety = self.station_error or "Station safety profile unavailable"
+        feedback = {}
         interlock_closed = False
         if self.station:
             try:
@@ -293,12 +362,10 @@ class Cycle:
                 interlock_closed = True
             except (OSError, ValueError, RuntimeError):
                 pass
-            try:
-                safety = "Vacuum feedback is active" if self.station.motion_feedback() else "Physical interlock closed"
-            except (OSError, ValueError, RuntimeError) as error:
-                safety = str(error)
-        tracking = self.start_blockers("track")
-        grasping = self.start_blockers("grab")
+            feedback[False] = self._feedback_issue(False)
+            safety = feedback[False] or "Physical interlock closed"
+        tracking = self._blockers("track", feedback)
+        grasping = self._blockers("grab", feedback)
         color_quality = getattr(self.camera, "brightness", {}) if color else {}
         vision_reason = ("Waiting for a fresh RGB image" if not color else
                          color_quality.get("warning") or self.vision_error or
@@ -307,15 +374,14 @@ class Cycle:
                          ("Verify physical stop and controller stop behavior"
                           if not self.station.stop_is_verified else ""))
         readiness = {
-            "robot": self.robot_error or ("Robot alarm active" if robot.get("alarm_active") else
-                                          "" if robot["connected"] else "Connect to read robot feedback"),
+            "robot": self.robot_blocker(robot),
             "camera": "" if color else self.camera.error or "Waiting for RGB",
             "vision": vision_reason,
             "tracking": tracking[0] if tracking else "",
             "grasping": grasping[0] if grasping else "",
             "safety": "Dobot stop unconfirmed" if self.stop_unconfirmed else safety_reason,
         }
-        jacobian = self.start_blockers("jacobian")
+        jacobian = self._blockers("jacobian", feedback)
         station = self.station
         grasp_ready = bool(station and not station.grasp_error and station.values.get("hand_eye_verified") is True)
         checks = {
@@ -330,17 +396,28 @@ class Cycle:
                                       and station.values.get("approach_verified") is True),
         }
         rgb_preview, depth_preview = self.preview, self.depth_preview
-        frame_samples = self.frame_samples
-        return {"phase": self.phase, "reason": self.reason, "cycles": self.completed,
+        records = self.frame_records if robot_fresh else ()
+        verified_frame = bool(station and station.model_guard and robot_fresh and not self.identity_blocker(robot)
+                              and self.tool_bias_mm is not None and self.tool_bias_mm == station.values.get("verified_tool_bias_mm")
+                              and not readiness["robot"])
+        installation = load_installation()["station"]
+        return {"phase": self.phase, "reason": self.reason, "fault_reason": self.fault_reason, "cycles": self.completed,
                 "color": color, "rgbd": rgbd, "camera_error": "" if rgbd else self.camera.error,
                 "station": self.station_error or "Verified profile loaded",
-                "software_ready": True,
+                "software_ready": not self.shutdown.is_set(),
+                "ros_subscription": getattr(self.camera, "ros_subscription", False),
+                "controller_queue": getattr(self.arm, "queue_status", None),
+                "robot_health": "NOT READY" if readiness["robot"] else "READY",
+                "physical_safety": "NOT READY" if readiness["safety"] else "READY",
                 "vision_ready": bool(color and rgb_preview and self.camera.fresh(rgb_preview[0])),
                 "tracking_ready": not tracking,
                 "grasp_ready": not grasping,
                 "station_verified": self.station is not None,
                 "operator_stop_verified": bool(checks["stop_verified"] and station.operator_safety),
-                "external_safety_installed": load_installation()["station"].get("external_safety_installed") is True,
+                "external_safety_installed": installation.get("external_safety_installed") is True,
+                "frame_profile_matches": verified_frame,
+                "operator_report": installation.get("power_cutoff_report"),
+                "image_jacobian_verified": bool(self.preview_map_verified and station.image_jacobian is not None),
                 "tracking_without_vacuum_accepted": bool(station and station.operator_safety.get("tracking_without_vacuum") is True),
                 "station_checks": checks, "robot_feedback_fresh": robot_fresh,
                 "pending_commands": self.commands.qsize(),
@@ -366,6 +443,9 @@ class Cycle:
                 "tracking_preview": preview,
                 "target_stable": current.get("color_stable", False),
                 "target_depth_stable": current.get("target_stable", False) if rgbd else False,
+                "depth_state": depth_state,
+                "pair_age_ms": round((time.monotonic()-registered.captured)*1000, 2) if registered is not None else None,
+                "snapshot_skew_ms": getattr(snapshot[0], "rgb_depth_skew_ms", None) if current else None,
                 "depth_sample": asdict(depth_sample) if rgbd and depth_sample else None,
                 "depth_error": current.get("depth_error", "") if rgbd else "",
                 "camera_xyz": current.get("camera_xyz") if rgbd else None,
@@ -392,18 +472,20 @@ class Cycle:
                 "grab_state": self.phase if self.mode in ("grab", "approach") and self.arm else "IDLE",
                 "tracking_blockers": tracking, "grab_blockers": grasping,
                 "tracking_blocker": readiness["tracking"], "grab_blocker": grasping[0] if grasping else "",
-                "approach_blocker": self.start_blocker("approach"),
+                "approach_blocker": next(iter(self._blockers("approach", feedback)), ""),
+                "automatic_calibration": {k:v for k,v in self.calibration_run.items() if k not in ("records", "poses")},
                 "jacobian_blocker": next(iter(jacobian), ""),
                 "jacobian_blockers": jacobian,
                 "image_jacobian": (self.station.image_jacobian.tolist() if self.preview_map_verified
                                    and self.station.image_jacobian is not None else None),
                 "pose_candidate": self.pose_candidate, "jacobian_candidate": self.jacobian_candidate,
                 "pose_candidate_joints": self.pose_joints,
-                "tool_bias_mm": self.tool_bias_mm,
-                "frame_sample_count": len(frame_samples),
+                "tool_bias_mm": self.tool_bias_mm if robot_fresh else None,
+                "frame_sample_count": len(records),
+                "frame_sample_time": records[-1]["received_at_s"] if records else None,
                 "frame_sampling": self.frame_sampling_state(),
-                "frame_joint_span_deg": (np.ptp([joints[1:3] for _, joints in frame_samples], axis=0).tolist()
-                                         if frame_samples else [0.0, 0.0]),
+                "frame_joint_span_deg": (np.ptp([row["joints"][1:3] for row in records], axis=0).tolist()
+                                         if records else [0.0, 0.0]),
                 "completed_tracking_trials": sorted(self.tracking_trials),
                 "completed_approach_trial": self.approach_passed,
                 "approved_observation_pose": (self.station.observe.tolist() if self.station is not None
@@ -412,12 +494,35 @@ class Cycle:
                 "motion_log": self.motion_log,
                 "stop_unconfirmed": self.stop_unconfirmed}
 
-    def request_start(self, mode="grab", grant=None):
+    def calibration_preview(self, draft):
+        records = self.frame_records
+        run = self.calibration_run
+        if run.get("stage") == "REVIEW_REQUIRED" and self.robot.get("connected"):
+            records = (*run["records"], *records)
+        return calibration.plan(self.station, draft, records, self.robot, self.tool_bias_mm,
+                                0 <= time.monotonic() - self.robot_updated <= 1)
+
+    def checked_plan(self, token):
+        if not token:
+            raise RuntimeError("Preview and confirm the calibration plan first")
+        try:
+            result = self.calibration_preview(self.calibration_draft())
+        except (OSError, ValueError) as error:
+            raise RuntimeError("Reload the station draft before calibration") from error
+        if result.get("token") != token:
+            raise RuntimeError("Calibration plan changed or blocked. Preview again")
+        return result
+
+    def request_start(self, mode="grab", grant=None, *, plan_token=None):
         if self.direct and not self.direct.allows_grant(grant):
             raise RuntimeError("Use the authorized LAN dashboard to start motion")
-        if message := self.start_blocker(mode):
+        if message := self.start_blocker("jacobian" if mode == "calibrate" else mode):
             raise RuntimeError(message)
-        self.request("motion", (mode, grant) if self.direct else mode)
+        if mode == "calibrate":
+            self.checked_plan(plan_token)
+            self.request("motion", (mode, grant, plan_token))
+        else:
+            self.request("motion", (mode, grant) if self.direct else mode)
 
     def request(self, command, value=None):
         try:
@@ -437,12 +542,26 @@ class Cycle:
                 # TCP/joint monitoring remains available on firmware without this read.
                 self.serial_diagnostics["tool_bias_error"] = str(error)
 
+    @property
+    def frame_samples(self):
+        """Keep the FK/IK and simulator inputs as pose and joint pairs."""
+        return self.frame_snapshot()[1]
+
+    def frame_snapshot(self):
+        records = self.frame_records
+        return records, tuple((row["tcp"], row["joints"]) for row in records)
+
     def frame_sampling_state(self):
         if self.phase != "IDLE" or self.arm is not None:
             return "Waiting for disarmed IDLE"
         if self.serial_reader is None or self.robot.get("tcp") is None:
             return "Waiting for read-only TCP and joint feedback"
-        if self.robot.get("alarm_active") or self.robot.get("suction"):
+        if not self.robot.get("connected") or not 0 <= time.monotonic() - self.robot_updated <= 1:
+            return "Waiting for fresh robot feedback"
+        if not self.robot.get("device_serial") or not self.robot.get("firmware"):
+            return "Waiting for robot identity and firmware"
+        if (self.robot.get("alarm_active") is not False or self.robot.get("alarm_bits") != "00" * 16
+                or self.robot.get("suction") is not False):
             return "Waiting for clear alarms and suction off"
         if self.tool_bias_mm is None:
             return "Waiting for firmware tool offset"
@@ -463,20 +582,26 @@ class Cycle:
             bias = self.serial_reader.tool_bias()
         except (OSError, RuntimeError):
             self.tool_bias_mm = None
-            self.frame_samples = ()
+            self.frame_records = ()
             raise
         self.serial_diagnostics.pop("tool_bias_error", None)
         if self.tool_bias_mm != bias:
-            self.frame_samples = ()
+            self.frame_records = ()
         self.tool_bias_mm = bias
         if self.robot.get("alarm_active") or self.robot.get("suction"):
             return
         pose, joints = self.serial_reader.sample()
-        if (time.monotonic() - self.robot_still_since < .5 or math.dist(pose, self.robot["tcp"]) > .15
+        received = time.time()
+        if (self.frame_sampling_state() != "Collecting stationary TCP and joints"
+                or math.dist(pose, self.robot["tcp"]) > .15
                 or math.dist(joints, self.robot["joints"]) > .2):
             return
         if self.new_frame_angles(joints):
-            self.frame_samples = (*self.frame_samples[-5:], (pose.tolist(), joints.tolist()))
+            record = {key: self.robot.get(key) for key in
+                      ("device_serial", "device_name", "firmware", "alarm_active", "alarm_bits")}
+            record.update(source="GetPose", motion_completion="STATIONARY_READBACK", received_at_s=received, tcp=pose.tolist(), joints=joints.tolist(),
+                          tool_bias_mm=list(bias))
+            self.frame_records = (*self.frame_records[-5:], record)
 
     def collect_stationary_frame(self):
         if self.frame_sampling_state() not in ("Waiting for firmware tool offset", "Collecting stationary TCP and joints"):
@@ -495,7 +620,8 @@ class Cycle:
         reader = self.serial_reader
         def record(retry, _):
             self.serial_diagnostics = {"configuration": reader.serial_settings(),
-                                       "last_exchange": reader.last_exchange, "retry_count": retry}
+                                       "last_exchange": reader.last_exchange, "retry_count": retry,
+                                       "startup": list(getattr(reader, "startup", []))}
         try:
             reader.acquire_readback(record)
         except ProtocolError:
@@ -509,48 +635,73 @@ class Cycle:
         reader = self.serial_reader
         reports = {}
         for name, read in (("device_name", reader.name), ("firmware", reader.version),
-                           ("pose", reader.sample), ("alarms", lambda: reader.exchange(20, size=16)),
+                           ("pose", reader.sample), ("alarms", reader.alarms),
                            ("suction", lambda: reader.exchange(62, size=2))):
             try:
                 read()
-            except ProtocolError:
-                pass
+            except RuntimeError as error:
+                if name == "alarms":
+                    # A later clear poll must not erase a failed diagnostic read or alarm.
+                    self.halt(str(error), True)
+                elif not isinstance(error, ProtocolError):
+                    raise
             reports[name] = reader.last_exchange
         self.poll_robot()
         self.serial_diagnostics["checks"] = reports
 
     def poll_robot(self):
+        self.poll_sequence += 1
+        started = time.monotonic()
+
+        def diagnostic(ok):
+            return {"seq": self.poll_sequence, "ok": ok,
+                    "getpose_hex": getattr(self.serial_reader, "getpose_hex", None) if ok else None,
+                    "getpose_at": getattr(self.serial_reader, "getpose_at", None) if ok else None,
+                    "elapsed_ms": round((time.monotonic() - started) * 1000, 3),
+                    "packets": dict(getattr(self.serial_reader, "packet_counts", {}))}
+
         try:
             previous = self.robot.get("tcp")
             previous_joints = self.robot.get("joints")
             current = self.serial_reader.status()
             now = time.monotonic()
+            poll = diagnostic(True)
+            if now - started > 1:
+                raise ProtocolError("Dobot feedback timed out")
+            if any(current.get(k) != self.robot.get(k) for k in ("device_serial", "firmware")):
+                self.frame_records = ()
+                self.tool_bias_mm = None
+                self.robot_still_since = now
             if (previous is None or previous_joints is None or math.dist(previous, current["tcp"]) > .15
                     or math.dist(previous_joints, current["joints"]) > .2):
                 self.robot_still_since = now
             self.robot = current
-            self.robot_updated = now
+            self.robot_updated = started
             self.robot_error = ""
+            if current.get("alarm_active") is not False and self.phase == "IDLE":
+                self.halt("Dobot alarms " + current.get("alarm_bits", "unknown"), True)
             self.serial_diagnostics = {**self.serial_diagnostics, "configuration": self.serial_reader.serial_settings(),
-                                       "last_exchange": self.serial_reader.last_exchange}
+                                       "last_exchange": self.serial_reader.last_exchange, "poll": poll}
         except Exception as error:
             self.serial_diagnostics = {"configuration": self.serial_reader.serial_settings(),
-                                       "last_exchange": self.serial_reader.last_exchange}
+                                       "last_exchange": self.serial_reader.last_exchange, "poll": diagnostic(False)}
             self.disconnect()
+            if self.phase == "IDLE":
+                self.halt(str(error), True)
             self.robot_error = str(error)
 
     def disconnect(self):
         reader, self.serial_reader = self.serial_reader, None
-        if reader is not None:
-            reader.close()
         self.robot = {"connected": False}
         self.tool_bias_mm = None
-        self.frame_samples = ()
+        self.frame_records = ()
         self.pose_candidate = self.pose_joints = None
+        if reader is not None:
+            reader.close()
 
     def check(self):
         if self.cancel.is_set() or self.shutdown.is_set():
-            raise RuntimeError("Operator stop")
+            raise OperatorStop("Operator stop")
         if self.direct and (reason := self.direct.motion_blocker()):
             raise RuntimeError(reason)
         if reason := self.identity_blocker():
@@ -565,29 +716,47 @@ class Cycle:
         frame = self.motion_frame(self.mode)
         if not self.camera.fresh(frame) or frame.optical_frame != self.station.values["camera_frame"]:
             raise RuntimeError("Fresh imagery from the commissioned optical frame is required")
-        if self.mode == "jacobian" and self.probe_shape is not None and frame.bgr.shape != self.probe_shape:
+        if self.mode in ("jacobian", "calibrate") and self.probe_shape is not None and frame.bgr.shape != self.probe_shape:
             raise RuntimeError("RGB resolution changed during Jacobian identification")
-        if self.mode != "jacobian" and self.station.jacobian_resolution is not None:
+        if self.mode not in ("jacobian", "calibrate") and self.station.jacobian_resolution is not None:
             if tuple(reversed(frame.bgr.shape[:2])) != self.station.jacobian_resolution:
                 raise RuntimeError("RGB resolution changed since Jacobian identification")
+        if self.mode == "calibrate" and self.active_target_id is not None:
+            if self.direct and not self.direct.allows_grant(self.calibration_grant):
+                raise RuntimeError("Calibration motion ownership lost")
+            view = self.vision_snapshot
+            if not view or not self.camera.fresh(view[0]) or view[1]["target_id"] != self.active_target_id:
+                raise RuntimeError("Target lost during calibration")
         if warning := getattr(self.camera, "brightness", {}).get("warning"):
             raise RuntimeError(warning)
         return vacuum
 
     def refresh_motion_status(self, arm):
+        started = time.monotonic()
         status = arm.status()
+        if time.monotonic() - started > 1:
+            raise ProtocolError("Dobot motion feedback timed out")
+        if type(status.get("alarm_active")) is not bool:
+            raise RuntimeError("Dobot alarm status unavailable")
         if status["alarm_active"]:
             raise RuntimeError(f"Dobot alarms {status['alarm_bits']}")
+        if type(status.get("suction")) is not bool:
+            raise RuntimeError("Dobot suction command status unavailable")
         if status["suction"] and (self.mode != "grab" or self.phase == "START"):
             raise RuntimeError("Dobot reports suction active")
+        self.station.check_feedback(np.asarray(status["tcp"]), status["joints"])
         self.robot = status
-        self.robot_updated = time.monotonic()
+        self.robot_error = ""
+        self.robot_updated = started
 
-    def start(self, mode, grant=None):
+    def start(self, mode, grant=None, plan_token=None):
+        sampling = mode == "calibrate"
+        plan = self.checked_plan(plan_token) if sampling else None
+        gate = "jacobian" if sampling else mode
         with self.direct.lock if self.direct else nullcontext():
             if self.direct and not self.direct.allows_grant(grant):
                 raise RuntimeError("Motion authorization changed before start")
-            if message := self.start_blocker(mode):
+            if message := self.start_blocker(gate):
                 raise RuntimeError(message)
             self.mode = mode
             self.probe_shape = None
@@ -604,6 +773,12 @@ class Cycle:
             self.jacobian_candidate = None
             self.calibration_progress = "prepare"
             self.probe_shape = self.camera.rgb.bgr.shape
+        if sampling:
+            self.probe_shape = self.camera.rgb.bgr.shape
+            self.calibration_grant = grant
+            self.calibration_run = dict(stage="PRECHECK", progress=0, records=plan["records"],
+                                        poses=plan["poses"], acceptance_id=plan["acceptance_id"],
+                                        started_at_s=time.time(), evidence=plan["evidence"])
         self.disconnect()
         adapter = self.driver(self.station.port)
         try:
@@ -618,16 +793,20 @@ class Cycle:
             adapter.close()
             raise
         self.arm = adapter
+        self.mark_motion_pending()
         pose = self.arm.verified_pose(self.station)
         self.arm.require_suction_off()
-        if not self.at_observation(pose, mode):
+        if not self.at_observation(pose, gate):
             raise RuntimeError("Arm is outside the verified observation start pose")
         self.arm.prepare(self.station, self.check)
         self.refresh_motion_status(self.arm)
-        self.after = self.robot_updated
+        self.after = time.monotonic()
         self.phase = "DETECT"
         self.reason = ""
-        if mode == "jacobian":
+        if sampling:
+            self.run_calibration(plan)
+            self.halt("Review calibration evidence before Auto Jacobian", False)
+        elif mode == "jacobian":
             self.identify_jacobian(pose)
             self.halt("Review and save the measured Jacobian", False)
 
@@ -636,9 +815,22 @@ class Cycle:
         self.motion_log = (*self.motion_log[-15:], record)
         logging.info("Dobot motion %s", json.dumps(record))
 
+    def mark_motion_pending(self):
+        if self.stop_marker is None:
+            return
+        try:
+            with self.stop_marker.open("x") as marker:
+                marker.write("Inspect station before clearing an unconfirmed stop.\n")
+                marker.flush()
+                os.fsync(marker.fileno())
+            self.marker_owned = True
+        except OSError:
+            self.stop_unconfirmed = True
+            raise
+
     def confirm_stopped(self):
-        start = time.monotonic()
         pose, joints = self.arm.sample()
+        start = time.monotonic()
         while time.monotonic() - start < .35:
             time.sleep(.05)
             current, angles = self.arm.sample()
@@ -647,6 +839,7 @@ class Cycle:
         return pose.tolist()
 
     def halt(self, reason, fault):
+        sampling = self.mode == "calibrate" and self.phase not in ("IDLE","FAULT")
         self.phase = "STOPPING"
         was_unconfirmed = self.stop_unconfirmed
         if self.arm is not None:
@@ -666,6 +859,13 @@ class Cycle:
                     self.stop_unconfirmed = True
                 finally:
                     self.arm = None
+            if self.marker_owned and not self.stop_unconfirmed:
+                try:
+                    self.stop_marker.unlink()
+                    self.marker_owned = False
+                except OSError as error:
+                    self.stop_unconfirmed = True
+                    reason = f"{reason}. Cannot retire stop marker ({error})"
         self.carrying = False
         self.active_target_id = None
         self.position = None
@@ -673,6 +873,15 @@ class Cycle:
             self.reason = reason
         self.reset_tracking()
         self.phase = "FAULT" if fault or self.stop_unconfirmed else "IDLE"
+        if sampling:
+            stage = ("STOP_UNCONFIRMED" if self.stop_unconfirmed else "FAULT" if fault else
+                     "REVIEW_REQUIRED" if self.calibration_run.get("stage") == "REVIEW_REQUIRED" else "IDLE")
+            self.calibration_run = dict(self.calibration_run, stage=stage, reason=reason, ended_at_s=time.time())
+            self.calibration_grant = None
+        if self.phase == "FAULT":
+            self.fault_reason = self.fault_reason or reason
+        else:
+            self.fault_reason = ""
         if not self.serial_reader:
             self.robot = {"connected": False}
             self.robot_error = "Connect to read robot status"
@@ -704,7 +913,8 @@ class Cycle:
             self.preview = frame, jpeg.tobytes()
         if frame.depth_mm is not None:
             millimeters = frame.depth_mm
-            intensity = np.clip(np.nan_to_num(millimeters, posinf=0) * (255 / 1600), 0, 255).astype(np.uint8)
+            # OpenCV scales directly to bytes. Mask invalid values in the preview only.
+            intensity = cv2.convertScaleAbs(millimeters, alpha=255 / 1600)
             colored = cv2.applyColorMap(intensity, cv2.COLORMAP_TURBO)
             colored[~np.isfinite(millimeters) | (millimeters <= 0)] = 0
             if target:
@@ -716,8 +926,11 @@ class Cycle:
             if ok:
                 self.depth_preview = frame, depth_jpg.tobytes()
 
-    def move(self, target, follow=False):
-        self.arm.move(self.station, target, self.check_follow if follow else self.check)
+    def move(self, target, follow=False, *, pose_guard=None):
+        if pose_guard:
+            self.arm.move(self.station, target, self.check, pose_guard=pose_guard)
+        else:
+            self.arm.move(self.station, target, self.check_follow if follow else self.check)
         if hasattr(self.arm, "status"):
             self.refresh_motion_status(self.arm)
         self.after = time.monotonic()
@@ -725,7 +938,7 @@ class Cycle:
     def check_follow(self):
         self.check()
         snapshot = self.vision_snapshot
-        if self.active_target_id is not None and (snapshot is None or
+        if self.active_target_id is not None and (snapshot is None or not self.camera.fresh(snapshot[0]) or
                 snapshot[1]["target_id"] != self.active_target_id):
             raise RuntimeError("Target lock lost during tracking motion")
         frame = self.motion_frame(self.mode)
@@ -765,10 +978,7 @@ class Cycle:
             raise RuntimeError(reason)
         if self.station.motion_feedback():
             raise RuntimeError("Vacuum feedback must be off")
-        self.station.check_pose(current)
-        self.station.check_joints(self.robot["joints"])
-        if np.max(np.abs(self.station.inverse(current) - self.robot["joints"])) > self.station.kinematic_tolerance:
-            raise RuntimeError("Dobot actual joints disagree with the commissioned model")
+        self.station.check_feedback(current, self.robot["joints"])
         if self.station.probe is not None:
             Station({**self.station.values, "observe_pose_mm_deg": self.pose_candidate}).jacobian_destinations(
                 np.asarray(current))
@@ -825,6 +1035,96 @@ class Cycle:
                     return tcp, pixels
             self.shutdown.wait(.02)
         raise RuntimeError("Target failed to settle between Jacobian probes")
+
+    def calibration_sample(self, target, bounds):
+        self.calibration_run = dict(self.calibration_run, stage="WAIT_STABLE")
+        queue_status = self.arm.queue_status
+        if (not queue_status or queue_status.get("arrived") is not True or not queue_status.get("requested")
+                or queue_status["requested"] != queue_status.get("current")):
+            raise RuntimeError("Calibration queue completion unconfirmed")
+        before = self.robot
+        start = time.monotonic()
+        while time.monotonic() - start < .5:
+            self.check()
+            if self.cancel.wait(.025):
+                raise OperatorStop("Operator stop")
+            self.arm.alarms()
+        self.calibration_run = dict(self.calibration_run, stage="CAPTURE_FEEDBACK")
+        self.refresh_motion_status(self.arm)
+        received = time.time()
+        current = self.robot
+        bias = self.arm.tool_bias()
+        self.check()
+        calibration.check_bounds(bounds, np.asarray(current["tcp"]))
+        if (time.monotonic() - self.robot_updated > 1 or math.dist(current["tcp"], target) > .15
+                or math.dist(current["tcp"], before["tcp"]) > .15
+                or math.dist(current["joints"], before["joints"]) > .2):
+            raise RuntimeError("Stale, unstable or misplaced calibration feedback")
+        row = dict(current, tool_bias_mm=bias, received_at_s=received, source="GetPose",
+                   motion_completion="ARRIVED", queue_status=dict(queue_status))
+        error = calibration.record_error(row, dict(device_serial=self.station.values["robot_serial"],
+            firmware=self.station.values["robot_firmware"]), self.station.values["verified_tool_bias_mm"])
+        if error:
+            raise RuntimeError(error)
+        return row
+
+    def run_calibration(self, plan):
+        station = self.station
+        center = station.observe
+        bounds = np.asarray(plan["bounds_mm"])
+        targets = np.asarray(plan["poses"])
+        table = station.values["measured_table_z_mm"]
+        bias = station.values["verified_tool_bias_mm"]
+        records = list(plan["records"])
+        self.calibration_run = dict(self.calibration_run, stage="PLAN_CALIBRATION")
+        origin = np.asarray(self.robot["tcp"])
+        calibration.check_bounds(bounds, origin)
+        if math.dist(origin, center) > .15:
+            raise RuntimeError("Calibration origin changed")
+        for target in targets:
+            station.check_segment(origin, target, self.check)
+            station.check_segment(target, center, self.check)
+            origin = center
+        for index, target in enumerate(targets):
+            for expected, destination in ((center, target), (target, center)):
+                self.check()
+                self.refresh_motion_status(self.arm)
+                calibration.check_bounds(bounds, np.asarray(self.robot["tcp"]))
+                if math.dist(self.robot["tcp"], expected) > .15 or self.arm.tool_bias() != bias:
+                    raise RuntimeError("Calibration path start or TCP bias changed")
+                self.calibration_run = dict(self.calibration_run, stage="EXECUTE_APPROVED_POSE")
+                def guard(pose, starting):
+                    calibration.check_bounds(bounds, pose)
+                    if starting and math.dist(pose, expected) > .15:
+                        raise RuntimeError("Calibration start drifted during path verification")
+
+                self.move(destination, pose_guard=guard)
+                row = self.calibration_sample(destination, bounds)
+                if destination is target:
+                    records.append(row)
+                    self.calibration_run = dict(self.calibration_run, stage="VALIDATE_SAMPLES", records=list(records))
+                    self.calibration_run = dict(self.calibration_run, stage="COMPUTE_KINEMATICS")
+                    check = calibration.evaluate(records, bias, table)
+                    self.calibration_run = dict(self.calibration_run, stage="VERIFY_COORDINATE_FRAME", evidence=check)
+                    if check["status"] not in ("MATCHED","NEED_STATIONARY_POSES","NEED_INDEPENDENT_JOINT_POSES"):
+                        raise RuntimeError(check["status"])
+                    self.calibration_run = dict(self.calibration_run, stage="VERIFY_TABLE_Z")
+                    if check.get("table_z_mismatch"):
+                        raise RuntimeError("Calibration table datum mismatch")
+            self.calibration_run = dict(self.calibration_run, progress=int(90*(index+1)/len(targets)))
+            if check["status"] == "MATCHED":
+                break
+        self.check()
+        self.calibration_run = dict(self.calibration_run, stage="GENERATE_WORKSPACE_PREVIEW")
+        if check["status"] != "MATCHED" or check.get("table_z_mismatch") is not False:
+            raise RuntimeError("Insufficient independent measured calibration samples")
+        station.model_guard.check([np.asarray(r["tcp"]) for r in records], [np.asarray(r["joints"]) for r in records],
+                                  self.check, station.timeout, feedback=True)
+        self.check()
+        self.calibration_run = dict(self.calibration_run, stage="REVIEW_REQUIRED", progress=100,
+                                    model_sha256=station.values["robot_model_sha256"], feedback_matches=True,
+                                    sampled_bounds_mm=np.stack([np.min([r["tcp"] for r in records], axis=0),
+                                                                np.max([r["tcp"] for r in records], axis=0)], axis=1).tolist())
 
     def identify_jacobian(self, pose):
         center = self.station.observe
@@ -884,12 +1184,14 @@ class Cycle:
         return steps
 
     def vacuum(self, wanted):
+        self.arm.alarms()
         self.check()
         self.arm.suction(wanted)
         deadline = time.monotonic() + 1.5
         while time.monotonic() < deadline:
             if self.check() == wanted:
                 return
+            self.arm.alarms()
             time.sleep(0.03)
         raise RuntimeError("Vacuum feedback did not confirm suction state")
 
@@ -1094,7 +1396,7 @@ class Cycle:
                                 (self.approve_observation if command == "approve-observation"
                                  else self.approve_jacobian)()
                         elif command == "motion":
-                            if self.direct:
+                            if self.direct or isinstance(value, tuple):
                                 self.start(*value)
                             else:
                                 self.start(value)
@@ -1123,8 +1425,6 @@ class Cycle:
                         self.refresh_motion_status(self.arm)
                         if not self.needs_depth(self.mode):
                             pose = np.asarray(self.robot["tcp"])
-                            self.station.check_pose(pose)
-                            self.station.check_joints(self.robot["joints"])
                             self.station.check_tracking_pose(pose)
                 observation = self.observation
                 if self.arm is not None and observation is not None and observation is not last_observation:
@@ -1143,16 +1443,17 @@ class Cycle:
                         raise RuntimeError("Target observation stream is stale")
             except Exception as error:
                 logging.exception("Vision cycle paused")
-                self.halt(str(error), not self.cancel.is_set())
+                self.halt(str(error), not isinstance(error, OperatorStop))
                 self.cancel.clear()
             self.shutdown.wait(0.02)
-        self.halt("Service stopped", False)
+        self.halt("Service stopped", self.phase == "FAULT")
         self.disconnect()
 
     def observe(self):
         last_frame = None
         while not self.shutdown.is_set():
             if self.observer_reset.is_set():
+                last_frame = None
                 self.vision_snapshot = None
                 self.tracker.previous = None
                 self.preview_stability.reset()

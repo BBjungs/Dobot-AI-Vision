@@ -6,6 +6,11 @@ station:
   environment: open_workspace
   external_obstacles_reported: false
   external_safety_installed: true
+  power_cutoff_report:
+    source: OPERATOR_REPORTED
+    recorded_on: "2026-12-18"
+    type: direct_power_cutoff
+    feedback_to_jetson: false
   table_same_plane_as_robot_mount: true
   source_type: USER_PROVIDED
 table_z_reference:

@@ -8,6 +8,7 @@ import cv2
 import yaml
 
 from .station import inverse_kinematics
+from .offline_geometry import pose_errors
 from .robot_model import model_reference
 
 PRESET_PATH = Path(__file__).resolve().parents[1] / "config/presets/dobot_magician_v2.yaml"
@@ -309,16 +310,17 @@ def manufacturer_frame_evidence(samples, bias, geometry):
     if not angles:
         return {**evidence, "status": "NEED_STATIONARY_POSES"}
     spread = np.ptp(angles, axis=0)
-    evidence.update(joint_span_deg=spread.tolist(), max_xy_error_mm=max(xy_errors),
-                    max_yaw_error_deg=max(yaw_errors), max_z_error_mm=max(map(abs, offsets)),
-                    z_error_span_mm=float(np.ptp(offsets)))
+    rank = int(np.linalg.matrix_rank(angles - np.mean(angles, axis=0)))
+    evidence.update(joint_rank=rank, joint_span_deg=spread.tolist(), max_xy_error_mm=max(xy_errors),
+                    max_yaw_error_deg=max(yaw_errors), max_z_error_mm=float(max(map(abs, offsets))),
+                    median_z_error_mm=float(np.median(offsets)), z_error_span_mm=float(np.ptp(offsets)))
     if (max(xy_errors) > 1 or max(yaw_errors) > 1 or max(map(abs, offsets)) > 1 or np.ptp(offsets) > .5):
         return {**evidence, "status": "FRAME_MISMATCH"}
     if len(angles) < 3:
         return {**evidence, "status": "NEED_STATIONARY_POSES"}
-    if np.any(spread < 5) or np.linalg.matrix_rank(angles - np.mean(angles, axis=0)) < 2:
+    if np.any(spread < 5) or rank < 2:
         return {**evidence, "status": "NEED_INDEPENDENT_JOINT_POSES"}
-    shoulder_z = float(np.median(offsets))
+    shoulder_z = evidence["median_z_error_mm"]
     link = [upper, lower, shoulder_z + bias[2], bias[0]]
     joint_map = [[1, 0], [-1, 90], [-1, 0], [1, 0]]
     elbow_branch = -1
@@ -360,6 +362,14 @@ def mounted_assembly_drop(bounds, bias):
     return max(0., float(bias[2] - boxes[:, 2, 0].min()))
 
 
+def compare_table(evidence, measured, installation):
+    if evidence["status"] == "MATCHED" and installation["station"]["table_same_plane_as_robot_mount"]:
+        z = evidence["shoulder_z_mm"] - installation["geometry"]["shoulder_height_reference_mm"]
+        evidence["calculated_table_z_mm"] = z
+        if measured is not None:
+            evidence.update(table_z_delta_mm=z-measured, table_z_mismatch=abs(z-measured) > 1)
+
+
 def automatic_geometry(state, measurements=None):
     installation = load_installation()
     camera = (state.get("camera_controls") or {}).get("device") or {}
@@ -375,13 +385,11 @@ def automatic_geometry(state, measurements=None):
     distance = measurements.get("jacobian_probe_mm")
     probe = (tuple(joints), distance) if candidate and joints and distance and 1.6 < distance <= 10 else None
     floor_z = measurements.get("measured_table_z_mm")
-    if frame and installation["station"]["table_same_plane_as_robot_mount"]:
-        calculated_z = frame["shoulder_z_mm"] - frame["shoulder_above_mount_mm"]
-        if floor_z is None:
-            floor_z = calculated_z
-        elif abs(floor_z - calculated_z) > 1:
-            # A surveyed plane that disagrees with the mount invalidates the automatic datum.
-            frame = None
+    compare_table(evidence, floor_z, installation)
+    if floor_z is None:
+        floor_z = evidence.get("calculated_table_z_mm")
+    if evidence.get("table_z_mismatch"):
+        frame = None
     bounds = installation["mounted_bounds_mm"]
     components = ("suction_and_holder", "camera_enclosure", "camera_mount_and_cables")
     missing_mount = [key for key in components if bounds.get(key) is None]
@@ -407,6 +415,14 @@ def automatic_geometry(state, measurements=None):
               "coordinate_frame_verified": frame is not None, "native_frame_candidate": native_candidate, "frame_evidence": evidence, "frame": frame, "camera_dimensions": dimensions,
               "assembly_mounting_pending": missing_mount,
               "assembly_drop_mm": calculated_drop if frame else None}
+    # Diagnostics use nominal lengths, independent of station approval and the FK fit.
+    result["diagram"] = dict(side_mm=nominal_workspace()["side_mm"],
+                             table_z_mm=measurements.get("measured_table_z_mm"),
+                             drop_mm=measurements.get("assembly_drop_mm"), clearance_mm=clearance,
+                             coupled=measurements.get("joint_2_minus_3_limits_deg"))
+    if evidence["status"] not in ("NEED_TOOL_OFFSET", "UNSUPPORTED_TOOL_OFFSET", "INVALID_FEEDBACK"):
+        lengths = [installation["geometry"][key] for key in ("rear_arm_length_mm","forearm_length_mm")]
+        result["pose_diagnostics"] = [pose_errors(p, q, bias, lengths) for p, q in samples]
     if frame:
         result["table_z_mm"] = (frame["shoulder_z_mm"] - frame["shoulder_above_mount_mm"]
                                 if installation["station"]["table_same_plane_as_robot_mount"] else None)
@@ -420,8 +436,8 @@ def automatic_geometry(state, measurements=None):
         pose = state.get("pose_candidate")
         if pose is None and state.get("robot_feedback_fresh"):
             pose = state.get("robot", {}).get("tcp")
-        if pose is not None and result["assembly_drop_mm"] is not None and result["table_z_mm"] is not None:
-            result["clearance_at_pose_mm"] = pose[2] - result["table_z_mm"] - result["assembly_drop_mm"]
+        if pose is not None and drop is not None and floor_z is not None:
+            result["clearance_at_pose_mm"] = pose[2] - floor_z - drop
     return result
 
 

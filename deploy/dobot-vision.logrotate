@@ -1,0 +1,12 @@
+# Host logrotate policy for ROS application logs. The Orbbec SDK owns Log/.
+# Keep the active inode open, and leave launch history and evidence alone.
+/home/jetson/dobot_vision_ws/log/runtime/*.log {
+    su jetson jetson
+    size 10M
+    rotate 5
+    compress
+    delaycompress
+    missingok
+    notifempty
+    copytruncate
+}

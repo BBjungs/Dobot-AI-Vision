@@ -9,7 +9,7 @@ from types import SimpleNamespace
 import numpy as np
 import pytest
 from wsproto import ConnectionType, WSConnection
-from wsproto.events import AcceptConnection, CloseConnection, Request, TextMessage
+from wsproto.events import AcceptConnection, CloseConnection, Request
 import yaml
 
 from deploy import lan_direct
@@ -307,6 +307,9 @@ def test_connect_readback_sends_no_motion(dashboard, monkeypatch):
     assert dashboard.call("/api/command", {"command": "connect"}, headers=operator).status == 200
     assert cycle.commands.get_nowait() == ("connect", None)
     cycle.connect()
+    state = cycle.status()
+    assert state["robot_health"] == "READY" and state["physical_safety"] == "NOT READY"
+    assert not state["tracking_ready"] and not state["grasp_ready"]
     assert sent == [10, 10, 20, 62, 2, 1, 0, 60, 10]
     assert cycle.tool_bias_mm == [60, 0, -7]
     assert cycle.robot["tcp"] == [150, 0, 20, 0] and not cycle.robot["alarm_active"]
@@ -516,7 +519,8 @@ def test_direct_local_authorization_controllers_and_ownership(dashboard, tmp_pat
     cycle.settings["lab_verified"] = True
     cycle.camera.metrics["optical_frame"] = "test"
     cycle.serial_reader = object()
-    cycle.robot = {"connected": True, "tcp": station.observe.tolist()}
+    cycle.robot = {"connected": True, "alarm_active": False, "suction": False, "tcp": station.observe.tolist(),
+                   "joints": station.inverse(station.observe).tolist()}
     cycle.robot_updated = time.monotonic()
     cycle.vision_snapshot = (cycle.camera.rgb, {"target_id": 1, "color_stable": True, "camera_xyz": [1, 2, 3]})
     cycle.write_station = lambda _: []
@@ -632,7 +636,8 @@ def test_verified_datum_autosave(dashboard, monkeypatch):
         yaw, shoulder, forearm, _ = np.radians(joints)
         radial = 135*np.sin(shoulder) + 147*np.cos(forearm) + bias[0]
         height = 135*np.cos(shoulder) - 147*np.sin(forearm) + bias[2] + .25
-        cycle.frame_samples += (([radial*np.cos(yaw), radial*np.sin(yaw), height, joints[0]+joints[3]], joints),)
+        cycle.frame_records += ({"tcp": [radial*np.cos(yaw), radial*np.sin(yaw), height, joints[0]+joints[3]],
+                                 "joints": joints, "received_at_s": time.time()},)
     monkeypatch.setattr("dobot_vision.reference.model_reference",
                         lambda *a, **kw: {"parameters": {}, "sha256": "test-model", "feedback_matches": True})
     assert save(request).status == 200
@@ -645,7 +650,8 @@ def test_verified_datum_autosave(dashboard, monkeypatch):
     assert not stored["motion"]["verified"] and cycle.station is None and cycle.commands.empty()
     details = json.load(dashboard.call("/api/commissioning-reference", base=HTTP, headers=headers))
     assert not details["datum_save_needed"]
-    cycle.frame_samples = ()
+    assert details["frame_records"] == list(cycle.frame_records)
+    cycle.frame_records = ()
     assert save({"revision": details["revision"]}).status == 200
     reread = yaml.safe_load(dashboard.draft.read_bytes())
     assert reread["verified_table_datum"] == stored["verified_table_datum"]
@@ -666,7 +672,7 @@ def test_automatic_setup_reads_on_worker_and_only_saves_draft(dashboard, monkeyp
     ports = []
     pose, joints = [150., 0., 40., 0.], [0., 30., 10., 0.]
     device = {"connected": True, "device_serial": "station", "firmware": "3.7",
-              "tcp": pose, "joints": joints, "alarm_bits": "00", "suction": False}
+              "tcp": pose, "joints": joints, "alarm_bits": "00" * 16, "alarm_active": False, "suction": False}
     def driver(port, *, read_only):
         assert read_only
         ports.append(port)
@@ -707,3 +713,40 @@ def test_automatic_setup_reads_on_worker_and_only_saves_draft(dashboard, monkeyp
         cycle.shutdown.set()
         worker.join(timeout=3)
     assert not worker.is_alive()
+
+
+@pytest.mark.parametrize("dashboard", ["direct"], indirect=True)
+def test_calibration_preview_simulation_and_evidence(dashboard):
+    headers = direct_session(dashboard)
+    def call(route, body=None):
+        return dashboard.call("/api/"+route, body, base=HTTP, headers=headers)
+
+    cycle = dashboard.cycle
+    assert json.load(call("calibration-simulation"))["source"] == "SIMULATION"
+    assert not cycle.frame_records and not cycle.commands.qsize() and not dashboard.draft.exists()
+    initial = json.load(call("commissioning-draft", {"measurements":{"tool_mass_g":250,"assembly_drop_mm":76,
+                                                                    "measured_table_z_mm":-138}}))
+    before = dashboard.draft.read_bytes()
+    assert call("command", {"command":"auto-calibrate","confirmed":True,"plan_token":"invalid"}).status == 409
+    assert cycle.commands.empty()
+    plan = json.load(call("commissioning-reference"))["calibration_plan"]
+    assert plan["blockers"] and not plan["poses"] and "token" not in plan
+    request = {"revision":initial["revision"],"save_calibration":True}
+    assert call("commissioning-draft", {**request,"records":[]}).status == 400
+    assert call("commissioning-draft", request).status == 400
+    cycle.robot = dict(connected=True, device_serial="fixture",firmware="test",alarm_active=False,
+                       alarm_bits="00"*16, suction=False, tcp=[147.,0.,135.,0.], joints=[0.,0.,0.,0.])
+    cycle.robot_updated = time.monotonic()
+    cycle.tool_bias_mm = [0.,0.,0.]
+    cycle.frame_records = (dict(cycle.robot,source="GetPose",motion_completion="STATIONARY_READBACK",
+                                received_at_s=time.time(),tool_bias_mm=cycle.tool_bias_mm),)
+    response = call("commissioning-draft", request)
+    assert response.status == 200, response.read()
+    assert call("commissioning-draft", request).status == 409
+    draft = yaml.safe_load(dashboard.draft.read_bytes())
+    saved = draft.pop("calibration_evidence")
+    assert saved["records"] == list(cycle.frame_records) and saved["evidence"]["status"] == "NEED_STATIONARY_POSES"
+    assert draft == yaml.safe_load(before)
+    assert next(dashboard.draft.parent.glob("draft.yaml.*.bak")).read_bytes() == before
+    assert call("commissioning-draft", {"revision":json.load(response)["revision"]}).status == 200
+    assert yaml.safe_load(dashboard.draft.read_bytes())["calibration_evidence"] == saved
